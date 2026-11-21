@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}My account{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="calc-head"><span class="ch-icon">👤</span>
+    <div><h1>My account</h1><p class="muted">{{ user.name }} · <span translate="no">{{ user.email }}</span> · {{ n_saved }} saved calculations</p></div>
+    <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-light">Sign out</button></form>
+  </div>
+  <div class="acct-grid">
+    <section class="card" id="alerts">
+      <h2>Exchange-rate alerts</h2>
+      <p class="muted small">CalcWise checks your alerts every time new rates arrive (about once an hour) and shows here when a rate crossed your target.</p>
+      {% if alerts %}<table class="list"><thead><tr><th scope="col">Pair</th><th scope="col">Alert when</th><th scope="col">Last rate</th><th scope="col">Status</th><th scope="col"><span class="sr">Delete</span></th></tr></thead><tbody>
+        {% for a in alerts %}<tr><td translate="no">{{ a.src }} → {{ a.dst }}</td><td>{{ 'above' if a.direction == 'above' else 'below' }} {{ '{:,.4f}'.format(a.target) }}</td>
+          <td>{{ '{:,.4f}'.format(a.last_rate) if a.last_rate else '—' }}</td>
+          <td>{% if a.triggered_at %}<span class="badge good">Reached {{ a.triggered_at[:16] }}</span>{% else %}<span class="badge">Waiting</span>{% endif %}</td>
+          <td><form method="post" class="mini-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="alert_delete"><input type="hidden" name="id" value="{{ a.id }}"><button class="linkbtn">Delete</button></form></td></tr>{% endfor %}
+      </tbody></table>{% else %}<p class="muted">No alerts yet.</p>{% endif %}
+      <form method="post" class="stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="alert">
+        <div class="row2">
+          <div><label for="aSrc">1 unit of</label><select id="aSrc" name="src" translate="no">{% for code, c in INFO.items() %}<option value="{{ code }}" {{ 'selected' if code == 'USD' }}>{{ c.flag }} {{ code }}</option>{% endfor %}</select></div>
+          <div><label for="aDst">in</label><select id="aDst" name="dst" translate="no">{% for code, c in INFO.items() %}<option value="{{ code }}" {{ 'selected' if code == 'RWF' }}>{{ c.flag }} {{ code }}</option>{% endfor %}</select></div>
+        </div>
+        <div class="row2">
+          <div><label for="aDir">Tell me when it goes</label><select id="aDir" name="direction"><option value="above">above</option><option value="below">below</option></select></div>
+          <div><label for="aTarget">Target rate</label><input id="aTarget" name="target" inputmode="decimal" required placeholder="e.g. 1500"></div>
+        </div>
+        <button class="btn btn-primary">Add the alert</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2>My details</h2>
+      <form method="post" class="stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="profile">
+        <div><label for="pName">Name</label><input id="pName" name="name" value="{{ user.name }}" maxlength="80" required></div>
+        <div class="row2">
+          <div><label for="pLang">Language</label><select id="pLang" name="lang">{% for code, name in LANGS.items() %}<option value="{{ code }}" {{ 'selected' if code == user.lang }} translate="no">{{ name }}</option>{% endfor %}</select></div>
+          <div><label for="pCur">Main currency</label><select id="pCur" name="currency" translate="no">{% for code, c in INFO.items() %}<option value="{{ code }}" {{ 'selected' if code == user.currency }}>{{ c.flag }} {{ code }}</option>{% endfor %}</select></div>
+        </div>
+        <button class="btn btn-primary">Save</button>
+      </form>
+      <h2 style="margin-top:22px">Password</h2>
+      <form method="post" class="stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="password">
+        <div><label for="pOld">Present password</label><input id="pOld" name="old" type="password" autocomplete="current-password" required></div>
+        <div class="row2"><div><label for="pNew">New password</label><input id="pNew" name="new" type="password" autocomplete="new-password" required></div>
+          <div><label for="pNew2">New password again</label><input id="pNew2" name="new2" type="password" autocomplete="new-password" required></div></div>
+        <button class="btn btn-light">Change the password</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2>Two-step sign-in</h2>
+      {% if user.totp_secret %}
+        <p><span class="badge good">On</span> You need the 6-digit code of your authenticator app to sign in.</p>
+        <form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="totp_off">
+          <div><label for="tOffPw">Your password (to switch it off)</label><input id="tOffPw" name="password" type="password" autocomplete="current-password" required></div>
+          <button class="btn btn-light">Switch off</button></form>
+      {% else %}
+        <p class="muted small">Scan the QR code with Google Authenticator, Microsoft Authenticator or Authy, then type the 6 digits.</p>
+        <div class="qr" style="max-width:200px">{{ totp.svg|safe }}</div>
+        <p class="small">Setup key: <code translate="no">{{ totp.secret_grouped }}</code></p>
+        <form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="totp_on">
+          <div><label for="tCode">6-digit code</label><input id="tCode" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required></div>
+          <button class="btn btn-primary">Switch on</button></form>
+      {% endif %}
+    </section>
+    <section class="card">
+      <h2>My data</h2>
+      <p class="muted small">Download everything CalcWise keeps about you, or delete your account with all its calculations and alerts.</p>
+      <p><a class="btn btn-light" href="{{ url_for('my_data') }}">⬇ Download my data (JSON)</a></p>
+      <form method="post" class="stack" data-confirm="Delete your account and all its calculations? This cannot be undone.">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="delete">
+        <div><label for="dPw">Your password</label><input id="dPw" name="password" type="password" autocomplete="current-password" required></div>
+        <button class="btn btn-danger-ghost">Delete my account</button>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

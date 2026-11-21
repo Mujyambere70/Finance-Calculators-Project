@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Contact{% endblock %}
+{% block content %}
+<div class="wrap"><section class="card form-card">
+  <h1>Contact us</h1>
+  <p class="muted">{{ SITE.contact_intro }}</p>
+  <p class="small muted">E-mail: <span translate="no">{{ SITE.contact_email }}</span></p>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+    <div class="row2">
+      <div><label for="cName">Your name</label><input id="cName" name="name" value="{{ form.get('name', '') }}" maxlength="80" required></div>
+      <div><label for="cEmail">E-mail</label><input id="cEmail" name="email" type="email" value="{{ form.get('email', '') }}" maxlength="120" required></div>
+    </div>
+    <div><label for="cTopic">Topic</label><select id="cTopic" name="topic">
+      {% for t, lab in [('Question', 'A question'), ('Mistake', 'A mistake in a result'), ('Idea', 'An idea for a calculator'), ('Other', 'Something else')] %}
+      <option value="{{ t }}" {{ 'selected' if form.get('topic') == t }}>{{ lab }}</option>{% endfor %}</select></div>
+    <div><label for="cBody">Message</label><textarea id="cBody" name="body" maxlength="3000" required>{{ form.get('body', '') }}</textarea></div>
+    <button class="btn btn-primary">Send the message</button>
+    <p class="small muted">We keep your message only to answer it. See the <a href="{{ url_for('page', slug='privacy') }}">privacy notice</a>.</p>
+  </form>
+</section></div>
+{% endblock %}

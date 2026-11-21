@@ -1,0 +1,15 @@
+{% extends "admin/base.html" %}
+{% block title %}Accounts{% endblock %}
+{% block content %}
+<h1>Accounts of visitors</h1><p class="lead">You can switch an account off. Passwords are never shown (only hashes are kept).</p>
+<form method="get" class="stack" style="max-width:420px"><label for="uq" class="sr">Search</label><input id="uq" name="q" class="inp" value="{{ q }}" placeholder="Search by name or e-mail"></form>
+<section class="card" style="margin-top:14px"><table class="list">
+  <thead><tr><th scope="col">Name</th><th scope="col">E-mail</th><th scope="col">Since</th><th scope="col">Last sign-in</th><th scope="col">Saved</th><th scope="col">Alerts</th><th scope="col">2-step</th><th scope="col">State</th></tr></thead>
+  <tbody>{% for u in users %}<tr><td>{{ u.name }}</td><td translate="no">{{ u.email }}</td><td class="small">{{ u.created_at[:10] }}</td><td class="small">{{ u.last_login[:16] or '—' }}</td>
+    <td>{{ u.calcs }}</td><td>{{ u.alerts }}</td><td>{{ '✓' if u.totp_secret else '—' }}</td>
+    <td><form method="post" class="mini-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="id" value="{{ u.id }}">
+      {% if u.disabled %}<span class="badge bad">Off</span> <input type="hidden" name="disabled" value="0"><button class="linkbtn">Switch on</button>
+      {% else %}<span class="badge good">On</span> <input type="hidden" name="disabled" value="1"><button class="linkbtn" data-confirm="Switch off this account?">Switch off</button>{% endif %}</form></td></tr>
+  {% else %}<tr><td colspan="8" class="muted">No accounts.</td></tr>{% endfor %}</tbody>
+</table></section>
+{% endblock %}

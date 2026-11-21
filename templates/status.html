@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Service status{% endblock %}
+{% block content %}
+<div class="wrap page">
+  <div class="calc-head"><span class="ch-icon">{{ '🟢' if h.ok else '🔴' }}</span>
+    <div><h1>{{ 'All systems work' if h.ok else 'Some parts have a problem' }}</h1><p class="muted">Checked {{ h.time }} · CalcWise {{ h.version }}</p></div></div>
+  <ul class="status-list">{% for c in h.checks %}<li><span class="dot {{ '' if c.ok else 'off' }}"></span><b>{{ c.name }}</b><span class="muted">{{ c.text }}</span></li>{% endfor %}</ul>
+  <p class="small muted">Programs can read the same as JSON at <a href="{{ url_for('health') }}"><code>/health</code></a>.</p>
+</div>
+{% endblock %}

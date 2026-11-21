@@ -1,0 +1,13 @@
+{% extends "admin/base.html" %}
+{% block title %}Tax tables{% endblock %}
+{% block content %}
+<h1>Tax tables</h1><p class="lead">When the law changes, change the bands here - the tax calculators use them at once. Every change is kept in the history.</p>
+<div class="adm-grid">{% for c, t in tables.items() %}<section class="card">
+  <div class="card-head"><h2>{{ t.name }}</h2><a class="btn btn-primary sm" href="{{ url_for('admin_tax', country=c) }}">Edit</a></div>
+  <p class="small muted">Valid from {{ t.valid_from }} · bands per {{ t.period }} · {{ t.currency }}</p>
+  <table class="list"><thead><tr><th scope="col">Up to</th><th scope="col">Rate</th></tr></thead><tbody>
+    {% for up, rate in t.bands %}<tr><td>{{ '{:,.0f}'.format(up) if up is not none else 'above' }}</td><td>{{ rate }} %</td></tr>{% endfor %}</tbody></table>
+  {% if t.contributions %}<p class="small">Contributions: {% for n, a, b in t.contributions %}{{ n }} {{ a }} % + {{ b }} % employer{% if not loop.last %}; {% endif %}{% endfor %}</p>{% endif %}
+  {% if t.source %}<p class="small"><a href="{{ t.source }}" target="_blank" rel="noopener">Official source ↗</a></p>{% endif %}
+</section>{% endfor %}</div>
+{% endblock %}

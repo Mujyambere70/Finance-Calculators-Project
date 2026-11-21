@@ -1,29 +1,49 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ LANG }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="{{ csrf_token }}">
 <title>{% block title %}Finance Calculators{% endblock %} · CalcWise</title>
-<meta name="description" content="Free investment, home loan, EMI, savings goal and retirement calculators with charts and repayment schedules.">
+<meta name="description" content="Free investment, home loan, EMI, savings goal, retirement, inflation and salary tax calculators with charts and schedules.">
+<meta name="theme-color" content="#0f172a">
 <link rel="icon" href="{{ url_for('static', filename='img/favicon.png') }}">
+<link rel="manifest" href="{{ url_for('manifest') }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body style="{% block accent %}{% endblock %}">
+<body style="{% block accent %}{% endblock %}" data-currency="{{ DEFAULT_CURRENCY }}">
+<a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="wrap top-row">
-    <a class="brand" href="{{ url_for('index') }}"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="" width="34" height="34"><span>Calc<b>Wise</b></span></a>
-    <nav class="nav" id="nav">
-      {% for k, c in CALCS.items() %}<a href="{{ url_for('calculator', kind=k) }}" class="{{ 'on' if request.view_args and request.view_args.get('kind') == k }}">{{ c.short }}</a>{% endfor %}
-      <a href="{{ url_for('converter') }}" class="sci-link {{ 'on' if request.endpoint == 'converter' }}">Converter</a>
-      <a href="{{ url_for('scientific') }}" class="sci-link {{ 'on' if request.endpoint == 'scientific' }}">Scientific</a>
-      <a href="{{ url_for('generators') }}" class="sci-link {{ 'on' if request.endpoint == 'generators' }}">Generators</a>
-      <a href="{{ url_for('saved_list') }}" class="saved-link {{ 'on' if request.endpoint == 'saved_list' }}" title="My calculations">Saved{% if saved_count %} <em>{{ saved_count }}</em>{% endif %}</a>
+    <a class="brand" href="{{ url_for('index') }}"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="" width="34" height="34"><span translate="no">Calc<b>Wise</b></span></a>
+    <nav class="nav" id="nav" aria-label="Main">
+      {% set ep = request.endpoint %}
+      <details class="drop {{ 'on' if ep == 'calculator' and not request.view_args.kind.startswith('tax-') }}">
+        <summary>Calculators</summary>
+        <div class="drop-menu">{% for k, c in CALCS.items() if not k.startswith('tax-') %}<a href="{{ url_for('calculator', kind=k) }}"><span aria-hidden="true">{{ c.icon }}</span> {{ c.title }}</a>{% endfor %}
+          <a href="{{ url_for('scientific') }}"><span aria-hidden="true">🧮</span> Scientific calculator</a></div>
+      </details>
+      {% set taxes = CALCS.items()|selectattr('0', 'in', ['tax-rw', 'tax-ru'])|list %}
+      {% if taxes %}<details class="drop {{ 'on' if ep == 'calculator' and request.view_args.kind.startswith('tax-') }}">
+        <summary>Taxes</summary>
+        <div class="drop-menu">{% for k, c in taxes %}<a href="{{ url_for('calculator', kind=k) }}"><span aria-hidden="true">{{ c.icon }}</span> {{ c.title }}</a>{% endfor %}</div>
+      </details>{% endif %}
+      <a href="{{ url_for('compare_page') }}" class="{{ 'on' if ep == 'compare_page' }}">Compare</a>
+      <a href="{{ url_for('converter') }}" class="{{ 'on' if ep == 'converter' }}">Converter</a>
+      <a href="{{ url_for('generators') }}" class="{{ 'on' if ep == 'generators' }}">Generators</a>
+      <a href="{{ url_for('saved_list') }}" class="saved-link {{ 'on' if ep == 'saved_list' }}">Saved{% if saved_count %} <em>{{ saved_count }}</em>{% endif %}</a>
+      {% if USER %}<a href="{{ url_for('account') }}" class="acct {{ 'on' if ep == 'account' }}">👤 {{ USER.name.split(' ')[0] }}</a>
+      {% else %}<a href="{{ url_for('login') }}" class="acct {{ 'on' if ep in ('login', 'register') }}">Sign in</a>{% endif %}
     </nav>
+    <details class="drop lang-drop">
+      <summary aria-label="Language"><span aria-hidden="true">🌐</span> <span translate="no">{{ LANG|upper }}</span></summary>
+      <div class="drop-menu right">{% for code, name in LANGS.items() %}<a href="{{ url_for('set_lang', code=code, next=request.full_path.rstrip('?')) }}" lang="{{ code }}" translate="no" class="{{ 'on' if code == LANG }}">{{ name }}</a>{% endfor %}</div>
+    </details>
     <label class="currency" title="Currency for all results">
-      <select id="currency" data-locales='{{ CURRENCY_LOCALES|tojson }}'>
+      <span class="sr">Currency</span>
+      <select id="currency" translate="no" data-locales='{{ CURRENCY_LOCALES|tojson }}'>
         {% for group, items in CURRENCY_GROUPS.items() %}<optgroup label="{{ group }}">
           {% for c in items %}<option value="{{ c.code }}">{{ c.flag }} {{ c.code }} · {{ c.name }}</option>{% endfor %}
         </optgroup>{% endfor %}
@@ -33,23 +53,31 @@
   </div>
 </header>
 
+{% for n in NOTICES %}<div class="notice notice-{{ n['style'] }}"><div class="wrap"><b>{{ n.title }}</b> {{ n.body }}</div></div>{% endfor %}
+
 {% with msgs = get_flashed_messages(with_categories=true) %}{% if msgs %}
-<div class="wrap">{% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}</div>
+<div class="wrap">{% for cat, m in msgs %}<div class="flash {{ cat }}" role="status">{{ m }}</div>{% endfor %}</div>
 {% endif %}{% endwith %}
 
-<main>{% block content %}{% endblock %}</main>
+<main id="main">{% block content %}{% endblock %}</main>
 
 <footer class="foot">
   <div class="wrap foot-row">
-    <div><a class="brand small" href="{{ url_for('index') }}"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="" width="26" height="26"><span>Calc<b>Wise</b></span></a>
-      <p>Free finance calculators with clear explanations. Results are estimates for planning - not financial advice.</p></div>
+    <div><a class="brand small" href="{{ url_for('index') }}"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="" width="26" height="26"><span translate="no">Calc<b>Wise</b></span></a>
+      <p>{{ SITE.tagline }}</p></div>
     <div><b>Calculators</b>{% for k, c in CALCS.items() %}<a href="{{ url_for('calculator', kind=k) }}">{{ c.title }}</a>{% endfor %}<a href="{{ url_for('scientific') }}">Scientific calculator</a><a href="{{ url_for('converter') }}">Currency converter</a><a href="{{ url_for('generators') }}">OTP, password &amp; test-data generators</a></div>
+    <div><b>Help</b><a href="{{ url_for('faq') }}">Questions &amp; answers</a><a href="{{ url_for('contact') }}">Contact us</a>
+      {% for p in FOOTER_PAGES %}<a href="{{ url_for('page', slug=p.slug) }}">{{ p.title }}</a>{% endfor %}
+      <a href="{{ url_for('developers') }}">API for developers</a><a href="{{ url_for('status') }}">Service status</a></div>
     <div><b>Project</b><a href="{{ url_for('about') }}">About CalcWise</a><a href="{{ url_for('saved_list') }}">My calculations</a>
+      {% if USER %}<a href="{{ url_for('account') }}">My account</a>{% else %}<a href="{{ url_for('register') }}">Create a free account</a>{% endif %}
       <a href="https://github.com/Mujyambere70" target="_blank" rel="noopener">GitHub · Mujyambere70</a></div>
   </div>
-  <div class="wrap foot-bottom">© {{ year }} CalcWise · Designed &amp; developed by <a href="{{ url_for('about') }}">Jean Michel Mujyambere</a></div>
+  <div class="wrap foot-bottom">© {{ year }} CalcWise {{ VERSION }} · Designed &amp; developed by <a href="{{ url_for('about') }}" translate="no">Jean Michel Mujyambere</a></div>
 </footer>
+<script src="{{ url_for('i18n_js', lang=LANG) }}"></script>
 <script src="{{ url_for('static', filename='app.js') }}"></script>
 {% block scripts %}{% endblock %}
+<script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
 </body>
 </html>

@@ -1,0 +1,143 @@
+"""
+tools/collect_strings.py - find English texts of CalcWise that have no translation yet.
+
+It opens every page (as a visitor, a signed-in visitor and the administrator), cuts each page into texts
+exactly like i18n.py does, and reads the messages of the code: StoreError / CalcError / GenError /
+SciError / T("...") in Python, T('...') in JavaScript, and the labels of forms.py.
+
+    python tools/collect_strings.py --lang=ru > missing_ru.txt
+"""
+
+import html
+import os
+import re
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, HERE)
+os.chdir(HERE)
+os.environ.pop("DATABASE_URL", None)
+
+import i18n  # noqa: E402
+
+SKIP = re.compile(r"^[\s\d.,:;%₹₽$€£¥/+\-–—()&#*·|@×→←↗▾✓✗★=]*$|^https?://|^/|^[\w.+-]+@[\w.-]+$|^[A-Z]{3}( → [A-Z]{3})?$")
+
+
+def texts_of_page(page):
+    out, skip = [], None
+    page = i18n._CODE.sub("", page)
+    for part in i18n._TOKEN.split(page):
+        if not part:
+            continue
+        if part.startswith("<"):
+            if part.startswith("<!--"):
+                continue
+            tag = re.match(r"</?\s*([a-zA-Z0-9]+)", part)
+            name = tag.group(1).lower() if tag else ""
+            if skip:
+                if part.startswith("</") and name == skip:
+                    skip = None
+                continue
+            if name in i18n.SKIP_TAGS and not part.startswith("</") and not part.endswith("/>"):
+                skip = name
+            if 'translate="no"' in part and not part.startswith("</") and name not in ("input", "img", "br"):
+                skip = name
+            out += [html.unescape(m.group(2)) for m in i18n._ATTR.finditer(part)]
+        elif not skip:
+            out.append(html.unescape(part))
+    return [" ".join(t.split()) for t in out if t.strip()]
+
+
+def code_messages():
+    out = []
+    py = re.compile(r'(?:StoreError|CalcError|GenError|SciError|\bT)\(\s*(?:"[a-z_:]+",\s*)?(f?)"((?:[^"\\]|\\.)+)"')
+    js = re.compile(r"\bT\(\s*'((?:[^'\\]|\\.)+)'")
+    for name in sorted(os.listdir(HERE)):
+        if name.endswith(".py") and name not in ("admin.py", "demo_data.py"):
+            src = open(os.path.join(HERE, name), encoding="utf-8").read()
+            for f, text in py.findall(src):
+                if f:
+                    continue                       # f-strings are filled at run time; written as patterns in the TSV
+                out.append(text.replace('\\"', '"'))
+    for name in sorted(os.listdir(os.path.join(HERE, "static"))):
+        if name.endswith(".js"):
+            src = open(os.path.join(HERE, "static", name), encoding="utf-8").read()
+            out += [t.replace("\\'", "'") for t in js.findall(src)]
+            # labels of the CONFIG tables: ['Label', value] and ['key', 'Label', 'm']
+            out += re.findall(r"\[\s*'([A-Z][^']{2,})',", src)
+            out += re.findall(r"\[\s*'\w+',\s*'([^']+)'(?:,\s*'\w')?\]", src)
+            out += re.findall(r"(?:title|label|name):\s*'([A-Z][^']+)'", src)
+    from forms import SUMMARY
+    out += [v[0] for v in SUMMARY.values()]
+    from calculators import calculate as calc
+    from taxes import income_tax
+    from store import DEFAULT_TAXES
+    examples = [("investment", {"principal": 1000, "rate": 5, "years": 3}), ("bond", {"price": 100000, "rate": 10, "term": 20}),
+                ("bond", {"price": 100000, "rate": 10, "term": 20, "extra": 100}), ("loan", {"amount": 1000, "rate": 10, "months": 12}),
+                ("savings-goal", {"target": 1000, "years": 2}), ("savings-goal", {"target": 10, "current": 100, "years": 2}),
+                ("retirement", {"age": 30, "retire_age": 60, "life_expectancy": 85, "monthly": 100, "return_before": 8, "return_after": 5}),
+                ("inflation", {"amount": 100, "rate": 5, "years": 3})]
+    for kind, data in examples:
+        try:
+            out.append(calc(kind, data)["sentence"])
+        except Exception as e:                                     # pragma: no cover
+            print("example failed", kind, e, file=sys.stderr)
+    out.append(income_tax({"amount": 1}, DEFAULT_TAXES["RW"])["sentence"])
+    return out
+
+
+def crawl():
+    from app import create_app
+    tmp = tempfile.mkdtemp()
+    app = create_app(os.path.join(tmp, "c.db"), rate_fetch=lambda *a, **k: {})
+    seen, found = set(), []
+
+    def walk(client, start, prefix, limit):
+        todo = list(start)
+        while todo and limit:
+            url = todo.pop(0)
+            if url in seen:
+                continue
+            seen.add(url)
+            limit -= 1
+            r = client.get(url)
+            if r.status_code != 200 or r.mimetype != "text/html":
+                continue
+            page = r.get_data(as_text=True)
+            found.extend(texts_of_page(page))
+            for link in re.findall(r'href="(/[^"#?]*)', page):
+                if link.startswith(prefix) and not link.startswith(("/logout", "/lang/", "/static/")) \
+                        and not re.search(r"\.(csv|pdf|json|js|webmanifest)$", link):
+                    todo.append(link)
+
+    tok = lambda c: re.search(r'name="csrf-token" content="([^"]+)"', c.get("/").get_data(as_text=True)).group(1)
+    c = app.test_client()
+    walk(c, ["/", "/faq", "/contact", "/status", "/developers", "/login", "/register", "/compare/bond", "/compare/investment",
+             "/compare/savings-goal", "/compare/retirement", "/generators/qr", "/error-page-404"], "/", 120)
+    t = tok(c)
+    c.post("/login", data={"csrf_token": t, "email": "demo@calcwise.example", "password": "demo2026"})
+    seen.discard("/saved")
+    walk(c, ["/account", "/saved"], "/account", 10)
+    return found
+
+
+def main():
+    lang = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--lang=")), "ru")
+    i18n.catalog.cache_clear()
+    texts = crawl() + code_messages()
+    missing, done = [], set()
+    for t in texts:
+        t = " ".join(t.split())
+        if t in done or SKIP.match(t) or len(t) < 2 or not re.search(r"[A-Za-z]{2}", t):
+            continue
+        done.add(t)
+        if i18n.translate_text(t, lang) == t:
+            missing.append(t)
+    for t in missing:
+        print(t)
+    print(f"# {len(missing)} texts without a {lang} translation", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()

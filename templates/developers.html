@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}API for developers{% endblock %}
+{% block content %}
+<div class="wrap page prose">
+  <div class="calc-head"><span class="ch-icon">🧩</span><div><h1>CalcWise API</h1><p class="muted">Use the same maths in your own website, spreadsheet or app. Free, no key.</p></div></div>
+  <div class="card">
+    <h2>Endpoints</h2>
+    <table class="list">
+      <thead><tr><th scope="col">Method</th><th scope="col">Address</th><th scope="col">What it does</th></tr></thead>
+      <tbody>
+        <tr><td>GET</td><td><code>/api/v1/calculators</code></td><td>Every calculator and its fields</td></tr>
+        <tr><td>POST</td><td><code>/api/v1/calc/&lt;kind&gt;</code></td><td>Run a calculator - send the fields as JSON</td></tr>
+        <tr><td>GET</td><td><code>/api/v1/tax/RW?amount=500000</code></td><td>Salary tax for Rwanda or Russia (RU)</td></tr>
+        <tr><td>GET</td><td><code>/api/v1/rates</code></td><td>Exchange rates of today (base USD)</td></tr>
+        <tr><td>GET</td><td><a href="{{ url_for('openapi') }}"><code>/api/openapi.json</code></a></td><td>The description (OpenAPI 3.0) for tools like Swagger or Postman</td></tr>
+      </tbody>
+    </table>
+    <p class="small muted">Calculators: <span translate="no">{{ kinds|join(', ') }}</span>. Limit: 120 calls a minute per network (answer 429 after that). The API keeps nothing.</p>
+  </div>
+  <div class="card">
+    <h2>Example</h2>
+    <pre class="code"><code>curl -X POST {{ request.host_url }}api/v1/calc/loan \
+  -H "Content-Type: application/json" \
+  -d '{"amount": 5000000, "rate": 16, "months": 36, "fee": 1.5}'</code></pre>
+    <pre class="code"><code>import requests
+r = requests.get("{{ request.host_url }}api/v1/tax/RW", params={"amount": 500000})
+print(r.json()["summary"]["net"])</code></pre>
+    <p class="small muted">Wrong input gives status 400 and <code>{"errors": {"field": "message"}}</code>.</p>
+  </div>
+</div>
+{% endblock %}

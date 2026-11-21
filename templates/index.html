@@ -3,19 +3,18 @@
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <span class="eyebrow">Free · no sign-up · instant results</span>
-      <h1>Make money decisions with <span class="grad">clear numbers</span></h1>
-      <p class="lead">Calculate investment growth, home loan repayments, EMIs, savings goals and retirement plans.
-        See every month and year in a chart and a full schedule, save your calculations and share them.</p>
+      <span class="eyebrow">Free · English, Русский, Français · instant results</span>
+      <h1>{{ SITE.hero_title }}</h1>
+      <p class="lead">{{ SITE.hero_text }}</p>
       <div class="hero-btns">
         <a class="btn btn-primary btn-lg" href="{{ url_for('calculator', kind='investment') }}">Start with investment</a>
         <a class="btn btn-light btn-lg" href="{{ url_for('calculator', kind='bond') }}">Home loan repayment</a>
       </div>
       <ul class="ticks">
-        <li>Results update while you type</li><li>Amortization schedules &amp; CSV export</li><li>All world currencies with live exchange rates</li><li>Scientific calculator</li>
+        <li>Results update while you type</li><li>Schedules, CSV and PDF reports</li><li>Rwanda &amp; Russia salary tax</li><li>Compare two plans side by side</li>
       </ul>
     </div>
-    <div class="hero-card" aria-hidden="true">
+    <div class="hero-card" aria-hidden="true" translate="no">
       <div class="hc-top"><span>📈 Investment</span><small>FRw 1,000,000 + FRw 50,000/month · 8% · 10 yrs</small></div>
       <div class="hc-big">FRw 11,165,139</div>
       <div class="hc-bars">{% for h in [10,14,19,24,30,37,45,54,64,76] %}<i style="height:{{ h }}%"><b style="height:{{ (100 - h * 0.6)|round }}%"></b></i>{% endfor %}</div>
@@ -35,6 +34,12 @@
       <span class="cc-go">Open calculator →</span>
     </a>
     {% endfor %}
+    {% if COMPARABLE|select('in', CALCS)|list %}<a class="calc-card" href="{{ url_for('compare_page') }}" style="--accent:#6366f1">
+      <span class="cc-icon">⚖️</span>
+      <h3>Compare two plans</h3>
+      <p>Two loans, two savings plans or two investments side by side - see which one costs less or earns more.</p>
+      <span class="cc-go">Compare →</span>
+    </a>{% endif %}
     <a class="calc-card" href="{{ url_for('converter') }}" style="--accent:#14b8a6">
       <span class="cc-icon">💱</span>
       <h3>Currency converter</h3>
@@ -50,13 +55,13 @@
     <a class="calc-card" href="{{ url_for('generators') }}" style="--accent:#8b5cf6">
       <span class="cc-icon">🔐</span>
       <h3>Generators</h3>
-      <p>Authenticator OTP codes, strong passwords, emails, phone and passport numbers for every country.</p>
+      <p>Authenticator OTP codes, strong passwords, QR codes, emails, phone and passport numbers for every country.</p>
       <span class="cc-go">Open generators →</span>
     </a>
     <a class="calc-card saved-card" href="{{ url_for('saved_list') }}">
       <span class="cc-icon">💾</span>
       <h3>My calculations</h3>
-      <p>{{ saved_count }} saved. Open, rename or delete them any time.</p>
+      <p>{{ T('{0} saved.', saved_count) }} {% if USER %}In your account, on every device.{% else %}Make a free account to keep them on every device.{% endif %}</p>
       <span class="cc-go">Open my list →</span>
     </a>
   </div>
@@ -65,6 +70,6 @@
 <section class="wrap how">
   <div><b>1</b><h3>Enter your numbers</h3><p>Every field has a short explanation. Wrong values are explained in plain words.</p></div>
   <div><b>2</b><h3>See the full picture</h3><p>Big answer, key numbers, a chart and the schedule for every month or year.</p></div>
-  <div><b>3</b><h3>Save, share, export</h3><p>Keep calculations in "My calculations", copy a share link, download CSV or print.</p></div>
+  <div><b>3</b><h3>Save, share, export</h3><p>Keep calculations in "My calculations", copy a share link, download CSV or a PDF report.</p></div>
 </section>
 {% endblock %}

@@ -1,3 +1,7 @@
 Flask>=3.0
-phonenumbers>=8.13   # optional: exact phone-number rules for every country
-gunicorn>=22.0     # web server for online hosting (Render); not needed on Windows
+gunicorn>=22.0            # web server online (Fly.io); not needed on Windows
+psycopg[binary]>=3.2      # PostgreSQL / Neon when DATABASE_URL is set
+phonenumbers>=8.13        # exact phone-number rules for every country
+segno>=1.6                # QR codes made on the server
+reportlab>=4.2            # PDF reports
+Babel>=2.14               # money formats in the PDF reports

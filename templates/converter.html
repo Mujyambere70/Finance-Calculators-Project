@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Currency converter - live rates{% endblock %}
 {% block accent %}--accent:#14b8a6{% endblock %}
-{% macro currency_select(id, value) -%}
-<select id="{{ id }}" class="cur-select" data-default="{{ value }}">
+{% macro currency_select(id, value, label="") -%}
+<select id="{{ id }}" class="cur-select" translate="no" data-default="{{ value }}"{% if label %} aria-label="{{ label }}"{% endif %}>
   {% for group, items in CURRENCY_GROUPS.items() %}<optgroup label="{{ group }}">
     {% for c in items %}<option value="{{ c.code }}" {{ 'selected' if c.code == value }}>{{ c.flag }} {{ c.code }} - {{ c.name }}</option>{% endfor %}
   </optgroup>{% endfor %}
@@ -32,10 +32,11 @@
       <div class="cr-rates" id="crRates">&nbsp;</div>
     </div>
     <div class="pairs" id="pairs">
-      {% for a, b in [('USD','RWF'), ('RWF','KES'), ('KES','UGX'), ('UGX','TZS'), ('EUR','RWF'), ('RUB','RWF'), ('USD','KES'), ('GBP','USD'), ('USD','INR'), ('BTC','USD')] %}
-      <button data-from="{{ a }}" data-to="{{ b }}">{{ INFO[a].flag }} {{ a }} → {{ INFO[b].flag }} {{ b }}</button>
+      {% for a, b in PAIRS if a in INFO and b in INFO %}
+      <button data-from="{{ a }}" data-to="{{ b }}" translate="no">{{ INFO[a].flag }} {{ a }} → {{ INFO[b].flag }} {{ b }}</button>
       {% endfor %}
     </div>
+    <p class="small muted">{{ SITE.rates_note }}{% if USER %} · <a href="{{ url_for('account') }}#alerts">Set a rate alert</a>{% else %} · <a href="{{ url_for('register') }}">Make a free account</a> to get rate alerts.{% endif %}</p>
   </section>
 
   <div class="conv-grid">
@@ -48,7 +49,7 @@
 
     <section class="card">
       <div class="card-head"><h2>Your amount in other currencies</h2>
-        <div class="actions">{{ currency_select('addFav', 'EUR') }}<button class="btn btn-light sm" id="addFavBtn">+ Add</button></div></div>
+        <div class="actions">{{ currency_select('addFav', 'EUR', 'Currency to add') }}<button class="btn btn-light sm" id="addFavBtn">+ Add</button></div></div>
       <ul class="favs" id="favs"></ul>
     </section>
   </div>

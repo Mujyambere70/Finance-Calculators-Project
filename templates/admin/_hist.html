@@ -1,0 +1,7 @@
+{% macro history(rows) -%}
+{% if rows %}<details class="tr-box"><summary>History ({{ rows|length }} older versions)</summary>
+  <table class="list"><tbody>{% for h in rows %}<tr><td class="small">{{ h.at[:16] }}</td><td class="small muted">{{ h.changed_by }}</td>
+    <td class="small">{{ (h.data.title or h.data.question or h.data.value or h.data.name or '')|string|truncate(60) }}</td>
+    <td><form method="post" action="{{ url_for('admin_restore', hid=h.id) }}" class="mini-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="linkbtn" data-confirm="Restore this older version?">Restore</button></form></td></tr>{% endfor %}</tbody></table></details>{% endif %}
+{%- endmacro %}

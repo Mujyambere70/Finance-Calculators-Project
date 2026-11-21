@@ -1,0 +1,15 @@
+{% extends "admin/base.html" %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<h1>Messages</h1><p class="lead">Sent with the contact form. Answer from your own e-mail program, then mark them.</p>
+<nav class="cmp-tabs">{% for s_ in ['', 'New', 'Answered', 'Closed'] %}<a href="{{ url_for('admin_messages', status=s_) }}" class="{{ 'on' if status == s_ }}">{{ s_ or 'All' }}</a>{% endfor %}</nav>
+{% for m in items %}<section class="card">
+  <div class="card-head"><div><b>{{ m.name }}</b> · <span translate="no">{{ m.email }}</span> · {{ m.topic }}<br><span class="small muted">{{ m.created_at }}{% if m.handled_by %} · {{ m.handled_by }}{% endif %}</span></div>
+    <span class="badge {{ {'New': 'warn', 'Answered': 'good'}.get(m.status, '') }}">{{ m.status }}</span></div>
+  <p style="white-space:pre-wrap">{{ m.body }}</p>
+  <form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="id" value="{{ m.id }}">
+    <div class="row2"><div><label for="ms{{ m.id }}">Status</label><select id="ms{{ m.id }}" name="status" class="inp">{% for s_ in ['New', 'Answered', 'Closed'] %}<option {{ 'selected' if m.status == s_ }}>{{ s_ }}</option>{% endfor %}</select></div>
+      <div><label for="mn{{ m.id }}">Note (only for staff)</label><input id="mn{{ m.id }}" name="note" class="inp" value="{{ m.note or '' }}"></div></div>
+    <button class="btn btn-light sm">Save</button></form>
+</section>{% else %}<section class="card"><p class="muted">No messages.</p></section>{% endfor %}
+{% endblock %}

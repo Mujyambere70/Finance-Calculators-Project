@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% from "admin/_hist.html" import history with context %}
+{% block title %}Website texts{% endblock %}
+{% block content %}
+<h1>Website texts</h1><p class="lead">Short texts shown on the website. Leave a translation empty to show the English text.</p>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {% for group, items in groups.items() %}<section class="card"><h2>{{ group }}</h2>
+    <div class="stack">{% for k, label in items %}<div>
+      <label for="t_{{ k }}">{{ label }}</label>
+      {% if values[k]|length > 80 %}<textarea id="t_{{ k }}" name="{{ k }}" class="inp" rows="2">{{ values[k] }}</textarea>{% else %}<input id="t_{{ k }}" name="{{ k }}" class="inp" value="{{ values[k] }}">{% endif %}
+      <details class="tr-box"><summary>Translations</summary>{% for code, lname in ALANGS.items() %}
+        <label for="tr_{{ code }}_{{ k }}" style="margin-top:8px">{{ lname }}</label>
+        <input id="tr_{{ code }}_{{ k }}" name="tr_{{ code }}_{{ k }}" class="inp" value="{{ tr[k].get(code, {}).get('value', '') }}" lang="{{ code }}" translate="no">{% endfor %}</details>
+      {{ history(hist[k]) }}
+    </div>{% endfor %}</div></section>{% endfor %}
+  <section class="card"><h2>Currencies</h2>
+    <div class="stack">
+      <div><label for="dc">Default currency for new visitors</label>
+        <select id="dc" name="default_currency" class="inp">{% for code, c in INFO.items() %}<option value="{{ code }}" {{ 'selected' if code == values.default_currency }}>{{ c.flag }} {{ code }} · {{ c.name }}</option>{% endfor %}</select></div>
+      <div><label for="qp">Quick pairs on the converter (comma between pairs, up to 12)</label>
+        <input id="qp" name="quick_pairs" class="inp" value="{{ values.quick_pairs }}" translate="no"></div>
+    </div></section>
+  <button class="btn btn-primary btn-lg">Save all texts</button>
+</form>
+{% endblock %}

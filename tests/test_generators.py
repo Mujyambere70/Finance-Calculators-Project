@@ -2,7 +2,6 @@
 
 import os
 import re
-import string
 import sys
 import tempfile
 import unittest
@@ -11,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import generators as G  # noqa: E402
 from app import create_app  # noqa: E402
-from countries import COUNTRIES, COUNTRY_LIST  # noqa: E402
+from countries import COUNTRY_LIST  # noqa: E402
 
 
 class TestAuthenticator(unittest.TestCase):

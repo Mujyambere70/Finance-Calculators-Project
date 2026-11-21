@@ -1,0 +1,21 @@
+{% extends "admin/base.html" %}
+{% block title %}My account{% endblock %}
+{% block content %}
+<h1>My staff account</h1><p class="lead">{{ STAFF.email }} · {{ ROLES[STAFF.role] }}</p>
+<div class="adm-grid">
+  <section class="card"><h2>Password</h2>
+    <form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="password">
+      <div><label for="o">Present password</label><input id="o" name="old" type="password" autocomplete="current-password" required></div>
+      <div class="row2"><div><label for="n1">New password</label><input id="n1" name="new" type="password" autocomplete="new-password" required></div>
+        <div><label for="n2">Again</label><input id="n2" name="new2" type="password" autocomplete="new-password" required></div></div>
+      <button class="btn btn-primary">Change</button></form></section>
+  <section class="card"><h2>Two-step sign-in</h2>
+    {% if STAFF.totp_secret %}<p><span class="badge good">On</span></p>
+      <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="totp_off"><button class="btn btn-light" data-confirm="Switch off two-step sign-in?">Switch off</button></form>
+    {% else %}<p class="muted small">Recommended for every staff member. Scan with an authenticator app and type the code.</p>
+      <div class="qr" style="max-width:200px">{{ totp.svg|safe }}</div><p class="small">Setup key: <code>{{ totp.secret_grouped }}</code></p>
+      <form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="totp_on">
+        <div><label for="c">6-digit code</label><input id="c" name="code" inputmode="numeric" autocomplete="one-time-code" required></div><button class="btn btn-primary">Switch on</button></form>
+    {% endif %}</section>
+</div>
+{% endblock %}

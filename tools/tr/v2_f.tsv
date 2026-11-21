@@ -1,0 +1,125 @@
+{0} is required.	Поле «{0}» обязательно.	Le champ « {0} » est obligatoire.
+{0} must be a number.	Поле «{0}» должно быть числом.	« {0} » doit être un nombre.
+{0} must be a whole number.	Поле «{0}» должно быть целым числом.	« {0} » doit être un nombre entier.
+{0} must be at least {1}.	Поле «{0}» должно быть не меньше {1}.	« {0} » doit être au moins {1}.
+{0} must be at most {1}.	Поле «{0}» должно быть не больше {1}.	« {0} » doit être au plus {1}.
+Please choose a valid {0}.	Выберите допустимое значение: {0}.	Veuillez choisir une valeur valide : {0}.
+Interest rate	Процентная ставка	Taux d'intérêt
+Years	Годы	Années
+Deposit	Первоначальный взнос	Apport
+Extra monthly payment	Дополнительный ежемесячный платёж	Paiement mensuel supplémentaire
+Monthly income	Ежемесячный доход	Revenu mensuel
+Plan until age	Планировать до возраста	Prévoir jusqu'à l'âge de
+Current savings	Текущие накопления	Épargne actuelle
+Monthly income wanted (today's money)	Желаемый ежемесячный доход (в сегодняшних деньгах)	Revenu mensuel souhaité (en argent d'aujourd'hui)
+Amount type	Тип суммы	Type de montant
+Tax on interest	Налог на проценты	Impôt sur les intérêts
+Ups and downs (volatility)	Колебания (волатильность)	Hausses et baisses (volatilité)
+Compounding	Начисление процентов	Capitalisation
+Enter an initial deposit or a monthly deposit.	Введите начальный или ежемесячный взнос.	Saisissez un dépôt initial ou un versement mensuel.
+The repayment does not even cover the interest.	Платёж не покрывает даже проценты.	Le remboursement ne couvre même pas les intérêts.
+The deposit must be smaller than the house price.	Первоначальный взнос должен быть меньше стоимости жилья.	L'apport doit être inférieur au prix du logement.
+Please enter a valid start date.	Введите корректную дату начала.	Veuillez saisir une date de début valide.
+Inflation must be above -100 %.	Инфляция должна быть больше -100 %.	L'inflation doit être supérieure à -100 %.
+Unknown code type.	Неизвестный тип кода.	Type de code inconnu.
+The secret must be Base32 (letters A-Z and digits 2-7).	Секрет должен быть в Base32 (буквы A-Z и цифры 2-7).	Le secret doit être en Base32 (lettres A-Z et chiffres 2-7).
+This is not a valid Base32 secret.	Это не корректный секрет Base32.	Ce n'est pas un secret Base32 valide.
+Algorithm must be SHA1, SHA256 or SHA512.	Алгоритм должен быть SHA1, SHA256 или SHA512.	L'algorithme doit être SHA1, SHA256 ou SHA512.
+Choose at least one group of characters.	Выберите хотя бы одну группу символов.	Choisissez au moins un groupe de caractères.
+Unknown password type.	Неизвестный тип пароля.	Type de mot de passe inconnu.
+Unknown email type.	Неизвестный тип e-mail.	Type d'e-mail inconnu.
+Type a domain like mycompany.com	Введите домен, например mycompany.com	Tapez un domaine comme mycompany.com
+Choose mobile or landline.	Выберите мобильный или стационарный.	Choisissez mobile ou fixe.
+Choose a country.	Выберите страну.	Choisissez un pays.
+Unknown generator.	Неизвестный генератор.	Générateur inconnu.
+{0} must be between {1} and {2}.	Поле «{0}» должно быть от {1} до {2}.	« {0} » doit être entre {1} et {2}.
+Type the {0}-digit code.	Введите {0}-значный код.	Tapez le code à {0} chiffres.
+Length must be at least {0} to use every chosen group.	Длина должна быть не меньше {0}, чтобы использовать все выбранные группы.	La longueur doit être au moins {0} pour utiliser chaque groupe choisi.
+Results are estimates for planning - not financial advice.	Результаты - оценки для планирования, а не финансовая консультация.	Les résultats sont des estimations pour planifier - pas un conseil financier.
+Your numbers	Ваши данные	Vos chiffres
+Type an expression.	Введите выражение.	Tapez une expression.
+Expression is too long.	Выражение слишком длинное.	L'expression est trop longue.
+Factorial of a negative whole number is not defined.	Факториал отрицательного целого числа не определён.	La factorielle d'un entier négatif n'est pas définie.
+In nCr, r cannot be bigger than n.	В nCr r не может быть больше n.	Dans nCr, r ne peut pas dépasser n.
+In nPr, r cannot be bigger than n.	В nPr r не может быть больше n.	Dans nPr, r ne peut pas dépasser n.
+log is defined only for numbers > 0.	log определён только для чисел > 0.	log n'est défini que pour les nombres > 0.
+The base of log must be > 0 and not 1.	Основание log должно быть > 0 и не равно 1.	La base de log doit être > 0 et différente de 1.
+The 0th root does not exist.	Корня 0-й степени не существует.	La racine 0-ième n'existe pas.
+Even root of a negative number is not real.	Корень чётной степени из отрицательного числа не является действительным.	Une racine paire d'un nombre négatif n'est pas réelle.
+Angle mode must be DEG, RAD or GRAD.	Режим углов должен быть DEG, RAD или GRAD.	Le mode d'angle doit être DEG, RAD ou GRAD.
+tan is not defined here (cos = 0).	tan здесь не определён (cos = 0).	tan n'est pas défini ici (cos = 0).
+A ')' is missing its '('.	Для ')' не хватает '('.	Il manque la '(' d'une ')'.
+Division by zero.	Деление на ноль.	Division par zéro.
+0 to a negative power is division by zero.	0 в отрицательной степени - это деление на ноль.	0 à une puissance négative est une division par zéro.
+A negative number to a fractional power is not real.	Отрицательное число в дробной степени не является действительным.	Un nombre négatif à une puissance fractionnaire n'est pas réel.
+The result is too large.	Результат слишком большой.	Le résultat est trop grand.
+The expression is not complete.	Выражение не закончено.	L'expression est incomplète.
+A ')' is missing.	Не хватает ')'.	Il manque une ')'.
+The result is not a number.	Результат не является числом.	Le résultat n'est pas un nombre.
+The expression is nested too deeply.	Слишком много вложенных скобок.	L'expression est trop imbriquée.
+I don't understand '{0}'.	Не понимаю «{0}».	Je ne comprends pas « {0} ».
+Unknown name '{0}'.	Неизвестное имя «{0}».	Nom inconnu « {0} ».
+Unexpected '{0}'.	Неожиданный символ «{0}».	« {0} » inattendu.
+This version cannot be restored.	Эту версию нельзя восстановить.	Cette version ne peut pas être restaurée.
+Please choose Russian or French.	Выберите русский или французский.	Veuillez choisir le russe ou le français.
+Please choose a currency.	Выберите валюту.	Veuillez choisir une devise.
+Please give between 1 and 12 quick pairs.	Укажите от 1 до 12 быстрых пар.	Indiquez entre 1 et 12 paires rapides.
+The address may have small letters, numbers and - (e.g. student-loans).	Адрес может содержать строчные латинские буквы, цифры и - (например, student-loans).	L'adresse peut contenir des minuscules, des chiffres et - (p. ex. student-loans).
+A page with this address already exists.	Страница с таким адресом уже есть.	Une page avec cette adresse existe déjà.
+Page not found.	Страница не найдена.	Page introuvable.
+The order must be a number.	Порядок должен быть числом.	L'ordre doit être un nombre.
+Question not found.	Вопрос не найден.	Question introuvable.
+Dates must look like 2026-12-31.	Даты должны выглядеть так: 2026-12-31.	Les dates doivent ressembler à 2026-12-31.
+The end date is before the start date.	Дата окончания раньше даты начала.	La date de fin est avant la date de début.
+'Valid from' must look like 2026-01-01.	«Действует с» должно выглядеть так: 2026-01-01.	« Valable à partir du » doit ressembler à 2026-01-01.
+The source must be an https:// address.	Источник должен быть адресом https://.	La source doit être une adresse https://.
+Please write at least 10 characters.	Напишите не менее 10 символов.	Veuillez écrire au moins 10 caractères.
+Please fill in: {0}.	Заполните поле: {0}.	Veuillez remplir : {0}.
+{0} is too long (maximum {1} characters).	Поле «{0}» слишком длинное (максимум {1} символов).	« {0} » est trop long ({1} caractères maximum).
+Unknown status.	Неизвестный статус.	Statut inconnu.
+Message not found.	Сообщение не найдено.	Message introuvable.
+Please give at least one tax band.	Укажите хотя бы одну налоговую ступень.	Indiquez au moins une tranche d'impôt.
+Only the last band can be 'above'.	Только последняя ступень может быть «above».	Seule la dernière tranche peut être « above ».
+At most 8 contributions.	Не более 8 взносов.	8 cotisations au maximum.
+{0} months	{0} мес.	{0} mois
+No connection to the server.	Нет связи с сервером.	Pas de connexion au serveur.
+After inflation	С учётом инфляции	Après inflation
+{0} tax	налог {0}	impôt {0}
+With {0} interest	При {0} процентах	Avec intérêts {0}
+{0} difference	разница {0}	différence {0}
+{0} % chance to end below your deposits	{0} % вероятность получить меньше вложенного	{0} % de risque de finir sous vos versements
+middle case {0}	средний случай {0}	cas médian {0}
+{0} % deposit	взнос {0} %	apport {0} %
+incl. extra, tax, insurance	вкл. доп. платёж, налог, страховку	avec supplément, taxe, assurance
+{0} y {1} m	{0} г. {1} мес.	{0} a {1} m
+{0} months earlier	на {0} мес. раньше	{0} mois plus tôt
+The home costs {0} % of your income. Above 36 % is risky - try a bigger deposit or a longer period.	Жильё стоит {0} % вашего дохода. Выше 36 % - рискованно: попробуйте больший взнос или более долгий срок.	Le logement coûte {0} % de votre revenu. Au-delà de 36 % c'est risqué - essayez un apport plus grand ou une durée plus longue.
+The home costs {0} % of your income - affordable but tight. 28 % or less is comfortable.	Жильё стоит {0} % вашего дохода - по силам, но напряжённо. 28 % и меньше - комфортно.	Le logement coûte {0} % de votre revenu - abordable mais serré. 28 % ou moins, c'est confortable.
+Good: the home costs {0} % of your income (28 % or less is comfortable).	Хорошо: жильё стоит {0} % вашего дохода (28 % и меньше - комфортно).	Bien : le logement coûte {0} % de votre revenu (28 % ou moins, c'est confortable).
+incl. the fee	с учётом комиссии	frais inclus
+Great news: your current savings already reach the goal with interest.	Отлично: ваших накоплений с процентами уже хватает для цели.	Bonne nouvelle : votre épargne actuelle atteint déjà l'objectif avec les intérêts.
+for the income you want	для желаемого дохода	pour le revenu souhaité
+save {0} more a month	откладывайте на {0} больше в месяц	épargnez {0} de plus par mois
+You are on track: your savings can pay the income you want for the whole plan.	Всё по плану: накоплений хватит на желаемый доход на весь срок.	Vous êtes sur la bonne voie : votre épargne peut payer le revenu souhaité pendant tout le plan.
+Not enough: at this income the money runs out at age {0}. Save {1} more every month, retire later or plan a smaller income.	Недостаточно: при таком доходе деньги закончатся в {0} лет. Откладывайте на {1} больше каждый месяц, выходите на пенсию позже или планируйте меньший доход.	Pas assez : avec ce revenu, l'argent s'épuise à {0} ans. Épargnez {1} de plus par mois, partez plus tard ou prévoyez un revenu plus faible.
+in today's prices	в сегодняшних ценах	en prix d'aujourd'hui
+{0} years	{0} лет	{0} ans
+{0} a year	{0} в год	{0} par an
+of the next {0} you earn	с каждых следующих {0} дохода	des prochains {0} gagnés
+incl. {0} employer contributions	вкл. взносы работодателя {0}	dont {0} de cotisations patronales
+Tax table	Налоговая таблица	Barème fiscal
+valid from {0}	действует с {0}	valable depuis le {0}
+official source	официальный источник	source officielle
+and above	и выше	et plus
+In 8 of 10 simulated futures you end between {0} and {1}. The middle result is {2}; the plain calculation (no ups and downs) gives {3}.	В 8 из 10 смоделированных вариантов вы получите от {0} до {1}. Средний результат - {2}; простой расчёт (без колебаний) даёт {3}.	Dans 8 avenirs simulés sur 10, vous finissez entre {0} et {1}. Le résultat médian est {2} ; le calcul simple (sans hausses ni baisses) donne {3}.
+Share link copied.	Ссылка скопирована.	Lien copié.
+Copy this link:	Скопируйте эту ссылку:	Copiez ce lien :
+Could not save.	Не удалось сохранить.	Impossible d'enregistrer.
+Updated “{0}”.	Обновлено: «{0}».	« {0} » mis à jour.
+Saved as “{0}”. See My calculations.	Сохранено как «{0}». См. «Мои расчёты».	Enregistré sous « {0} ». Voir Mes calculs.
+Y	Г	A
+M	М	M
+gross salary	зарплата брутто	salaire brut
+total repaid	всего выплачено	total remboursé
+saving	накопление	épargne
+retired	на пенсии	retraite

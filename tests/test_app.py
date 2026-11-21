@@ -7,6 +7,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from support import target  # noqa: E402
 from app import create_app  # noqa: E402
 from forms import CALCS  # noqa: E402
 
@@ -14,10 +15,11 @@ from forms import CALCS  # noqa: E402
 class Base(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.app = create_app(os.path.join(self.tmp.name, "t.db"))
+        self.app = create_app(target(os.path.join(self.tmp.name, "t.db")))
         self.c = self.new_client()
 
     def tearDown(self):
+        self.app.store.db.close()
         self.tmp.cleanup()
 
     def new_client(self):

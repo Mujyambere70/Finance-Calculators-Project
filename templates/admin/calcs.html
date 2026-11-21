@@ -1,0 +1,11 @@
+{% extends "admin/base.html" %}
+{% block title %}Calculators{% endblock %}
+{% block content %}
+<h1>Calculators</h1><p class="lead">Change titles, labels, help texts and default values, or hide a calculator. The maths does not change.</p>
+<section class="card"><table class="list">
+  <thead><tr><th scope="col">Calculator</th><th scope="col">Shown</th><th scope="col">Changes</th><th scope="col">Used (30 days)</th></tr></thead>
+  <tbody>{% for k, c in calcs.items() %}<tr><td><a href="{{ url_for('admin_calc', kind=k) }}">{{ c.icon }} <b>{{ c.title }}</b></a><br><span class="small muted" translate="no">/calculator/{{ k }}</span></td>
+    <td>{% if c.hidden %}<span class="badge bad">Hidden</span>{% else %}<span class="badge good">Shown</span>{% endif %}</td>
+    <td>{{ changed.get(k, 0) }}</td><td>{{ use.get(k, 0) }}</td></tr>{% endfor %}</tbody>
+</table></section>
+{% endblock %}

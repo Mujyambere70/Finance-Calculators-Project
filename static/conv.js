@@ -149,7 +149,7 @@
       if (!r.ok || !d.points.length) throw new Error(d.error || 'No history');
       drawLine(d.points, a, b);
     } catch (e) {
-      if (my === histReq) $('#histChart').innerHTML = `<p class="muted small">History is not available right now (${e.message}).</p>`;
+      if (my === histReq) $('#histChart').innerHTML = `<p class="muted small">${(window.T || (x => x))('History is not available right now.')}</p>`;
     }
   }
   $$('#range button').forEach(btn => btn.addEventListener('click', () => {

@@ -1,0 +1,30 @@
+{% extends "admin/base.html" %}
+{% block title %}Notices{% endblock %}
+{% block content %}
+<h1>Notices</h1><p class="lead">A coloured line at the top of every page - news, a planned pause, a new calculator. Dates are optional.</p>
+{% macro notice_form(n) -%}
+<form method="post" class="stack">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="id" value="{{ n.get('id', '') }}">
+  <div class="row2"><div><label for="nt{{ n.get('id', 0) }}">Title</label><input id="nt{{ n.get('id', 0) }}" name="title" class="inp" value="{{ n.get('title', '') }}" maxlength="80" required></div>
+    <div><label for="ns{{ n.get('id', 0) }}">Colour</label><select id="ns{{ n.get('id', 0) }}" name="style" class="inp">{% for s_ in STYLES %}<option value="{{ s_ }}" {{ 'selected' if n.get('style') == s_ }}>{{ s_ }}</option>{% endfor %}</select></div></div>
+  <div><label for="nb{{ n.get('id', 0) }}">Text</label><input id="nb{{ n.get('id', 0) }}" name="body" class="inp" value="{{ n.get('body', '') }}" maxlength="400" required></div>
+  <div class="row2"><div><label for="n1{{ n.get('id', 0) }}">From (optional)</label><input id="n1{{ n.get('id', 0) }}" name="starts" type="date" class="inp" value="{{ n.get('starts', '') }}"></div>
+    <div><label for="n2{{ n.get('id', 0) }}">Until (optional)</label><input id="n2{{ n.get('id', 0) }}" name="ends" type="date" class="inp" value="{{ n.get('ends', '') }}"></div></div>
+  <label class="check"><input type="checkbox" name="visible" value="1" {{ 'checked' if n.get('visible', 1) }}> Shown</label>
+  <div class="form-actions"><button class="btn btn-primary" name="action" value="save">Save</button>
+    {% if n.get('id') %}<button class="btn btn-danger-ghost" name="action" value="delete" data-confirm="Delete this notice?" formnovalidate>Delete</button>{% endif %}</div>
+</form>
+{%- endmacro %}
+<div class="adm-grid">
+  {% for n in items %}<section class="card"><div class="card-head"><h2>{{ n.title }}</h2>
+    {% if n.active %}<span class="badge good">Shown now</span>{% else %}<span class="badge">Not shown now</span>{% endif %}</div>
+    {{ notice_form(n) }}
+    {% for code, lname in ALANGS.items() %}<details class="tr-box"><summary>{{ lname }} {{ '✓' if tr[n.id].get(code) else '' }}</summary>
+      <form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="translate"><input type="hidden" name="id" value="{{ n.id }}"><input type="hidden" name="lang" value="{{ code }}">
+        <div><label for="ntt{{ n.id }}{{ code }}">Title</label><input id="ntt{{ n.id }}{{ code }}" name="title" class="inp" value="{{ tr[n.id].get(code, {}).get('title', '') }}" lang="{{ code }}" translate="no"></div>
+        <div><label for="ntb{{ n.id }}{{ code }}">Text</label><input id="ntb{{ n.id }}{{ code }}" name="body" class="inp" value="{{ tr[n.id].get(code, {}).get('body', '') }}" lang="{{ code }}" translate="no"></div>
+        <button class="btn btn-light">Save {{ lname }}</button></form></details>{% endfor %}
+  </section>{% endfor %}
+  <section class="card"><h2>New notice</h2>{{ notice_form({'style': 'info', 'visible': 1}) }}</section>
+</div>
+{% endblock %}

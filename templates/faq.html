@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Questions and answers{% endblock %}
+{% block content %}
+<div class="wrap page">
+  <div class="calc-head"><span class="ch-icon">❓</span><div><h1>Questions and answers</h1><p class="muted">Short answers about the calculators, taxes, exchange rates and your data.</p></div></div>
+  <form class="stack" method="get" role="search"><label for="faqQ" class="sr">Search the questions</label>
+    <input id="faqQ" name="q" value="{{ q }}" placeholder="Search, e.g. APR, inflation, password"></form>
+  <div class="faq-list">
+    {% for t in topics %}<h2 class="topic">{{ t }}</h2>
+      {% for f in items if f.topic == t %}<details {{ 'open' if q }}><summary>{{ f.question }}</summary><div>{{ f.answer }}</div></details>{% endfor %}
+    {% else %}<p class="muted">No question matches “{{ q }}”. <a href="{{ url_for('contact') }}">Ask us</a>.</p>{% endfor %}
+  </div>
+  <p class="muted">Another question? <a href="{{ url_for('contact') }}">Write to us</a>.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ now_calc.title }}{% endblock %}
+{% block content %}
+<h1>{{ base.icon }} {{ now_calc.title }}</h1><p class="lead">Leave a box empty to use the built-in text. <a href="{{ url_for('calculator', kind=kind) }}" target="_blank" rel="noopener">Open the calculator ↗</a></p>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <section class="card"><h2>The calculator</h2><div class="stack">
+    {% for attr, label in [('title', 'Title'), ('short', 'Short name (menu)'), ('tagline', 'Line under the title')] %}
+    <div><label for="c_{{ attr }}">{{ label }}</label><input id="c_{{ attr }}" name="c_{{ attr }}" class="inp" value="{{ now_calc[attr] if now_calc[attr] != base[attr] else '' }}" placeholder="{{ base[attr] }}"></div>{% endfor %}
+    <label class="check"><input type="checkbox" name="hidden" value="1" {{ 'checked' if now_calc.hidden }}> Hide this calculator (the page answers 404)</label>
+  </div></section>
+  <section class="card"><h2>Fields</h2>
+    <table class="list"><thead><tr><th scope="col">Field</th><th scope="col">Label</th><th scope="col">Help text</th><th scope="col">Default value</th></tr></thead><tbody>
+    {% for f in base.fields if f.type != 'hidden' %}{% set cur = now_calc.fields|selectattr('name', 'equalto', f.name)|first %}
+      <tr><td><code translate="no">{{ f.name }}</code><br><span class="small muted">{{ f.type }}</span></td>
+        <td><label class="sr" for="f_{{ f.name }}_label">Label of {{ f.name }}</label><input id="f_{{ f.name }}_label" name="f_{{ f.name }}_label" class="inp" value="{{ cur.label if cur.label != f.label else '' }}" placeholder="{{ f.label }}"></td>
+        <td><label class="sr" for="f_{{ f.name }}_help">Help of {{ f.name }}</label><input id="f_{{ f.name }}_help" name="f_{{ f.name }}_help" class="inp" value="{{ cur.help if cur.help and cur.help != f.help else '' }}" placeholder="{{ f.help or '' }}"></td>
+        <td><label class="sr" for="f_{{ f.name }}_default">Default of {{ f.name }}</label>
+          {% if f.options %}<select id="f_{{ f.name }}_default" name="f_{{ f.name }}_default" class="inp">{% for v, lab in f.options %}<option value="{{ v }}" {{ 'selected' if cur.default|string == v|string }}>{{ lab }}</option>{% endfor %}</select>
+          {% else %}<input id="f_{{ f.name }}_default" name="f_{{ f.name }}_default" class="inp" value="{{ cur.default if cur.default|string != f.default|string else '' }}" placeholder="{{ f.default }}">{% endif %}</td></tr>
+    {% endfor %}</tbody></table></section>
+  <div class="form-actions"><button class="btn btn-primary btn-lg">Save</button>
+    <button class="btn btn-danger-ghost" name="reset" value="1" data-confirm="Remove all changes of this calculator?">Back to the built-in texts</button></div>
+</form>
+{% endblock %}

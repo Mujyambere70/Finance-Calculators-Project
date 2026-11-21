@@ -1,0 +1,122 @@
+About	О проекте	À propos
+From a console program to a full web application.	От консольной программы до полноценного веб-приложения.	D'un programme console à une vraie application web.
+The project	Проект	Le projet
+CalcWise started as the	CalcWise начинался как	CalcWise a commencé comme le
+Finance Calculator	Finance Calculator	Finance Calculator
+capstone project of the HyperionDev Software Engineering Bootcamp: a Python console program with two calculators - investment (simple or compound interest) and bond (home loan) repayment.	итоговый проект буткемпа HyperionDev Software Engineering: консольная программа на Python с двумя калькуляторами - инвестиции (простые или сложные проценты) и платёж по ипотеке.	projet final du bootcamp HyperionDev Software Engineering : un programme console en Python avec deux calculateurs - investissement (intérêts simples ou composés) et remboursement de prêt immobilier.
+It was rebuilt as a web application with five calculators, live results, charts, full schedules, saved calculations, share links, CSV export and print. The original formulas are still used and tested:	Затем он стал веб-приложением с пятью калькуляторами, мгновенными результатами, графиками, полными таблицами платежей, сохранёнными расчётами, ссылками, экспортом CSV и печатью. Исходные формулы по-прежнему используются и проверяются тестами:	Il a été refait en application web avec cinq calculateurs, des résultats en direct, des graphiques, des échéanciers complets, des calculs enregistrés, des liens de partage, l'export CSV et l'impression. Les formules d'origine sont toujours utilisées et testées :
+Version 2 adds the back office, accounts, tax calculators, comparisons, PDF reports and three languages.	Версия 2 добавляет панель управления, аккаунты, налоговые калькуляторы, сравнение, отчёты PDF и три языка.	La version 2 ajoute l'espace d'administration, les comptes, les calculateurs d'impôt, les comparaisons, les rapports PDF et trois langues.
+- simple interest	- простые проценты	- intérêts simples
+- compound interest	- сложные проценты	- intérêts composés
+- bond repayment	- платёж по ипотеке	- remboursement du prêt
+Built with Python, Flask, SQLite, Jinja2, HTML, CSS and JavaScript (charts drawn as SVG, no libraries).	Создано на Python, Flask, SQLite, Jinja2, HTML, CSS и JavaScript (графики рисуются в SVG, без библиотек).	Construit avec Python, Flask, SQLite, Jinja2, HTML, CSS et JavaScript (graphiques en SVG, sans bibliothèque).
+Software Engineer · Python Developer · Data Analyst	Инженер-программист · Python-разработчик · Аналитик данных	Ingénieur logiciel · Développeur Python · Analyste de données
+Master's student, Applied Mathematics and Informatics (Data Analysis), Siberian Federal University, Krasnoyarsk	Магистрант, прикладная математика и информатика (анализ данных), Сибирский федеральный университет, Красноярск	Étudiant en master, mathématiques appliquées et informatique (analyse de données), Université fédérale de Sibérie, Krasnoïarsk
+Bachelor of Computer Applications (AI & ML), Maharishi Markandeshwar University, India	Бакалавр компьютерных приложений (ИИ и машинное обучение), Университет Махариши Маркандешвар, Индия	Licence en applications informatiques (IA et ML), Université Maharishi Markandeshwar, Inde
+HyperionDev Software Engineering Bootcamp · Google Advanced Data Analytics certificate	Буткемп HyperionDev Software Engineering · сертификат Google Advanced Data Analytics	Bootcamp HyperionDev Software Engineering · certificat Google Advanced Data Analytics
+Other projects: PyBank (online banking), Yo Delivery (e-commerce), TaskFlow (task manager)	Другие проекты: PyBank (интернет-банк), Yo Delivery (интернет-магазин), TaskFlow (менеджер задач)	Autres projets : PyBank (banque en ligne), Yo Delivery (e-commerce), TaskFlow (gestionnaire de tâches)
+CalcWise gives estimates for planning and learning. It is not financial advice - check final numbers with your bank.	CalcWise даёт оценки для планирования и обучения. Это не финансовая консультация - уточняйте итоговые цифры в своём банке.	CalcWise donne des estimations pour planifier et apprendre. Ce n'est pas un conseil financier - vérifiez les chiffres finaux avec votre banque.
+Welcome back, {0}!	С возвращением, {0}!	Bon retour, {0} !
+{0} saved calculations	сохранённых расчётов: {0}	{0} calculs enregistrés
+Sign out	Выйти	Se déconnecter
+Exchange-rate alerts	Оповещения о курсе	Alertes de taux de change
+CalcWise checks your alerts every time new rates arrive (about once an hour) and shows here when a rate crossed your target.	CalcWise проверяет оповещения при каждом обновлении курсов (примерно раз в час) и показывает здесь, когда курс пересёк вашу цель.	CalcWise vérifie vos alertes à chaque arrivée de nouveaux taux (environ une fois par heure) et indique ici quand un taux a franchi votre objectif.
+No alerts yet.	Оповещений пока нет.	Aucune alerte pour l'instant.
+Pair	Пара	Paire
+Alert when	Оповестить, когда	Alerter quand
+Last rate	Последний курс	Dernier taux
+Status	Статус	Statut
+Reached {0}	Достигнуто {0}	Atteint le {0}
+Waiting	Ожидание	En attente
+1 unit of	1 единица	1 unité de
+Tell me when it goes	Сообщить, когда курс станет	Me prévenir quand il passe
+above	выше	au-dessus de
+below	ниже	en dessous de
+above {0}	выше {0}	au-dessus de {0}
+below {0}	ниже {0}	en dessous de {0}
+Target rate	Целевой курс	Taux visé
+e.g. 1500	например, 1500	p. ex. 1500
+Add the alert	Добавить оповещение	Ajouter l'alerte
+My details	Мои данные	Mes informations
+Main currency	Основная валюта	Devise principale
+Present password	Текущий пароль	Mot de passe actuel
+New password	Новый пароль	Nouveau mot de passe
+New password again	Новый пароль ещё раз	Nouveau mot de passe (encore)
+Change the password	Сменить пароль	Changer le mot de passe
+Two-step sign-in	Двухэтапный вход	Connexion en deux étapes
+On	Вкл.	Activée
+You need the 6-digit code of your authenticator app to sign in.	Для входа нужен 6-значный код из приложения-аутентификатора.	Il faut le code à 6 chiffres de votre application d'authentification pour vous connecter.
+Your password (to switch it off)	Ваш пароль (чтобы отключить)	Votre mot de passe (pour la désactiver)
+Switch off	Отключить	Désactiver
+Scan the QR code with Google Authenticator, Microsoft Authenticator or Authy, then type the 6 digits.	Отсканируйте QR-код в Google Authenticator, Microsoft Authenticator или Authy, затем введите 6 цифр.	Scannez le code QR avec Google Authenticator, Microsoft Authenticator ou Authy, puis tapez les 6 chiffres.
+Setup key:	Ключ настройки:	Clé de configuration :
+6-digit code	6-значный код	Code à 6 chiffres
+Switch on	Включить	Activer
+My data	Мои данные	Mes données
+Download everything CalcWise keeps about you, or delete your account with all its calculations and alerts.	Скачайте всё, что CalcWise хранит о вас, или удалите аккаунт со всеми расчётами и оповещениями.	Téléchargez tout ce que CalcWise garde sur vous, ou supprimez votre compte avec tous ses calculs et alertes.
+⬇ Download my data (JSON)	⬇ Скачать мои данные (JSON)	⬇ Télécharger mes données (JSON)
+Your password	Ваш пароль	Votre mot de passe
+Delete my account	Удалить аккаунт	Supprimer mon compte
+Delete your account and all its calculations? This cannot be undone.	Удалить аккаунт и все его расчёты? Это нельзя отменить.	Supprimer votre compte et tous ses calculs ? Impossible d'annuler.
+The password needs at least 8 characters with letters and numbers.	Пароль должен содержать не менее 8 символов, буквы и цифры.	Le mot de passe doit avoir au moins 8 caractères avec des lettres et des chiffres.
+Please enter a valid e-mail.	Введите корректный e-mail.	Veuillez saisir un e-mail valide.
+The two passwords are not the same.	Пароли не совпадают.	Les deux mots de passe ne sont pas identiques.
+An account with this e-mail already exists. Please sign in.	Аккаунт с таким e-mail уже существует. Пожалуйста, войдите.	Un compte avec cet e-mail existe déjà. Veuillez vous connecter.
+Wrong e-mail or password.	Неверный e-mail или пароль.	E-mail ou mot de passe incorrect.
+This account is switched off. Please write to us with the contact form.	Этот аккаунт отключён. Напишите нам через форму обратной связи.	Ce compte est désactivé. Écrivez-nous avec le formulaire de contact.
+The 6-digit code is not right. Look at your authenticator app again.	6-значный код неверен. Посмотрите в приложение-аутентификатор ещё раз.	Le code à 6 chiffres est incorrect. Regardez à nouveau votre application d'authentification.
+Your present password is wrong.	Текущий пароль неверен.	Votre mot de passe actuel est incorrect.
+The two new passwords are not the same.	Новые пароли не совпадают.	Les deux nouveaux mots de passe ne sont pas identiques.
+The code is not right. Scan the QR code again and type the 6 digits.	Код неверен. Отсканируйте QR-код ещё раз и введите 6 цифр.	Le code est incorrect. Scannez à nouveau le code QR et tapez les 6 chiffres.
+Account not found.	Аккаунт не найден.	Compte introuvable.
+Your password is wrong - nothing was deleted.	Пароль неверен - ничего не удалено.	Mot de passe incorrect - rien n'a été supprimé.
+Please choose two different currencies.	Выберите две разные валюты.	Veuillez choisir deux devises différentes.
+Please choose 'above' or 'below'.	Выберите «выше» или «ниже».	Veuillez choisir « au-dessus » ou « en dessous ».
+The rate must be a number.	Курс должен быть числом.	Le taux doit être un nombre.
+The rate must be greater than 0.	Курс должен быть больше 0.	Le taux doit être supérieur à 0.
+Alert not found.	Оповещение не найдено.	Alerte introuvable.
+You can have at most {0} rate alerts.	Можно иметь не более {0} оповещений о курсе.	Vous pouvez avoir au plus {0} alertes de taux.
+Please sign in again.	Пожалуйста, войдите снова.	Veuillez vous reconnecter.
+Unknown calculator.	Неизвестный калькулятор.	Calculateur inconnu.
+Please send the fields as a JSON object.	Отправьте поля как объект JSON.	Veuillez envoyer les champs sous forme d'objet JSON.
+Unknown tax table.	Неизвестная налоговая таблица.	Barème fiscal inconnu.
+Live rates are not available right now.	Актуальные курсы сейчас недоступны.	Les taux en direct ne sont pas disponibles pour l'instant.
+Page expired - please reload.	Страница устарела - обновите её.	Page expirée - veuillez recharger.
+Too many requests. Please wait a minute.	Слишком много запросов. Подождите минуту.	Trop de requêtes. Veuillez patienter une minute.
+Thank you! Your message was sent.	Спасибо! Ваше сообщение отправлено.	Merci ! Votre message a été envoyé.
+Too many messages from this network. Please try again later.	Слишком много сообщений из этой сети. Попробуйте позже.	Trop de messages depuis ce réseau. Réessayez plus tard.
+Too many new accounts from this network. Please try again later.	Слишком много новых аккаунтов из этой сети. Попробуйте позже.	Trop de nouveaux comptes depuis ce réseau. Réessayez plus tard.
+Welcome! Your account is ready.	Добро пожаловать! Ваш аккаунт готов.	Bienvenue ! Votre compte est prêt.
+Welcome! Your account is ready. {0} saved calculation(s) moved into it.	Добро пожаловать! Ваш аккаунт готов. Перенесено сохранённых расчётов: {0}.	Bienvenue ! Votre compte est prêt. {0} calcul(s) enregistré(s) y ont été déplacés.
+{0} saved calculation(s) moved into it.	Перенесено сохранённых расчётов: {0}.	{0} calcul(s) enregistré(s) y ont été déplacés.
+Too many sign-in attempts from this network. Please wait 10 minutes.	Слишком много попыток входа из этой сети. Подождите 10 минут.	Trop de tentatives de connexion depuis ce réseau. Patientez 10 minutes.
+{0} saved calculation(s) moved into your account.	В ваш аккаунт перенесено сохранённых расчётов: {0}.	{0} calcul(s) enregistré(s) déplacés dans votre compte.
+You are signed out. Calculations you save now stay in this browser.	Вы вышли. Новые сохранённые расчёты останутся в этом браузере.	Vous êtes déconnecté. Les calculs que vous enregistrez maintenant restent dans ce navigateur.
+Your details were saved.	Ваши данные сохранены.	Vos informations ont été enregistrées.
+Your password was changed.	Пароль изменён.	Votre mot de passe a été changé.
+Two-step sign-in is on. You will need your authenticator app to sign in.	Двухэтапный вход включён. Для входа понадобится приложение-аутентификатор.	La connexion en deux étapes est activée. Il vous faudra votre application d'authentification pour vous connecter.
+Your password is wrong.	Пароль неверен.	Mot de passe incorrect.
+Two-step sign-in is off.	Двухэтапный вход отключён.	La connexion en deux étapes est désactivée.
+Rate alert saved. You will see it here when the rate crosses your target.	Оповещение сохранено. Вы увидите здесь, когда курс пересечёт цель.	Alerte enregistrée. Vous la verrez ici quand le taux franchira votre objectif.
+Rate alert deleted.	Оповещение удалено.	Alerte supprimée.
+Your account and all its calculations were deleted.	Ваш аккаунт и все его расчёты удалены.	Votre compte et tous ses calculs ont été supprimés.
+Live rates are not available right now. Please check your internet connection.	Актуальные курсы сейчас недоступны. Проверьте подключение к интернету.	Les taux en direct ne sont pas disponibles. Vérifiez votre connexion internet.
+Unknown currency.	Неизвестная валюта.	Devise inconnue.
+History is not available right now.	История сейчас недоступна.	L'historique n'est pas disponible pour l'instant.
+Please type the name of the Wi-Fi network.	Введите имя сети Wi-Fi.	Veuillez taper le nom du réseau Wi-Fi.
+Please type a text or a link.	Введите текст или ссылку.	Veuillez taper un texte ou un lien.
+The text is too long for a QR code (maximum 1,200 characters).	Текст слишком длинный для QR-кода (максимум 1 200 символов).	Le texte est trop long pour un code QR (1 200 caractères maximum).
+Calculation not found.	Расчёт не найден.	Calcul introuvable.
+You can keep up to 200 calculations. Delete some old ones first.	Можно хранить до 200 расчётов. Сначала удалите старые.	Vous pouvez garder jusqu'à 200 calculs. Supprimez d'abord d'anciens calculs.
+Name must have at least 2 characters.	Название должно быть не короче 2 символов.	Le nom doit avoir au moins 2 caractères.
+Renamed.	Переименовано.	Renommé.
+Calculation deleted.	Расчёт удалён.	Calcul supprimé.
+{0} calculations deleted.	Удалено расчётов: {0}.	{0} calculs supprimés.
+Not found.	Не найдено.	Introuvable.
+This page does not exist.	Такой страницы нет.	Cette page n'existe pas.
+This form expired. Please go back and reload the page.	Форма устарела. Вернитесь и обновите страницу.	Ce formulaire a expiré. Revenez en arrière et rechargez la page.
+This page is not for your role.	Эта страница недоступна для вашей роли.	Cette page n'est pas pour votre rôle.
+The file is too big.	Файл слишком большой.	Le fichier est trop gros.
+Something went wrong on our side. Please try again.	У нас что-то пошло не так. Попробуйте ещё раз.	Un problème est survenu de notre côté. Veuillez réessayer.
+Go to the calculators	К калькуляторам	Aller aux calculateurs
+Error {0}	Ошибка {0}	Erreur {0}

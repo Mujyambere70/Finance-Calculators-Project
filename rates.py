@@ -10,7 +10,11 @@ Sources (free, no API key):
 Both are used together: source 2 fills the currencies that source 1 does not have (e.g. Bitcoin),
 source 1 wins where both have a rate. If one source is down, the other is enough.
 
-All rates are stored with USD as the base. Every result is cached in SQLite:
+Version 2 - an optional paid source: when the environment variable OXR_APP_ID holds a key of
+  3. Open Exchange Rates  https://openexchangerates.org/api/latest.json   (updated every hour)
+its rates win over the free ones, so the converter can show hourly rates. Without the key nothing changes.
+
+All rates are stored with USD as the base. Every result is cached in the database (SQLite or PostgreSQL):
   - the latest rates are downloaded again when they are older than TTL (1 hour by default),
   - if the internet is down, the last saved rates are used and marked "stale",
   - history (for the charts) is cached per day forever - old rates never change.
@@ -18,7 +22,6 @@ All rates are stored with USD as the base. Every result is cached in SQLite:
 
 import json
 import os
-import sqlite3
 import threading
 import time
 import urllib.request
@@ -26,18 +29,26 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 
 from currencies import CURRENCY_LIST
+from db import Database
 
 KNOWN = {c["code"] for c in CURRENCY_LIST} | {"USD"}
 TTL = int(os.environ.get("FX_TTL", 3600))          # seconds between downloads of the latest rates
 TIMEOUT = 8
 
 ER_API = "https://open.er-api.com/v6/latest/USD"
+OXR = "https://openexchangerates.org/api/latest.json?app_id={key}"
 FAWAZ = ["https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@{tag}/v1/currencies/usd.json",
          "https://{tag}.currency-api.pages.dev/v1/currencies/usd.json"]
 SOURCES_INFO = [
     {"name": "ExchangeRate-API", "url": "https://www.exchangerate-api.com", "text": "Rates By Exchange Rate API"},
     {"name": "currency-api (Fawaz Ahmed)", "url": "https://github.com/fawazahmed0/exchange-api", "text": "currency-api"},
+    {"name": "Open Exchange Rates", "url": "https://openexchangerates.org", "text": "Open Exchange Rates (hourly)"},
 ]
+
+
+def source_names(data):
+    """'ExchangeRate-API + currency-api (Fawaz Ahmed)' - the sources of saved rates, for people to read."""
+    return " + ".join(s["name"] for s in (data or {}).get("sources", [])) or (data or {}).get("source", "")
 
 
 class RatesUnavailable(Exception):
@@ -45,9 +56,9 @@ class RatesUnavailable(Exception):
 
 
 def http_json(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "CalcWise/1.0 (finance calculator)",
+    req = urllib.request.Request(url, headers={"User-Agent": "CalcWise/2.0 (finance calculator)",
                                                "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:  # nosec B310 - fixed https:// addresses only
         return json.loads(r.read().decode("utf-8"))
 
 
@@ -56,24 +67,22 @@ def iso(ts):
 
 
 class RateService:
-    def __init__(self, db_path, fetch=http_json, ttl=TTL):
-        self.db_path, self.fetch, self.ttl = db_path, fetch, ttl
+    def __init__(self, db, fetch=http_json, ttl=TTL, paid_key=None):
+        self.db = db if isinstance(db, Database) else Database(db)
+        self.fetch, self.ttl = fetch, ttl
+        self.paid_key = paid_key if paid_key is not None else os.environ.get("OXR_APP_ID", "")
+        self.on_new_rates = None                     # called with the new rates (rate alerts, version 2)
         self.lock = threading.Lock()
-        with self._db() as con:
+        with self.db.connect() as con:
             con.execute("CREATE TABLE IF NOT EXISTS fx_cache (key TEXT PRIMARY KEY, data TEXT NOT NULL, fetched_at REAL NOT NULL)")
 
-    def _db(self):
-        con = sqlite3.connect(self.db_path, timeout=10)
-        con.row_factory = sqlite3.Row
-        return con
-
     def _load(self, key):
-        with self._db() as con:
+        with self.db.connect() as con:
             row = con.execute("SELECT data, fetched_at FROM fx_cache WHERE key = ?", (key,)).fetchone()
         return (json.loads(row["data"]), row["fetched_at"]) if row else (None, 0)
 
     def _store(self, key, data):
-        with self._db() as con:
+        with self.db.connect() as con:
             con.execute("INSERT INTO fx_cache (key, data, fetched_at) VALUES (?, ?, ?) "
                         "ON CONFLICT(key) DO UPDATE SET data = excluded.data, fetched_at = excluded.fetched_at",
                         (key, json.dumps(data), time.time()))
@@ -98,6 +107,12 @@ class RateService:
                 last_error = e
         raise last_error or ValueError("no data")
 
+    def _from_oxr(self):
+        d = self.fetch(OXR.format(key=self.paid_key))
+        if not d.get("rates"):
+            raise ValueError(d.get("description") or "Open Exchange Rates answered without rates")
+        return {k: float(v) for k, v in d["rates"].items()}, d.get("timestamp")
+
     def _download(self):
         rates, sources, updated, next_update, errors = {}, [], None, None, []
         try:
@@ -114,6 +129,14 @@ class RateService:
             updated, next_update = er_time, er_next
         except Exception as e:
             errors.append(f"ExchangeRate-API: {e}")
+        if self.paid_key:
+            try:
+                ox, ox_time = self._from_oxr()
+                rates.update(ox)                    # the paid hourly source wins over both
+                sources.insert(0, SOURCES_INFO[2])
+                updated, next_update = ox_time, (ox_time + 3600) if ox_time else None
+            except Exception as e:
+                errors.append(f"Open Exchange Rates: {e}")
         rates = {k: v for k, v in rates.items() if k in KNOWN and v > 0}
         if not rates:
             raise RatesUnavailable("; ".join(errors) or "no rates")
@@ -134,6 +157,11 @@ class RateService:
             try:
                 data = self._download()
                 self._store("latest", data)
+                if self.on_new_rates:
+                    try:
+                        self.on_new_rates(data["rates"])
+                    except Exception:               # an alert must never break the converter
+                        pass
                 return {**data, "fetched_at": iso(time.time()), "stale": False}
             except RatesUnavailable as e:
                 if cached:                                     # offline: keep using the last good rates

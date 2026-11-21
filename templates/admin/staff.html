@@ -1,0 +1,21 @@
+{% extends "admin/base.html" %}
+{% block title %}Staff{% endblock %}
+{% block content %}
+<h1>Staff</h1><p class="lead">Administrators can do everything. Website editors manage the content but not accounts, staff or backups.</p>
+<section class="card"><table class="list">
+  <thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Active</th><th scope="col">New password</th><th scope="col"><span class="sr">Save</span></th><th scope="col">2-step</th><th scope="col">Last sign-in</th></tr></thead>
+  <tbody>{% for s_ in staff %}<tr>
+    <td><b>{{ s_.name }}</b><br><span class="small muted" translate="no">{{ s_.email }}</span></td>
+    <td><select form="st{{ s_.id }}" name="role" class="inp" aria-label="Role of {{ s_.name }}">{% for r, lab in ROLES.items() %}<option value="{{ r }}" {{ 'selected' if r == s_.role }}>{{ lab }}</option>{% endfor %}</select></td>
+    <td><input form="st{{ s_.id }}" type="checkbox" name="active" value="1" {{ 'checked' if s_.active }} aria-label="{{ s_.name }} is active"></td>
+    <td><input form="st{{ s_.id }}" name="password" type="password" class="inp" placeholder="optional" autocomplete="new-password" aria-label="New password for {{ s_.name }}"></td>
+    <td><form method="post" id="st{{ s_.id }}" class="mini-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="id" value="{{ s_.id }}"><button class="btn btn-light sm">Save</button></form></td>
+    <td>{{ '✓' if s_.totp_secret else '—' }}</td><td class="small">{{ s_.last_login[:16] or '—' }}</td></tr>{% endfor %}</tbody></table></section>
+<section class="card" style="max-width:640px"><h2>Add a staff member</h2>
+  <form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="add">
+    <div class="row2"><div><label for="an">Name</label><input id="an" name="name" class="inp" required></div>
+      <div><label for="ae">E-mail</label><input id="ae" name="email" type="email" class="inp" required></div></div>
+    <div class="row2"><div><label for="ar">Role</label><select id="ar" name="role" class="inp">{% for r, lab in ROLES.items() %}<option value="{{ r }}" {{ 'selected' if r == 'editor' }}>{{ lab }}</option>{% endfor %}</select></div>
+      <div><label for="ap">First password</label><input id="ap" name="password" type="password" class="inp" autocomplete="new-password" required></div></div>
+    <button class="btn btn-primary">Add</button></form></section>
+{% endblock %}

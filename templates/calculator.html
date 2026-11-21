@@ -20,11 +20,11 @@
         <div class="field" data-field="{{ f.name }}" {% if f.show_if %}data-show-if="{{ f.show_if }}"{% endif %}>
           <label for="f_{{ f.name }}">{{ f.label }}</label>
           {% if f.type == 'money' %}
-            <div class="input-wrap"><span class="pre cur-symbol">₹</span>
+            <div class="input-wrap"><span class="pre cur-symbol">FRw</span>
               <input id="f_{{ f.name }}" name="{{ f.name }}" value="{{ v }}" inputmode="decimal" autocomplete="off" class="money-input"></div>
           {% elif f.type == 'percent' %}
             <div class="input-wrap"><input id="f_{{ f.name }}" name="{{ f.name }}" type="number" value="{{ v }}" step="{{ f.step }}" min="0" inputmode="decimal"><span class="post">%</span></div>
-            <input type="range" class="range" data-for="f_{{ f.name }}" min="0" max="{{ 30 if f.name != 'fee' else 5 }}" step="{{ f.step }}" value="{{ v }}">
+            <input type="range" class="range" aria-label="{{ f.label }}" data-for="f_{{ f.name }}" min="0" max="{{ 30 if f.name != 'fee' else 5 }}" step="{{ f.step }}" value="{{ v }}">
           {% elif f.type == 'number' %}
             <div class="input-wrap"><input id="f_{{ f.name }}" name="{{ f.name }}" type="number" value="{{ v }}" min="{{ f.min }}" max="{{ f.max }}" step="{{ f.step }}">
               {% if f.unit_field %}<span class="unit-toggle" data-unit="{{ f.unit_field }}"><button type="button" data-v="years" class="on">years</button><button type="button" data-v="months">months</button></span>
@@ -53,31 +53,40 @@
         <div class="answer-label" id="answerLabel">&nbsp;</div>
         <div class="answer-big" id="answerBig">—</div>
         <div class="fx-line" id="fxLine" hidden>≈ <b id="fxValue"></b> in
-          <select id="fxTo" aria-label="Show also in">{% for group, items in CURRENCY_GROUPS.items() %}<optgroup label="{{ group }}">{% for c in items %}<option value="{{ c.code }}">{{ c.flag }} {{ c.code }}</option>{% endfor %}</optgroup>{% endfor %}</select>
+          <select id="fxTo" aria-label="Show also in" translate="no">{% for group, items in CURRENCY_GROUPS.items() %}<optgroup label="{{ group }}">{% for c in items %}<option value="{{ c.code }}">{{ c.flag }} {{ c.code }}</option>{% endfor %}</optgroup>{% endfor %}</select>
           <small>live rate · <a href="{{ url_for('converter') }}">converter</a></small></div>
         <p class="answer-text" id="answerText">Enter your numbers to see the result.</p>
         <div class="answer-actions">
           <button class="btn btn-primary sm" id="saveBtn">💾 {{ 'Update saved' if saved else 'Save' }}</button>
           <button class="btn btn-light sm" id="shareBtn">🔗 Copy share link</button>
-          <button class="btn btn-light sm" onclick="window.print()">🖨 Print / PDF</button>
+          <button class="btn btn-light sm" id="pdfBtn" type="button">📄 PDF report</button>
+          <button class="btn btn-light sm" data-print type="button">🖨 Print</button>
+          {% if kind in COMPARABLE %}<a class="btn btn-light sm" href="{{ url_for('compare_page', kind=kind) }}">⚖ Compare two plans</a>{% endif %}
         </div>
         <div class="alert hidden" id="alertBox"></div>
+        {% if tax_table %}<p class="tax-info" id="taxInfo"></p>{% endif %}
       </div>
       <div class="kpis" id="kpis"></div>
       <div class="card">
         <div class="card-head"><h2 id="chartTitle">Chart</h2><div class="legend" id="legend"></div></div>
         <div id="chart" class="chart"></div>
       </div>
+      {% if kind == 'investment' %}<div class="card" id="rangeCard" hidden>
+        <div class="card-head"><h2>Range of outcomes (1,000 simulated futures)</h2>
+          <div class="legend"><span><i style="background:var(--accent);opacity:.3"></i>8 in 10 futures</span><span><i style="background:var(--accent)"></i>Middle case</span><span><i class="ln" style="background:#0f172a"></i>Plain calculation</span></div></div>
+        <div id="rangeChart" class="chart"></div>
+        <p class="range-text" id="rangeText"></p>
+      </div>{% endif %}
       <div class="card">
         <div class="card-head"><h2 id="tableTitle">Schedule</h2>
           <div class="actions"><span class="seg-mini" id="tableMode" hidden><button data-mode="year" class="on">Yearly</button><button data-mode="month">Monthly</button></span>
             <button class="btn btn-light sm" id="csvBtn">⬇ CSV</button></div></div>
-        <div class="table-wrap"><table class="table" id="table"></table></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Schedule"><table class="table" id="table"></table></div>
       </div>
       <div class="card explain">
         <h2>How it is calculated</h2>
         {% for t, text in calc.explain %}<div class="ex"><b>{{ t }}</b><p>{{ text|safe }}</p></div>{% endfor %}
-        <p class="small muted">Results are estimates for planning. Banks may round differently or add other fees.</p>
+        <p class="small muted">{{ SITE.tax_note if tax_table else SITE.result_note }}</p>
       </div>
     </section>
   </div>

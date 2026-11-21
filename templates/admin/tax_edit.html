@@ -1,0 +1,25 @@
+{% extends "admin/base.html" %}
+{% from "admin/_hist.html" import history with context %}
+{% block title %}{{ t.name }}{% endblock %}
+{% block content %}
+<h1>{{ t.name }}</h1><p class="lead">Bands are for one {{ t.period }} in {{ t.currency }}.</p>
+<div class="adm-grid">
+<section class="card"><form method="post" class="stack">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div><label for="nm">Name</label><input id="nm" name="name" class="inp" value="{{ form.name }}" maxlength="120"></div>
+  <div><label for="bd">Bands - one per line: upper limit and rate %. The last line: <code>above 30</code></label>
+    <textarea id="bd" name="bands" class="inp mono" rows="7">{{ form.bands }}</textarea></div>
+  <div><label for="ct">Contributions - one per line: <code>name; employee %; employer %</code></label>
+    <textarea id="ct" name="contributions" class="inp mono" rows="3">{{ form.contributions }}</textarea></div>
+  <div class="row2"><div><label for="vf">Valid from</label><input id="vf" name="valid_from" type="date" class="inp" value="{{ form.valid_from }}" required></div>
+    <div><label for="sr">Official source (https://…)</label><input id="sr" name="source" class="inp" value="{{ form.source }}"></div></div>
+  <div><label for="nt">Notes for editors</label><textarea id="nt" name="notes" class="inp" rows="3">{{ form.notes }}</textarea></div>
+  <button class="btn btn-primary">Save the tax table</button>
+</form></section>
+<section class="card"><h2>Before you save</h2>
+  <ul class="bul small"><li>Check the numbers on the official website of the tax office.</li>
+    <li>Limits must grow from line to line. Rates are 0-100 %.</li>
+    <li>Test the calculator after saving with an example from the tax office.</li></ul>
+  {{ history(hist) }}</section>
+</div>
+{% endblock %}

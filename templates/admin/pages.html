@@ -1,0 +1,10 @@
+{% extends "admin/base.html" %}
+{% block title %}Pages{% endblock %}
+{% block content %}
+<div class="card-head"><div><h1>Pages</h1><p class="lead">Privacy, terms, guides … Pages can be shown in the footer.</p></div><a class="btn btn-primary" href="{{ url_for('admin_page') }}">+ New page</a></div>
+<section class="card"><table class="list">
+  <thead><tr><th scope="col">Title</th><th scope="col">Address</th><th scope="col">Shown</th><th scope="col">Footer</th><th scope="col">Changed</th></tr></thead>
+  <tbody>{% for p in pages %}<tr><td><a href="{{ url_for('admin_page', slug=p.slug) }}"><b>{{ p.title }}</b></a></td><td><a href="{{ url_for('page', slug=p.slug) }}" target="_blank" rel="noopener" translate="no">/page/{{ p.slug }}</a></td>
+    <td>{{ '✓' if p.visible else '—' }}</td><td>{{ '✓' if p.in_footer else '—' }}</td><td class="small muted">{{ p.updated_at[:16] }}</td></tr>{% endfor %}</tbody>
+</table></section>
+{% endblock %}

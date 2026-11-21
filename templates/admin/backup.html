@@ -1,0 +1,15 @@
+{% extends "admin/base.html" %}
+{% block title %}Backup{% endblock %}
+{% block content %}
+<h1>Backup of the website content</h1><p class="lead">Texts, pages, FAQ, notices, calculator settings, tax tables and translations in one JSON file. Accounts and saved calculations are not in it.</p>
+<div class="adm-grid">
+<section class="card"><h2>Download</h2>
+  <table class="list"><tbody>{% for t, n in counts.items() %}<tr><td translate="no">{{ t }}</td><td>{{ n }} {{ 'row' if n == 1 else 'rows' }}</td></tr>{% endfor %}</tbody></table>
+  <p style="margin-top:14px"><a class="btn btn-primary" href="{{ url_for('admin_backup_download') }}">⬇ Download the backup</a></p></section>
+<section class="card"><h2>Restore</h2>
+  <p class="small muted">The content of the website is replaced by the file. Download a backup first.</p>
+  <form method="post" enctype="multipart/form-data" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div><label for="bf">Backup file (.json)</label><input id="bf" name="file" type="file" accept=".json,application/json" required></div>
+    <button class="btn btn-danger-ghost" data-confirm="Replace the content of the website with this backup?">Restore</button></form></section>
+</div>
+{% endblock %}

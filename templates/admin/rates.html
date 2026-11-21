@@ -1,0 +1,18 @@
+{% extends "admin/base.html" %}
+{% block title %}Exchange rates{% endblock %}
+{% block content %}
+<h1>Exchange rates</h1><p class="lead">Rates come from free public sources{% if paid %} and the paid hourly source (OXR_APP_ID is set){% endif %}. They are saved in the database and shared by all servers.</p>
+<div class="adm-grid">
+<section class="card"><h2>Now</h2>
+  {% if cached %}<p>Source: <b>{{ source }}</b><br>Downloaded: {{ fetched }} · {{ cached.rates|length }} currencies</p>
+    <table class="list"><thead><tr><th scope="col">Quick pair</th><th scope="col">Rate</th></tr></thead><tbody>
+    {% for a, b in pairs %}{% if a in cached.rates and b in cached.rates %}<tr><td translate="no">1 {{ a }} → {{ b }}</td><td>{{ '{:,.4f}'.format(cached.rates[b] / cached.rates[a]) }}</td></tr>{% endif %}{% endfor %}</tbody></table>
+  {% else %}<p class="muted">No rates saved yet.</p>{% endif %}
+  <form method="post" style="margin-top:14px"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-primary">Download new rates now</button></form>
+  <p class="small muted" style="margin-top:8px">Change the quick pairs in <a href="{{ url_for('admin_texts') }}">Website texts</a>.</p></section>
+<section class="card"><h2>Rate alerts of visitors</h2>
+  <table class="list"><thead><tr><th scope="col">Pair</th><th scope="col">When</th><th scope="col">Last rate</th><th scope="col">Reached</th></tr></thead><tbody>
+  {% for a in alerts %}<tr><td translate="no">{{ a.src }}→{{ a.dst }}</td><td>{{ a.direction }} {{ '{:,.4f}'.format(a.target) }}</td><td>{{ '{:,.4f}'.format(a.last_rate) if a.last_rate else '—' }}</td><td class="small">{{ a.triggered_at[:16] or '—' }}</td></tr>
+  {% else %}<tr><td colspan="4" class="muted">No alerts.</td></tr>{% endfor %}</tbody></table></section>
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+"""
+tools/a11y_check.py - accessibility audit of CalcWise with axe-core (version 2).
+
+    npm pack axe-core@4.10.2 && tar xzf axe-core-4.10.2.tgz         (once, outside the project)
+    python tools/a11y_check.py path/to/package/axe.min.js [report.json]
+
+It starts CalcWise on a free local port with the demo data, opens the pages below in Chromium (Playwright) as a
+visitor (also in Russian and French), a signed-in visitor and the administrator, runs axe with the WCAG 2.1 A and AA rules and prints the problems of
+every page. The exit code is 0 only when no page has a problem.
+"""
+
+import json
+import logging
+import os
+import socket
+import sys
+import tempfile
+import threading
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, HERE)
+os.chdir(HERE)
+os.environ.pop("DATABASE_URL", None)
+logging.disable(logging.CRITICAL)
+
+PAGES = [("guest", u) for u in ("/", "/calculator/investment", "/calculator/bond", "/calculator/loan",
+                                "/calculator/savings-goal", "/calculator/retirement", "/calculator/inflation",
+                                "/calculator/tax-rw", "/calculator/tax-ru", "/compare/loan", "/compare/investment",
+                                "/converter", "/scientific", "/generators", "/generators/password", "/generators/qr",
+                                "/saved", "/about", "/faq", "/contact", "/status", "/developers", "/page/privacy",
+                                "/login", "/register")] + \
+        [("user", u) for u in ("/account", "/saved")] + \
+        [("admin", u) for u in ("/admin", "/admin/texts", "/admin/pages", "/admin/pages/privacy", "/admin/faq",
+                                "/admin/faq/1", "/admin/notices", "/admin/calculators", "/admin/calculators/bond",
+                                "/admin/taxes", "/admin/taxes/RW", "/admin/messages", "/admin/rates", "/admin/usage",
+                                "/admin/users", "/admin/staff", "/admin/backup", "/admin/audit", "/admin/me")] + \
+        [("guest-ru", u) for u in ("/", "/calculator/tax-ru")] + [("guest-fr", u) for u in ("/", "/faq")]
+USERS = {"user": ("/login", "demo@calcwise.example", "demo2026"), "admin": ("/admin/login", "admin@calcwise.example", "admin2026")}
+
+
+def no_net(*a, **k):
+    raise OSError("no internet")
+
+
+def main(axe_path, out=None):
+    from werkzeug.serving import make_server
+    from playwright.sync_api import sync_playwright
+    from app import create_app
+    app = create_app(os.path.join(tempfile.mkdtemp(), "a11y.db"), rate_fetch=no_net)
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    port = s.getsockname()[1]
+    s.close()
+    srv = make_server("127.0.0.1", port, app, threaded=True)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{port}"
+    axe = open(axe_path, encoding="utf-8").read()
+    report, bad = {}, 0
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        pages = {}
+        for who in ("guest", "user", "admin", "guest-ru", "guest-fr"):
+            page = browser.new_context(viewport={"width": 1280, "height": 900}, bypass_csp=True).new_page()  # only to add axe
+            if who in USERS:
+                url, login, password = USERS[who]
+                page.goto(base + url)
+                page.fill("input[name=email]", login)
+                page.fill("input[name=password]", password)
+                with page.expect_navigation():
+                    page.press("input[name=password]", "Enter")
+            if who.startswith("guest-"):
+                page.goto(base + "/lang/" + who[-2:] + "?next=/")
+            pages[who] = page
+        for who, url in PAGES:
+            page = pages[who]
+            page.goto(base + url)
+            page.wait_for_load_state("networkidle")
+            page.add_script_tag(content=axe)
+            res = page.evaluate("""async () => (await axe.run(document, {runOnly: {type: 'tag',
+                values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']}})).violations.map(v => ({id: v.id,
+                impact: v.impact, help: v.help, nodes: v.nodes.length,
+                where: v.nodes.slice(0, 3).map(n => n.target.join(' '))}))""")
+            report[who + " " + url] = res
+            bad += bool(res)
+            print(f"{who:8} {url:32} {len(res)} problems", "; ".join(f"{v['id']}({v['nodes']}) {v['where']}" for v in res))
+        browser.close()
+    srv.shutdown()
+    if out:
+        with open(out, "w", encoding="utf-8") as f:
+            json.dump(report, f, indent=1)
+    print(f"\n{len(PAGES)} pages checked, {bad} pages with problems")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        raise SystemExit(__doc__)
+    sys.exit(main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None))

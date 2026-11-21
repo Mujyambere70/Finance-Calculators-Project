@@ -1,0 +1,306 @@
+"""
+accounts.py - visitor accounts, rate alerts and the staff of the back office (version 2).
+
+Version 1 kept saved calculations only for one browser (a private cookie). Now a visitor can make a free
+account: the calculations of the browser move into the account and follow him to every device.
+Passwords are stored only as salted hashes (werkzeug, scrypt / pbkdf2). Two-step login (TOTP) uses the
+same RFC 6238 code as the authenticator generator of CalcWise.
+"""
+
+import json
+import re
+import secrets
+
+from werkzeug.security import check_password_hash, generate_password_hash
+
+from generators import GenError, new_secret, totp_verify
+from store import LANGS, STAFF_ROLES, StoreError, clean, now
+
+EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
+MAX_ALERTS = 10
+
+
+def check_password(pw):
+    if len(pw or "") < 8 or not re.search(r"[A-Za-z]", pw) or not re.search(r"\d", pw):
+        raise StoreError("The password needs at least 8 characters with letters and numbers.")
+    return pw
+
+
+def owner_of(user_id):
+    return f"u:{user_id}"
+
+
+class Accounts:
+    def __init__(self, store):
+        self.s = store
+
+    # ------------------------------------------------------------------ visitors
+    def register(self, f, cookie_owner=None):
+        name = clean(f.get("name"), "Your name", 80)
+        email = clean(f.get("email"), "E-mail", 120).lower()
+        if not EMAIL.fullmatch(email):
+            raise StoreError("Please enter a valid e-mail.")
+        pw = check_password(f.get("password"))
+        if pw != f.get("password2"):
+            raise StoreError("The two passwords are not the same.")
+        lang = f.get("lang") if f.get("lang") in LANGS else "en"
+        with self.s.connect() as c:
+            if c.execute("SELECT 1 FROM users WHERE email = ?", (email,)).fetchone():
+                raise StoreError("An account with this e-mail already exists. Please sign in.")
+            uid = c.execute("INSERT INTO users (email, name, password_hash, lang, created_at) VALUES (?, ?, ?, ?, ?)",
+                            (email, name, generate_password_hash(pw), lang, now())).lastrowid
+        moved = self.adopt(uid, cookie_owner)
+        return uid, moved
+
+    def adopt(self, uid, cookie_owner):
+        """Move the calculations saved in this browser into the account."""
+        if not cookie_owner or cookie_owner.startswith("u:"):
+            return 0
+        with self.s.connect() as c:
+            return c.execute("UPDATE saved SET owner = ? WHERE owner = ?", (owner_of(uid), cookie_owner)).rowcount
+
+    def login(self, email, password, code=""):
+        """(user, needs_code). A wrong e-mail and a wrong password give the same message."""
+        email = (email or "").strip().lower()
+        with self.s.connect() as c:
+            u = c.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+        if not u or not check_password_hash(u["password_hash"], password or ""):
+            raise StoreError("Wrong e-mail or password.")
+        if u["disabled"]:
+            raise StoreError("This account is switched off. Please write to us with the contact form.")
+        if u["totp_secret"]:
+            if not code:
+                return dict(u), True
+            if not totp_code_check(u["totp_secret"], code):
+                raise StoreError("The 6-digit code is not right. Look at your authenticator app again.")
+        with self.s.connect() as c:
+            c.execute("UPDATE users SET last_login = ? WHERE id = ?", (now(), u["id"]))
+        return dict(u), False
+
+    def user(self, uid):
+        with self.s.connect() as c:
+            u = c.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
+        return dict(u) if u else None
+
+    def users(self, q=""):
+        with self.s.connect() as c:
+            sql = ("SELECT u.*, (SELECT COUNT(*) FROM saved s WHERE s.owner = 'u:' || CAST(u.id AS TEXT)) AS calcs, "
+                   "(SELECT COUNT(*) FROM rate_alerts a WHERE a.user_id = u.id) AS alerts FROM users u")
+            args = []
+            if q:
+                sql += " WHERE u.email LIKE ? OR u.name LIKE ?"
+                args = [f"%{q}%", f"%{q}%"]
+            return [dict(r) for r in c.execute(sql + " ORDER BY u.id DESC", args)]
+
+    def update_profile(self, uid, f):
+        name = clean(f.get("name"), "Your name", 80)
+        lang = f.get("lang") if f.get("lang") in LANGS else "en"
+        from currencies import CURRENCY_LIST
+        cur = f.get("currency") if f.get("currency") in {x["code"] for x in CURRENCY_LIST} else "RWF"
+        with self.s.connect() as c:
+            c.execute("UPDATE users SET name = ?, lang = ?, currency = ? WHERE id = ?", (name, lang, cur, uid))
+
+    def change_password(self, uid, old, new, new2):
+        u = self.user(uid)
+        if not check_password_hash(u["password_hash"], old or ""):
+            raise StoreError("Your present password is wrong.")
+        check_password(new)
+        if new != new2:
+            raise StoreError("The two new passwords are not the same.")
+        with self.s.connect() as c:
+            c.execute("UPDATE users SET password_hash = ? WHERE id = ?", (generate_password_hash(new), uid))
+
+    def set_totp(self, uid, secret, code):
+        if secret and not totp_code_check(secret, code):
+            raise StoreError("The code is not right. Scan the QR code again and type the 6 digits.")
+        with self.s.connect() as c:
+            c.execute("UPDATE users SET totp_secret = ? WHERE id = ?", (secret or "", uid))
+
+    def set_disabled(self, uid, disabled, who):
+        with self.s.connect() as c:
+            if c.execute("UPDATE users SET disabled = ? WHERE id = ?", (1 if disabled else 0, uid)).rowcount == 0:
+                raise StoreError("Account not found.")
+        self.s.audit(who, "Account switched off" if disabled else "Account switched on", f"user #{uid}")
+
+    def delete(self, uid, password):
+        u = self.user(uid)
+        if not u or not check_password_hash(u["password_hash"], password or ""):
+            raise StoreError("Your password is wrong - nothing was deleted.")
+        with self.s.connect() as c:
+            c.execute("DELETE FROM saved WHERE owner = ?", (owner_of(uid),))
+            c.execute("DELETE FROM rate_alerts WHERE user_id = ?", (uid,))
+            c.execute("DELETE FROM users WHERE id = ?", (uid,))
+
+    def export(self, uid):
+        """Everything CalcWise keeps about this person (no password hash, no 2FA secret)."""
+        u = self.user(uid)
+        with self.s.connect() as c:
+            saved = [dict(r) for r in c.execute("SELECT kind, name, inputs, summary, currency, created_at, updated_at "
+                                                "FROM saved WHERE owner = ? ORDER BY id", (owner_of(uid),))]
+            alerts = [dict(r) for r in c.execute("SELECT src, dst, direction, target, created_at, triggered_at, last_rate "
+                                                 "FROM rate_alerts WHERE user_id = ? ORDER BY id", (uid,))]
+        for s_ in saved:
+            s_["inputs"], s_["summary"] = json.loads(s_["inputs"]), json.loads(s_["summary"])
+        return {"exported_at": now(), "account": {k: u[k] for k in ("email", "name", "lang", "currency", "created_at", "last_login")},
+                "two_step_login": bool(u["totp_secret"]), "saved_calculations": saved, "rate_alerts": alerts}
+
+    # ------------------------------------------------------------------ rate alerts
+    def alerts(self, uid):
+        with self.s.connect() as c:
+            return [dict(r) for r in c.execute("SELECT * FROM rate_alerts WHERE user_id = ? ORDER BY id DESC", (uid,))]
+
+    def add_alert(self, uid, src, dst, direction, target, known):
+        src, dst = (src or "").upper(), (dst or "").upper()
+        if src not in known or dst not in known or src == dst:
+            raise StoreError("Please choose two different currencies.")
+        if direction not in ("above", "below"):
+            raise StoreError("Please choose 'above' or 'below'.")
+        try:
+            target = float(str(target).replace(",", ""))
+        except ValueError:
+            raise StoreError("The rate must be a number.")
+        if not 0 < target < 1e9:
+            raise StoreError("The rate must be greater than 0.")
+        with self.s.connect() as c:
+            if c.execute("SELECT COUNT(*) FROM rate_alerts WHERE user_id = ?", (uid,)).fetchone()[0] >= MAX_ALERTS:
+                raise StoreError(f"You can have at most {MAX_ALERTS} rate alerts.")
+            return c.execute("INSERT INTO rate_alerts (user_id, src, dst, direction, target, created_at) "
+                             "VALUES (?, ?, ?, ?, ?, ?)", (uid, src, dst, direction, target, now())).lastrowid
+
+    def delete_alert(self, uid, aid):
+        with self.s.connect() as c:
+            if c.execute("DELETE FROM rate_alerts WHERE id = ? AND user_id = ?", (aid, uid)).rowcount == 0:
+                raise StoreError("Alert not found.")
+
+    def check_alerts(self, rates):
+        """Called when new rates arrive: mark every alert whose rate crossed its target. Returns how many fired."""
+        fired = 0
+        with self.s.connect() as c:
+            rows = c.execute("SELECT * FROM rate_alerts WHERE triggered_at = ''").fetchall()
+            for a in rows:
+                if a["src"] not in rates or a["dst"] not in rates:
+                    continue
+                rate = rates[a["dst"]] / rates[a["src"]]
+                hit = rate >= a["target"] if a["direction"] == "above" else rate <= a["target"]
+                c.execute("UPDATE rate_alerts SET last_rate = ?, triggered_at = ? WHERE id = ?",
+                          (rate, now() if hit else "", a["id"]))
+                fired += hit
+        return fired
+
+    # ------------------------------------------------------------------ staff of the back office
+    def staff_login(self, email, password, code=""):
+        email = (email or "").strip().lower()
+        with self.s.connect() as c:
+            st = c.execute("SELECT * FROM staff WHERE email = ?", (email,)).fetchone()
+        if not st or not check_password_hash(st["password_hash"], password or ""):
+            raise StoreError("Wrong e-mail or password.")
+        if not st["active"]:
+            raise StoreError("This staff account is switched off.")
+        if st["totp_secret"]:
+            if not code:
+                return dict(st), True
+            if not totp_code_check(st["totp_secret"], code):
+                raise StoreError("The 6-digit code is not right.")
+        with self.s.connect() as c:
+            c.execute("UPDATE staff SET last_login = ? WHERE id = ?", (now(), st["id"]))
+        return dict(st), False
+
+    def staff_member(self, sid):
+        with self.s.connect() as c:
+            r = c.execute("SELECT * FROM staff WHERE id = ?", (sid,)).fetchone()
+        return dict(r) if r else None
+
+    def staff(self):
+        with self.s.connect() as c:
+            return [dict(r) for r in c.execute("SELECT * FROM staff ORDER BY id")]
+
+    def add_staff(self, f, who):
+        name = clean(f.get("name"), "Name", 80)
+        email = clean(f.get("email"), "E-mail", 120).lower()
+        if not EMAIL.fullmatch(email):
+            raise StoreError("Please enter a valid e-mail.")
+        role = f.get("role") if f.get("role") in STAFF_ROLES else None
+        if not role:
+            raise StoreError("Please choose a role.")
+        pw = check_password(f.get("password"))
+        with self.s.connect() as c:
+            if c.execute("SELECT 1 FROM staff WHERE email = ?", (email,)).fetchone():
+                raise StoreError("A staff member with this e-mail already exists.")
+            sid = c.execute("INSERT INTO staff (email, name, role, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
+                            (email, name, role, generate_password_hash(pw), now())).lastrowid
+        self.s.audit(who, "Staff added", f"{email} ({role})")
+        return sid
+
+    def update_staff(self, sid, f, me, who):
+        st = self.staff_member(sid)
+        if not st:
+            raise StoreError("Staff member not found.")
+        role = f.get("role") if f.get("role") in STAFF_ROLES else st["role"]
+        active = 1 if f.get("active") in ("1", "on", 1, True) else 0
+        if sid == me and (role != st["role"] or not active):
+            raise StoreError("You cannot change your own role or switch yourself off.")
+        with self.s.connect() as c:
+            c.execute("UPDATE staff SET role = ?, active = ? WHERE id = ?", (role, active, sid))
+            if f.get("password"):
+                c.execute("UPDATE staff SET password_hash = ? WHERE id = ?",
+                          (generate_password_hash(check_password(f.get("password"))), sid))
+        self.s.audit(who, "Staff changed", st["email"], f"role {role}, {'active' if active else 'off'}")
+
+    def staff_password(self, sid, old, new, new2):
+        st = self.staff_member(sid)
+        if not st or not check_password_hash(st["password_hash"], old or ""):
+            raise StoreError("Your present password is wrong.")
+        check_password(new)
+        if new != new2:
+            raise StoreError("The two new passwords are not the same.")
+        with self.s.connect() as c:
+            c.execute("UPDATE staff SET password_hash = ? WHERE id = ?", (generate_password_hash(new), sid))
+        self.s.audit(st["email"], "Own password changed", st["email"], staff_id=sid)
+
+    def staff_totp(self, sid, secret, code):
+        if secret and not totp_code_check(secret, code):
+            raise StoreError("The code is not right. Scan the QR code again and type the 6 digits.")
+        st = self.staff_member(sid)
+        with self.s.connect() as c:
+            c.execute("UPDATE staff SET totp_secret = ? WHERE id = ?", (secret or "", sid))
+        self.s.audit(st["email"], "Two-step sign-in " + ("on" if secret else "off"), st["email"], staff_id=sid)
+
+    def finish_two_step(self, table, uid, code):
+        """Second step of a sign-in: the password was right before, now check the 6-digit code.
+        The password is never put in the page again."""
+        if table not in ("users", "staff"):
+            raise ValueError(table)
+        with self.s.connect() as c:
+            row = c.execute(f"SELECT * FROM {table} WHERE id = ?", (uid,)).fetchone()  # nosec B608 - fixed names
+        if not row or not row["totp_secret"]:
+            raise StoreError("Please sign in again.")
+        if not totp_code_check(row["totp_secret"], code):
+            raise StoreError("The 6-digit code is not right. Look at your authenticator app again.")
+        with self.s.connect() as c:
+            c.execute(f"UPDATE {table} SET last_login = ? WHERE id = ?", (now(), uid))  # nosec B608
+        return dict(row)
+
+    def ensure_admin(self, email, password, name="Administrator"):
+        """The first administrator (demo data, or ADMIN_EMAIL / ADMIN_PASSWORD online)."""
+        with self.s.connect() as c:
+            if c.execute("SELECT COUNT(*) FROM staff").fetchone()[0]:
+                return False
+            c.execute("INSERT INTO staff (email, name, role, password_hash, created_at) VALUES (?, ?, 'admin', ?, ?)",
+                      (email.lower(), name, generate_password_hash(password), now()))
+        return True
+
+
+def new_totp_secret():
+    return new_secret(20)
+
+
+def totp_code_check(secret, code):
+    """True when the 6-digit code of the authenticator app is right (one step of clock drift allowed)."""
+    try:
+        return totp_verify({"secret": secret, "code": code})["valid"]
+    except GenError:
+        return False
+
+
+def random_token():
+    return secrets.token_hex(16)

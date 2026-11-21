@@ -2,7 +2,7 @@
 {% block title %}{{ TOOLS[tool] }} generator{% endblock %}
 {% block accent %}--accent:#8b5cf6{% endblock %}
 {% macro country_select(name, value, with_all=true) -%}
-<select name="{{ name }}" class="country-select">
+<select name="{{ name }}" class="country-select" translate="no" aria-label="Country">
   {% if with_all %}<option value="ALL">🌍 Random country (all {{ n_countries }})</option>{% endif %}
   {% for group, items in COUNTRY_GROUPS.items() %}<optgroup label="{{ group }}">
     {% for c in items %}<option value="{{ c.code }}" {{ 'selected' if c.code == value }}>{{ c.flag }} {{ c.name }} (+{{ c.dial }})</option>{% endfor %}
@@ -11,7 +11,7 @@
 {%- endmacro %}
 {% macro count_field(value=10) -%}
 <div class="field"><label>How many</label>
-  <div class="input-wrap"><input name="count" type="number" min="1" max="100" value="{{ value }}"><span class="post">max 100</span></div>
+  <div class="input-wrap"><input name="count" type="number" min="1" max="100" value="{{ value }}" aria-label="How many"><span class="post">max 100</span></div>
   <span class="err"></span></div>
 {%- endmacro %}
 {% block content %}
@@ -23,7 +23,7 @@
 
   <nav class="gen-tabs" id="genTabs">
     {% for k, label in TOOLS.items() %}<a href="{{ url_for('generators', tool=k) }}" data-tool="{{ k }}" class="{{ 'on' if k == tool }}">
-      <span>{{ {'otp': '🔢', 'password': '🔑', 'email': '✉️', 'phone': '📱', 'passport': '🛂'}[k] }}</span>{{ label }}</a>{% endfor %}
+      <span>{{ {'otp': '🔢', 'password': '🔑', 'email': '✉️', 'phone': '📱', 'passport': '🛂', 'qr': '🔳'}[k] }}</span>{{ label }}</a>{% endfor %}
   </nav>
 
   <!-- ================================================================ OTP -->
@@ -45,17 +45,17 @@
           </div>
         </div>
         <form class="totp-form" id="totpForm" autocomplete="off">
-          <div class="field wide"><label>Setup key (Base32 secret)</label>
+          <div class="field wide"><label for="secret">Setup key (Base32 secret)</label>
             <div class="input-wrap"><input name="secret" id="secret" spellcheck="false" class="mono">
               <button type="button" class="post btn-in" id="newSecret" title="New random secret">New</button>
               <button type="button" class="post btn-in" data-copy-from="secret" title="Copy">Copy</button></div>
             <span class="err"></span></div>
-          <div class="field"><label>Account name</label><div class="input-wrap"><input name="account" value="demo@example.com"></div></div>
-          <div class="field"><label>Issuer (app or site)</label><div class="input-wrap"><input name="issuer" value="CalcWise"></div></div>
-          <div class="field"><label>Digits</label><select name="digits"><option>6</option><option>8</option></select></div>
-          <div class="field" data-totp-only><label>Period</label><select name="period"><option value="30">30 seconds</option><option value="60">60 seconds</option></select></div>
-          <div class="field"><label>Algorithm</label><select name="algorithm"><option>SHA1</option><option>SHA256</option><option>SHA512</option></select></div>
-          <div class="field" data-hotp-only hidden><label>Counter</label><div class="input-wrap"><input name="counter" type="number" min="0" value="0"></div><span class="err"></span></div>
+          <div class="field"><label for="g1">Account name</label><div class="input-wrap"><input id="g1" name="account" value="demo@example.com"></div></div>
+          <div class="field"><label for="g2">Issuer (app or site)</label><div class="input-wrap"><input id="g2" name="issuer" value="CalcWise"></div></div>
+          <div class="field"><label for="g3">Digits</label><select id="g3" name="digits"><option>6</option><option>8</option></select></div>
+          <div class="field" data-totp-only><label for="g4">Period</label><select id="g4" name="period"><option value="30">30 seconds</option><option value="60">60 seconds</option></select></div>
+          <div class="field"><label for="g5">Algorithm</label><select id="g5" name="algorithm"><option>SHA1</option><option>SHA256</option><option>SHA512</option></select></div>
+          <div class="field" data-hotp-only hidden><label for="g6">Counter</label><div class="input-wrap"><input id="g6" name="counter" type="number" min="0" value="0"></div><span class="err"></span></div>
         </form>
         <div class="uri"><code id="uri"></code><button class="btn btn-light sm" data-copy-from="uri">Copy link</button></div>
         <form class="verify" id="verifyForm" autocomplete="off">
@@ -71,10 +71,10 @@
         <p class="muted small">Random codes for SMS / email verification, vouchers or test logins.</p>
         <form class="gen-form" data-tool="otp">
           <div class="field"><label>Type</label>
-            <select name="type"><option value="numeric">Numbers only (482913)</option><option value="alphanumeric">Letters + numbers (K7Q2ZP)</option>
+            <select name="type" aria-label="Type"><option value="numeric">Numbers only (482913)</option><option value="alphanumeric">Letters + numbers (K7Q2ZP)</option>
               <option value="safe">Easy to read - no 0/O, 1/I (H7KX4P)</option><option value="letters">Letters only (QWHRTA)</option><option value="hex">Hexadecimal (3FA9C1)</option></select></div>
-          <div class="field"><label>Length <b class="out" data-for="length">6</b></label><input class="range" type="range" name="length" min="4" max="12" value="6"></div>
-          <div class="field"><label>Valid for</label><div class="input-wrap"><input name="valid" type="number" min="1" max="60" value="5"><span class="post">minutes</span></div><span class="err"></span></div>
+          <div class="field"><label for="g7">Length <b class="out" data-for="length">6</b></label><input id="g7" class="range" type="range" name="length" min="4" max="12" value="6"></div>
+          <div class="field"><label for="g8">Valid for</label><div class="input-wrap"><input id="g8" name="valid" type="number" min="1" max="60" value="5"><span class="post">minutes</span></div><span class="err"></span></div>
           {{ count_field(5) }}
           <label class="check"><input type="checkbox" name="group"> Show in groups (482-913)</label>
           <label class="check"><input type="checkbox" name="no_leading_zero"> No leading zero</label>
@@ -95,7 +95,7 @@
             <label><input type="radio" name="mode" value="passphrase"><span>Passphrase</span></label>
             <label><input type="radio" name="mode" value="pin"><span>PIN</span></label>
           </div>
-          <div class="field" data-modes="password pin"><label>Length <b class="out" data-for="length">16</b></label><input class="range" type="range" name="length" min="4" max="64" value="16"></div>
+          <div class="field" data-modes="password pin"><label for="g9">Length <b class="out" data-for="length">16</b></label><input id="g9" class="range" type="range" name="length" min="4" max="64" value="16"></div>
           <div data-modes="password" class="checks">
             <label class="check"><input type="checkbox" name="upper" checked> Capital letters A-Z</label>
             <label class="check"><input type="checkbox" name="lower" checked> Small letters a-z</label>
@@ -103,9 +103,9 @@
             <label class="check"><input type="checkbox" name="symbols" checked> Symbols !@#$%…</label>
             <label class="check"><input type="checkbox" name="no_ambiguous"> Avoid look-alikes (I l 1 O 0)</label>
           </div>
-          <div class="field" data-modes="password"><label>Symbols to use</label><div class="input-wrap"><input name="symbols_set" value="!@#$%^&amp;*()-_=+[]{};:,.?/~" class="mono"></div></div>
-          <div class="field" data-modes="passphrase" hidden><label>Words <b class="out" data-for="words">5</b></label><input class="range" type="range" name="words" min="3" max="12" value="5"></div>
-          <div class="field" data-modes="passphrase" hidden><label>Separator</label><select name="separator"><option value="-">dash  (Word-Word)</option><option value=".">dot  (Word.Word)</option><option value="_">underscore</option><option value=" ">space</option><option value="">none</option></select></div>
+          <div class="field" data-modes="password"><label for="g10">Symbols to use</label><div class="input-wrap"><input id="g10" name="symbols_set" value="!@#$%^&amp;*()-_=+[]{};:,.?/~" class="mono"></div></div>
+          <div class="field" data-modes="passphrase" hidden><label for="g11">Words <b class="out" data-for="words">5</b></label><input id="g11" class="range" type="range" name="words" min="3" max="12" value="5"></div>
+          <div class="field" data-modes="passphrase" hidden><label for="g12">Separator</label><select id="g12" name="separator"><option value="-">dash  (Word-Word)</option><option value=".">dot  (Word.Word)</option><option value="_">underscore</option><option value=" ">space</option><option value="">none</option></select></div>
           <div data-modes="passphrase" class="checks" hidden>
             <label class="check"><input type="checkbox" name="capitalize" checked> Capital first letters</label>
             <label class="check"><input type="checkbox" name="number" checked> Add a number</label>
@@ -133,14 +133,14 @@
         <div class="card-head"><h2>Email options</h2></div>
         <form class="gen-form" data-tool="email">
           <div class="field"><label>Type</label>
-            <select name="type">{% for k, v in EMAIL_TYPES.items() %}<option value="{{ k }}" {{ 'selected' if k == 'mixed' }}>{{ v }}</option>{% endfor %}</select></div>
-          <div class="field"><label>Domains</label>
+            <select name="type" aria-label="Type">{% for k, v in EMAIL_TYPES.items() %}<option value="{{ k }}" {{ 'selected' if k == 'mixed' }}>{{ v }}</option>{% endfor %}</select></div>
+          <div class="field"><label for="domainSource">Domains</label>
             <select name="domains" id="domainSource">
               <option value="safe">Safe test domains (example.com, *.test)</option>
               <option value="providers">Popular providers (gmail.com, mail.ru …)</option>
               <option value="custom">My own domain…</option></select>
             <span class="help" id="domainHelp">Reserved for testing - mail to them never reaches a real person.</span></div>
-          <div class="field" id="customDomain" hidden><label>Domain</label><div class="input-wrap"><span class="pre">@</span><input name="domain" placeholder="mycompany.com"></div><span class="err"></span></div>
+          <div class="field" id="customDomain" hidden><label for="g13">Domain</label><div class="input-wrap"><span class="pre">@</span><input id="g13" name="domain" placeholder="mycompany.com"></div><span class="err"></span></div>
           {{ count_field(10) }}
           <button class="btn btn-primary">Generate emails</button>
         </form>
@@ -213,6 +213,36 @@
     </div>
   </section>
 
+  <!-- ================================================================ QR code (version 2) -->
+  <section class="gen-panel" data-panel="qr" {{ 'hidden' if tool != 'qr' }}>
+    <div class="gen-grid">
+      <div class="card">
+        <div class="card-head"><h2>QR code maker</h2></div>
+        <p class="muted small">A link, a text, or the name and password of a Wi-Fi network. The QR code is made on our server - nothing is sent to another company.</p>
+        <form class="totp-form" id="qrForm" autocomplete="off">
+          <div class="field wide"><label for="qrKind">Content</label>
+            <select name="kind" id="qrKind"><option value="text">Link or text</option><option value="wifi">Wi-Fi network</option></select></div>
+          <div class="field wide" data-qr="text"><label for="qrText">Link or text</label>
+            <textarea name="text" id="qrText" rows="3" maxlength="1200">https://calcwise.fly.dev</textarea><span class="err"></span></div>
+          <div class="field" data-qr="wifi" hidden><label for="qrSsid">Network name (SSID)</label>
+            <div class="input-wrap"><input name="ssid" id="qrSsid" value="Cafe-Guest"></div><span class="err"></span></div>
+          <div class="field" data-qr="wifi" hidden><label for="qrPass">Wi-Fi password</label>
+            <div class="input-wrap"><input name="password" id="qrPass" value=""></div></div>
+          <div class="field" data-qr="wifi" hidden><label for="qrSec">Security</label>
+            <select name="security" id="qrSec"><option value="WPA">WPA / WPA2</option><option value="WEP">WEP</option><option value="nopass">No password</option></select></div>
+          <div class="field"><label for="qrLevel">Error correction</label>
+            <select name="level" id="qrLevel"><option value="l">Low (7 %)</option><option value="m" selected>Medium (15 %)</option><option value="q">Quartile (25 %)</option><option value="h">High (30 %)</option></select></div>
+          <div class="field"><label for="qrColor">Colour</label><div class="input-wrap"><input type="color" name="color" id="qrColor" value="#0f172a"></div></div>
+        </form>
+      </div>
+      <div class="card qr-result">
+        <div class="card-head"><h2>Your QR code</h2><a class="btn btn-primary sm" id="qrPng" download="calcwise-qr.png" hidden>⬇ PNG</a></div>
+        <div class="qr qr-big" id="qrOut"></div>
+        <p class="muted small" id="qrFacts"></p>
+      </div>
+    </div>
+  </section>
+
   <!-- ================================================================ results -->
   <section class="card results" id="results" hidden>
     <div class="card-head"><h2 id="resTitle">Results</h2>
@@ -226,6 +256,5 @@
 <div class="toast" id="toast"></div>
 {% endblock %}
 {% block scripts %}
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
 <script src="{{ url_for('static', filename='gen.js') }}" defer></script>
 {% endblock %}

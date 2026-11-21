@@ -1,0 +1,9 @@
+{% extends "admin/base.html" %}
+{% block title %}FAQ{% endblock %}
+{% block content %}
+<div class="card-head"><div><h1>Questions and answers</h1><p class="lead">Shown on <a href="{{ url_for('faq') }}" target="_blank" rel="noopener">/faq</a>, grouped by topic, in this order.</p></div><a class="btn btn-primary" href="{{ url_for('admin_faq_edit') }}">+ New question</a></div>
+<section class="card"><table class="list">
+  <thead><tr><th scope="col">#</th><th scope="col">Question</th><th scope="col">Topic</th><th scope="col">Shown</th></tr></thead>
+  <tbody>{% for f in items %}<tr><td>{{ f.position }}</td><td><a href="{{ url_for('admin_faq_edit', fid=f.id) }}">{{ f.question }}</a></td><td>{{ f.topic }}</td><td>{{ '✓' if f.visible else '—' }}</td></tr>{% endfor %}</tbody>
+</table></section>
+{% endblock %}

@@ -1,0 +1,153 @@
+CalcWise API	API CalcWise	API CalcWise
+Use the same maths in your own website, spreadsheet or app. Free, no key.	Используйте ту же математику на своём сайте, в таблице или приложении. Бесплатно, без ключа.	Utilisez les mêmes calculs dans votre site, tableur ou application. Gratuit, sans clé.
+Endpoints	Адреса API	Points d'accès
+Method	Метод	Méthode
+Address	Адрес	Adresse
+What it does	Что делает	Ce qu'il fait
+Every calculator and its fields	Все калькуляторы и их поля	Tous les calculateurs et leurs champs
+Run a calculator - send the fields as JSON	Запустить калькулятор - отправьте поля в JSON	Lancer un calculateur - envoyez les champs en JSON
+Salary tax for Rwanda or Russia (RU)	Налог на зарплату для Руанды или России (RU)	Impôt sur le salaire pour le Rwanda ou la Russie (RU)
+Exchange rates of today (base USD)	Курсы валют на сегодня (база USD)	Taux de change du jour (base USD)
+The description (OpenAPI 3.0) for tools like Swagger or Postman	Описание (OpenAPI 3.0) для Swagger, Postman и других инструментов	La description (OpenAPI 3.0) pour des outils comme Swagger ou Postman
+Calculators:	Калькуляторы:	Calculateurs :
+. Limit: 120 calls a minute per network (answer 429 after that). The API keeps nothing.	. Лимит: 120 запросов в минуту с одной сети (после этого ответ 429). API ничего не сохраняет.	. Limite : 120 appels par minute et par réseau (réponse 429 ensuite). L'API ne garde rien.
+Example	Пример	Exemple
+Wrong input gives status 400 and	При неверных данных возвращается статус 400 и	Une saisie incorrecte renvoie le statut 400 et
+Your saved calculations and rate alerts on every device.	Ваши сохранённые расчёты и оповещения о курсе на любом устройстве.	Vos calculs enregistrés et vos alertes de taux sur tous vos appareils.
+Password	Пароль	Mot de passe
+No account?	Нет аккаунта?	Pas de compte ?
+Make one for free	Создайте бесплатно	Créez-en un gratuitement
+- it takes 20 seconds.	- это займёт 20 секунд.	- cela prend 20 secondes.
+6-digit code from your authenticator app	6-значный код из приложения-аутентификатора	Code à 6 chiffres de votre application d'authentification
+Create an account	Создание аккаунта	Créer un compte
+Calculations you saved in this browser move into the account.	Расчёты, сохранённые в этом браузере, перейдут в аккаунт.	Les calculs enregistrés dans ce navigateur passent dans le compte.
+Calculations you saved in this browser ({0}) move into the account.	Расчёты, сохранённые в этом браузере ({0}), перейдут в аккаунт.	Les calculs enregistrés dans ce navigateur ({0}) passent dans le compte.
+Password again	Пароль ещё раз	Mot de passe (encore)
+At least 8 characters with letters and numbers.	Не менее 8 символов, буквы и цифры.	Au moins 8 caractères avec des lettres et des chiffres.
+Create my account	Создать аккаунт	Créer mon compte
+We keep only your name, e-mail and a hash of your password. See the	Мы храним только имя, e-mail и хеш пароля. См.	Nous ne gardons que votre nom, votre e-mail et une empreinte de votre mot de passe. Voir l'
+. Already have an account?	. Уже есть аккаунт?	. Vous avez déjà un compte ?
+Change the numbers of plan A and plan B. For every result CalcWise shows the difference and which plan is better.	Измените числа плана A и плана B. Для каждого результата CalcWise покажет разницу и какой план лучше.	Modifiez les chiffres du plan A et du plan B. Pour chaque résultat, CalcWise montre la différence et le meilleur plan.
+Calculator	Калькулятор	Calculateur
+Investment	Инвестиции	Investissement
+Home loan	Ипотека	Prêt immobilier
+Loan / EMI	Кредит	Prêt / mensualité
+Savings goal	Цель накоплений	Objectif d'épargne
+Retirement	Пенсия	Retraite
+Inflation	Инфляция	Inflation
+Tax Rwanda	Налог: Руанда	Impôt Rwanda
+Tax Russia	Налог: Россия	Impôt Russie
+Plan A	План A	Plan A
+Plan B	План B	Plan B
+House price	Стоимость жилья	Prix du logement
+Deposit (down payment)	Первоначальный взнос	Apport personnel
+Interest rate (per year)	Процентная ставка (в год)	Taux d'intérêt (par an)
+Repayment period	Срок погашения	Durée de remboursement
+Extra payment every month	Дополнительный платёж каждый месяц	Paiement supplémentaire chaque mois
+First payment	Первый платёж	Premier paiement
+Property tax per year	Налог на имущество в год	Taxe foncière par an
+Home insurance per year	Страховка жилья в год	Assurance habitation par an
+Your monthly income (after tax)	Ваш ежемесячный доход (после налогов)	Votre revenu mensuel (après impôt)
+Results side by side	Результаты рядом	Résultats côte à côte
+🔗 Copy link	🔗 Копировать ссылку	🔗 Copier le lien
+Results are estimates for planning. Banks may round differently or add other fees.	Результаты - оценки для планирования. Банки могут округлять иначе или добавлять другие комиссии.	Les résultats sont des estimations pour planifier. Les banques peuvent arrondir autrement ou ajouter d'autres frais.
+Initial deposit	Начальный взнос	Dépôt initial
+Monthly deposit	Ежемесячный взнос	Versement mensuel
+Number of years	Количество лет	Nombre d'années
+Interest type	Тип процентов	Type d'intérêts
+Compound	Сложные	Composés
+Simple	Простые	Simples
+compound	сложных	composés
+simple	простых	simples
+Interest is added	Проценты начисляются	Les intérêts sont ajoutés
+Once a year	Раз в год	Une fois par an
+Twice a year	Два раза в год	Deux fois par an
+Every quarter	Каждый квартал	Chaque trimestre
+Every month	Каждый месяц	Chaque mois
+Every day	Каждый день	Chaque jour
+Inflation (optional)	Инфляция (необязательно)	Inflation (facultatif)
+Tax on the interest (optional)	Налог на проценты (необязательно)	Impôt sur les intérêts (facultatif)
+Ups and downs per year (optional)	Колебания в год (необязательно)	Hausses et baisses par an (facultatif)
+Goal amount	Сумма цели	Montant de l'objectif
+Money you already have	Деньги, которые уже есть	Argent que vous avez déjà
+Time to reach the goal	Срок достижения цели	Délai pour atteindre l'objectif
+Interest on savings (per year)	Проценты на накопления (в год)	Intérêts sur l'épargne (par an)
+Current age	Текущий возраст	Âge actuel
+Retirement age	Возраст выхода на пенсию	Âge de la retraite
+Plan money until age	Планировать деньги до возраста	Prévoir l'argent jusqu'à l'âge de
+Savings today	Накопления сегодня	Épargne actuelle
+Monthly contribution	Ежемесячный взнос	Versement mensuel
+Return before retirement	Доходность до пенсии	Rendement avant la retraite
+Return after retirement	Доходность после выхода на пенсию	Rendement après la retraite
+Monthly income you want (today's money)	Желаемый ежемесячный доход (в сегодняшних деньгах)	Revenu mensuel souhaité (en argent d'aujourd'hui)
+QR code generator	Генератор QR-кодов	Générateur de codes QR
+Password generator	Генератор паролей	Générateur de mots de passe
+Email generator	Генератор e-mail	Générateur d'e-mails
+Phone number generator	Генератор номеров телефонов	Générateur de numéros de téléphone
+Passport number generator	Генератор номеров паспортов	Générateur de numéros de passeport
+OTP & authenticator generator	Генератор OTP и аутентификатор	Générateur OTP et authentificateur
+Secure codes and passwords, plus test data for forms - emails, phone numbers and passport numbers for {0} countries.	Надёжные коды и пароли, а также тестовые данные для форм - e-mail, номера телефонов и паспортов для {0} стран.	Codes et mots de passe sûrs, ainsi que des données de test pour les formulaires - e-mails, numéros de téléphone et de passeport pour {0} pays.
+OTP & authenticator	OTP и аутентификатор	OTP et authentificateur
+Email	E-mail	E-mail
+Phone number	Номер телефона	Numéro de téléphone
+Passport number	Номер паспорта	Numéro de passeport
+QR code	QR-код	Code QR
+Authenticator code (TOTP / HOTP)	Код аутентификатора (TOTP / HOTP)	Code d'authentification (TOTP / HOTP)
+Time-based	По времени	Basé sur le temps
+Counter-based	По счётчику	Basé sur un compteur
+The same codes as Google Authenticator, Microsoft Authenticator or Authy (RFC 6238 / RFC 4226). Scan the QR code or type the setup key in your app - both show the same 6 digits.	Те же коды, что в Google Authenticator, Microsoft Authenticator или Authy (RFC 6238 / RFC 4226). Отсканируйте QR-код или введите ключ в приложении - оба покажут те же 6 цифр.	Les mêmes codes que Google Authenticator, Microsoft Authenticator ou Authy (RFC 6238 / RFC 4226). Scannez le code QR ou saisissez la clé dans votre application - les deux affichent les mêmes 6 chiffres.
+Scan with your authenticator app	Отсканируйте приложением-аутентификатором	Scannez avec votre application d'authentification
+Setup key (Base32 secret)	Ключ настройки (секрет Base32)	Clé de configuration (secret Base32)
+New random secret	Новый случайный секрет	Nouveau secret aléatoire
+New	Новый	Nouveau
+Copy	Копировать	Copier
+Account name	Имя аккаунта	Nom du compte
+Issuer (app or site)	Издатель (приложение или сайт)	Émetteur (application ou site)
+Digits	Цифр	Chiffres
+Period	Период	Période
+30 seconds	30 секунд	30 secondes
+60 seconds	60 секунд	60 secondes
+Algorithm	Алгоритм	Algorithme
+Counter	Счётчик	Compteur
+Copy link	Копировать ссылку	Copier le lien
+Check a code from your app	Проверить код из приложения	Vérifier un code de votre application
+Check	Проверить	Vérifier
+One-time codes	Одноразовые коды	Codes à usage unique
+Random codes for SMS / email verification, vouchers or test logins.	Случайные коды для подтверждения по SMS / e-mail, ваучеров или тестовых входов.	Codes aléatoires pour la vérification par SMS / e-mail, des bons ou des connexions de test.
+Type	Тип	Type
+Numbers only (482913)	Только цифры (482913)	Chiffres seulement (482913)
+Letters + numbers (K7Q2ZP)	Буквы + цифры (K7Q2ZP)	Lettres + chiffres (K7Q2ZP)
+Easy to read - no 0/O, 1/I (H7KX4P)	Легко читать - без 0/O, 1/I (H7KX4P)	Facile à lire - sans 0/O, 1/I (H7KX4P)
+Letters only (QWHRTA)	Только буквы (QWHRTA)	Lettres seulement (QWHRTA)
+Hexadecimal (3FA9C1)	Шестнадцатеричные (3FA9C1)	Hexadécimal (3FA9C1)
+Length	Длина	Longueur
+Valid for	Действует	Valable
+minutes	минут	minutes
+How many	Сколько	Combien
+max 100	макс. 100	max 100
+Show in groups (482-913)	Показывать группами (482-913)	Afficher par groupes (482-913)
+No leading zero	Без нуля в начале	Pas de zéro au début
+Generate codes	Создать коды	Générer des codes
+Password options	Параметры пароля	Options du mot de passe
+Passphrase	Фраза-пароль	Phrase de passe
+Capital letters A-Z	Заглавные буквы A-Z	Majuscules A-Z
+Small letters a-z	Строчные буквы a-z	Minuscules a-z
+Numbers 0-9	Цифры 0-9	Chiffres 0-9
+Symbols !@#$%…	Символы !@#$%…	Symboles !@#$%…
+Avoid look-alikes (I l 1 O 0)	Без похожих символов (I l 1 O 0)	Éviter les caractères semblables (I l 1 O 0)
+Symbols to use	Какие символы использовать	Symboles à utiliser
+Words	Слова	Mots
+Separator	Разделитель	Séparateur
+dash (Word-Word)	дефис (Слово-Слово)	tiret (Mot-Mot)
+dot (Word.Word)	точка (Слово.Слово)	point (Mot.Mot)
+underscore	подчёркивание	tiret bas
+space	пробел	espace
+none	нет	aucun
+Capital first letters	Заглавные первые буквы	Premières lettres en majuscule
+Add a number	Добавить число	Ajouter un chiffre
+Generate	Создать	Générer
+How strong is my password?	Насколько надёжен мой пароль?	Mon mot de passe est-il solide ?
+Checked only in your browser - the password is never sent anywhere.	Проверяется только в вашем браузере - пароль никуда не отправляется.	Vérifié uniquement dans votre navigateur - le mot de passe n'est jamais envoyé.
+Type a password	Введите пароль	Saisissez un mot de passe
+Show	Показать	Afficher
+Start typing…	Начните вводить…	Commencez à taper…

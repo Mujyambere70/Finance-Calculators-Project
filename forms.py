@@ -44,6 +44,9 @@ CALCS = {
             {"name": "compounding", "label": "Interest is added", "type": "select", "default": "annually",
              "options": COMPOUNDING, "show_if": "interest_type=compound"},
             percent("inflation", "Inflation (optional)", 5, "Shows what the money will be worth in today's prices."),
+            percent("tax_rate", "Tax on the interest (optional)", 0, "For example 15 % on bank interest. Paid once at the end.", "1"),
+            percent("volatility", "Ups and downs per year (optional)", 0,
+                    "0 = a fixed rate (a bank deposit). Shares often move 15-20 % a year; then you see a range.", "1"),
         ],
         "explain": [
             ("Simple interest", "Interest is paid only on the money you put in: <code>A = P × (1 + r × t)</code>."),
@@ -51,6 +54,9 @@ CALCS = {
                                   "where <i>n</i> is how often interest is added in a year."),
             ("Real value", "Prices grow every year (inflation). The real value shows what your money can buy "
                            "in today's prices."),
+            ("Range of outcomes", "Real investments go up and down. With ups and downs above 0, CalcWise plays 1,000 "
+                                  "possible futures and shows a bad case (10 % of futures are worse), the middle and a good "
+                                  "case (10 % are better)."),
         ],
     },
     "bond": {
@@ -143,4 +149,119 @@ CALCS = {
                           "much larger in the future - the planner includes this."),
         ],
     },
+    "inflation": {
+        "title": "Inflation calculator",
+        "short": "Inflation",
+        "icon": "🛒",
+        "color": "#0ea5e9",
+        "tagline": "What will a price be in the future, and what will my money still buy?",
+        "fields": [
+            money("amount", "Price or amount today", 100000),
+            percent("rate", "Inflation per year", 5, "Rwanda, Russia and Kenya: often 4-9 % a year."),
+            {"name": "years", "label": "Number of years", "type": "number", "default": 10, "min": 1, "max": 100,
+             "step": "1", "suffix": "years"},
+        ],
+        "explain": [
+            ("Future price", "<code>Price = Today × (1 + inflation)<sup>years</sup></code>"),
+            ("Purchasing power", "<code>Buys = Amount ÷ (1 + inflation)<sup>years</sup></code> - money kept in a drawer loses value."),
+            ("Rule of 70", "Prices double in about 70 ÷ inflation years (7 % → 10 years)."),
+        ],
+    },
+    "tax-rw": {
+        "title": "Rwanda salary tax (PAYE) calculator",
+        "short": "Tax Rwanda",
+        "icon": "🇷🇼",
+        "color": "#0284c7",
+        "tagline": "How much PAYE and pension do I pay, and what is my net salary?",
+        "tax": "RW",
+        "fields": [
+            money("amount", "Salary", 500000, "Gross pay before tax, or the net pay you want (choose below)."),
+            {"name": "amount_type", "label": "This amount is", "type": "segmented", "default": "gross",
+             "options": [("gross", "Gross (before tax)"), ("net", "Net (I want to receive)")]},
+            {"name": "period", "label": "Per", "type": "segmented", "default": "month",
+             "options": [("month", "Month"), ("year", "Year")]},
+        ],
+        "explain": [
+            ("Progressive bands", "Each rate applies only to the part of the salary inside its band, so a raise never "
+                                  "lowers your net pay."),
+            ("Pension", "RSSB pension is a share of the gross salary paid by you and the same again by the employer."),
+            ("Net → gross", "Type the net salary you want; CalcWise finds the gross salary by trying values (bisection)."),
+        ],
+    },
+    "tax-ru": {
+        "title": "Russia income tax (NDFL) calculator",
+        "short": "Tax Russia",
+        "icon": "🇷🇺",
+        "color": "#7c3aed",
+        "tagline": "How much NDFL do I pay with the progressive scale, and what is my net income?",
+        "tax": "RU",
+        "fields": [
+            money("amount", "Income", 150000, "Salary before tax, or the net amount you want (choose below)."),
+            {"name": "amount_type", "label": "This amount is", "type": "segmented", "default": "gross",
+             "options": [("gross", "Gross (before tax)"), ("net", "Net (I want to receive)")]},
+            {"name": "period", "label": "Per", "type": "segmented", "default": "month",
+             "options": [("month", "Month"), ("year", "Year")]},
+        ],
+        "explain": [
+            ("Yearly scale", "NDFL bands are for the income of the whole year. A monthly salary is multiplied by 12, "
+                             "and the yearly tax is shown per month."),
+            ("Example", "6,000,000 a year: 2.4 M × 13 % + 2.6 M × 15 % + 1 M × 18 % = 882,000."),
+        ],
+    },
+}
+
+
+EDITABLE_ATTRS = ("label", "help", "default")      # what the site editor may change for every field
+CALC_ATTRS = ("title", "short", "tagline", "hidden")
+
+
+def calcs_with(settings):
+    """CALCS with the changes the site editor made in the back office (labels, help texts, defaults,
+    titles, taglines, hidden calculators). Never changes the field names, so the maths stays the same."""
+    import copy
+    out = {}
+    for kind, calc in CALCS.items():
+        c = copy.deepcopy(calc)
+        own = settings.get(kind, {})
+        for attr in CALC_ATTRS:
+            if own.get("", {}).get(attr):
+                c[attr] = own[""][attr]
+        c["hidden"] = own.get("", {}).get("hidden") == "1"
+        for f in c["fields"]:
+            for attr in EDITABLE_ATTRS:
+                v = own.get(f["name"], {}).get(attr)
+                if v not in (None, ""):
+                    f[attr] = v
+        out[kind] = c
+    return out
+
+
+# every number a calculator returns: (label, type)   m = money, % = percent, n = number, d = date, x = times
+SUMMARY = {
+    "final_value": ("Final value", "m"), "total_deposited": ("Total deposited", "m"),
+    "total_interest": ("Total interest", "m"), "real_value": ("Worth in today's money", "m"),
+    "effective_rate": ("Effective rate", "%"), "growth_multiple": ("Money multiplied by", "x"),
+    "tax": ("Tax", "m"), "after_tax": ("After tax", "m"),
+    "loan_amount": ("Loan amount", "m"), "deposit_percent": ("Deposit", "%"),
+    "monthly_payment": ("Monthly repayment", "m"), "monthly_total": ("Total monthly cost", "m"),
+    "total_paid": ("Total repaid", "m"), "months": ("Months", "n"), "payoff_months": ("Months to pay off", "n"),
+    "payoff_date": ("Loan paid off", "d"), "interest_saved": ("Interest saved", "m"),
+    "months_saved": ("Months saved", "n"), "income_ratio": ("Share of income", "%"),
+    "fee": ("Processing fee", "m"), "total_cost": ("Interest and fees", "m"), "apr": ("Real rate (APR)", "%"),
+    "interest_share": ("Interest share of repayments", "%"),
+    "monthly_saving": ("Save every month", "m"), "weekly_saving": ("Per week", "m"),
+    "total_deposits": ("Your total deposits", "m"), "interest_earned": ("Interest earned", "m"),
+    "goal_date": ("Goal reached", "d"),
+    "at_retirement": ("Savings at retirement", "m"), "monthly_income": ("Monthly income it can pay", "m"),
+    "monthly_income_today": ("Monthly income in today's money", "m"), "needed_pot": ("Savings needed", "m"),
+    "gap": ("Shortfall", "m"), "extra_monthly": ("Extra saving needed per month", "m"),
+    "money_lasts_until": ("Money lasts until age", "n"), "years_saving": ("Years of saving", "n"),
+    "years_retired": ("Years retired", "n"),
+    "future_price": ("Future price", "m"), "purchasing_power": ("What the money will buy", "m"),
+    "loss": ("Value lost", "m"), "loss_percent": ("Value lost", "%"), "total_rise": ("Prices rise by", "%"),
+    "doubling_years": ("Prices double in (years)", "n"),
+    "gross": ("Gross salary", "m"), "net": ("Net salary", "m"),
+    "employee_contributions": ("Your contributions", "m"), "employer_contributions": ("Employer contributions", "m"),
+    "employer_cost": ("Cost to the employer", "m"), "marginal_rate": ("Top rate (marginal)", "%"),
+    "net_year": ("Net per year", "m"), "tax_year": ("Tax per year", "m"), "gross_year": ("Gross per year", "m"),
 }

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="{{ LANG }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Back office sign in · CalcWise</title><link rel="icon" href="{{ url_for('static', filename='img/favicon.png') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body style="--accent:#0d9488">
+<main class="wrap" id="main"><section class="card form-card">
+  <a class="brand" href="{{ url_for('index') }}"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="" width="30" height="30"><span translate="no">Calc<b>Wise</b></span></a>
+  <h1 style="margin-top:14px">Back office</h1>
+  <p class="muted">For the staff who manage the website.</p>
+  {% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}<div class="flash {{ cat }}" role="status">{{ m }}</div>{% endfor %}{% endwith %}
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% if need_code %}
+      <div><label for="sCode">6-digit code from your authenticator app</label><input id="sCode" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required autofocus></div>
+    {% else %}
+      <div><label for="sEmail">E-mail</label><input id="sEmail" name="email" type="email" value="{{ email }}" autocomplete="username" required></div>
+      <div><label for="sPw">Password</label><input id="sPw" name="password" type="password" autocomplete="current-password" required></div>
+    {% endif %}
+    <button class="btn btn-primary">Sign in</button>
+  </form>
+</section></main>
+</body></html>

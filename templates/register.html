@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Create an account{% endblock %}
+{% block content %}
+<div class="wrap"><section class="card form-card">
+  <h1>Create a free account</h1>
+  <p class="muted">Calculations you saved in this browser{% if saved_count %} ({{ saved_count }}){% endif %} move into the account.</p>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div><label for="rName">Your name</label><input id="rName" name="name" value="{{ form.get('name', '') }}" maxlength="80" autocomplete="name" required></div>
+    <div><label for="rEmail">E-mail</label><input id="rEmail" name="email" type="email" value="{{ form.get('email', '') }}" autocomplete="email" required></div>
+    <div class="row2">
+      <div><label for="rPw">Password</label><input id="rPw" name="password" type="password" autocomplete="new-password" minlength="8" required></div>
+      <div><label for="rPw2">Password again</label><input id="rPw2" name="password2" type="password" autocomplete="new-password" minlength="8" required></div>
+    </div>
+    <small class="muted">At least 8 characters with letters and numbers.</small>
+    <div><label for="rLang">Language</label><select id="rLang" name="lang">{% for code, name in LANGS.items() %}<option value="{{ code }}" {{ 'selected' if code == LANG }} translate="no">{{ name }}</option>{% endfor %}</select></div>
+    <button class="btn btn-primary">Create my account</button>
+    <p class="small muted">We keep only your name, e-mail and a hash of your password. See the <a href="{{ url_for('page', slug='privacy') }}">privacy notice</a>. Already have an account? <a href="{{ url_for('login') }}">Sign in</a>.</p>
+  </form>
+</section></div>
+{% endblock %}

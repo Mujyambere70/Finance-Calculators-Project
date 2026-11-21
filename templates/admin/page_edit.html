@@ -1,0 +1,28 @@
+{% extends "admin/base.html" %}
+{% from "admin/_hist.html" import history with context %}
+{% block title %}{{ 'New page' if new else page.title }}{% endblock %}
+{% block content %}
+<h1>{{ 'New page' if new else page.title }}</h1>
+<p class="lead">Simple formatting: <code>## Heading</code>, <code>- list item</code>, <code>**bold**</code>, <code>[text](https://…)</code>. HTML is not allowed (safer).</p>
+<div class="adm-grid">
+<section class="card"><form method="post" class="stack">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {% if new %}<div><label for="slug">Address (e.g. student-loans)</label><input id="slug" name="slug" class="inp" value="{{ page.get('slug', '') }}" pattern="[a-z0-9][a-z0-9-]{1,40}" required></div>{% endif %}
+  <div><label for="title">Title</label><input id="title" name="title" class="inp" value="{{ page.get('title', '') }}" maxlength="120" required></div>
+  <div><label for="body">Text</label><textarea id="body" name="body" class="inp" rows="16">{{ page.get('body', '') }}</textarea></div>
+  <label class="check"><input type="checkbox" name="visible" value="1" {{ 'checked' if page.get('visible') }}> Shown on the website</label>
+  <label class="check"><input type="checkbox" name="in_footer" value="1" {{ 'checked' if page.get('in_footer') }}> Link in the footer</label>
+  <div class="form-actions"><button class="btn btn-primary" name="action" value="save">Save</button>
+    {% if not new %}<a class="btn btn-light" href="{{ url_for('page', slug=page.slug) }}" target="_blank" rel="noopener">View ↗</a>
+    <button class="btn btn-danger-ghost" name="action" value="delete" data-confirm="Delete this page? (it stays in the history)" formnovalidate>Delete</button>{% endif %}</div>
+</form>
+{{ history(hist) }}</section>
+{% if not new %}<section class="card"><h2>Translations</h2>
+  {% for code, lname in ALANGS.items() %}<details class="tr-box" {{ 'open' if loop.first }}><summary>{{ lname }} {{ '✓' if tr.get(code) else '' }}</summary>
+    <form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="translate"><input type="hidden" name="lang" value="{{ code }}">
+      <div><label for="tt_{{ code }}">Title</label><input id="tt_{{ code }}" name="title" class="inp" value="{{ tr.get(code, {}).get('title', '') }}" lang="{{ code }}" translate="no"></div>
+      <div><label for="tb_{{ code }}">Text</label><textarea id="tb_{{ code }}" name="body" class="inp" rows="10" lang="{{ code }}">{{ tr.get(code, {}).get('body', '') }}</textarea></div>
+      <button class="btn btn-light">Save {{ lname }}</button></form></details>{% endfor %}
+</section>{% endif %}
+</div>
+{% endblock %}

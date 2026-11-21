@@ -1,0 +1,115 @@
+"""
+api.py - the public API of CalcWise, version 1 (new in CalcWise 2).
+
+Other programs (a bank website, a spreadsheet, a mobile app) can use the same maths as the website:
+
+    GET  /api/v1/calculators            every calculator and its fields
+    POST /api/v1/calc/<kind>            JSON body with the fields  ->  the full result
+    GET  /api/v1/tax/<RW|RU>?amount=    income tax in one line
+    GET  /api/v1/rates                  today's exchange rates (base USD)
+    GET  /api/openapi.json              the description of all this (OpenAPI 3.0) - see /developers
+
+No key is needed. Every network may make 120 calls a minute; after that the answer is 429.
+The API keeps nothing: calculations sent here are not saved.
+"""
+
+from flask import jsonify, request
+
+from i18n import T
+from rates import RatesUnavailable
+
+VERSION = "1.0"
+
+
+def register(app, store, calcs, run, fx):
+
+    def cors(resp):
+        resp.headers["Access-Control-Allow-Origin"] = "*"
+        resp.headers["Access-Control-Allow-Headers"] = "Content-Type"
+        resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+        return resp
+
+    def public(c):
+        return {"kind": c["kind"], "title": c["title"], "short": c["short"],
+                "fields": [{k: f.get(k) for k in ("name", "label", "type", "default", "min", "max", "help") if f.get(k) is not None}
+                           | ({"options": [o[0] for o in f["options"]]} if f.get("options") else {})
+                           for f in c["fields"]]}
+
+    @app.route("/api/v1/calculators")
+    def api_v1_list():
+        out = [public(dict(c, kind=k)) for k, c in calcs().items() if not c["hidden"]]
+        return cors(jsonify(version=VERSION, calculators=out))
+
+    @app.route("/api/v1/calc/<kind>", methods=["POST", "OPTIONS"])
+    def api_v1_calc(kind):
+        if request.method == "OPTIONS":
+            return cors(app.response_class(status=204))
+        all_c = calcs()
+        if kind not in all_c or all_c[kind]["hidden"]:
+            return cors(jsonify(error=T("Unknown calculator."))), 404
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return cors(jsonify(error=T("Please send the fields as a JSON object."))), 400
+        result, errors = run(kind, data)
+        if errors:
+            return cors(jsonify(errors=errors)), 400
+        store.count_use("api")
+        return cors(jsonify(result))
+
+    @app.route("/api/v1/tax/<country>")
+    def api_v1_tax(country):
+        kind = {"RW": "tax-rw", "RU": "tax-ru"}.get(country.upper())
+        if not kind:
+            return cors(jsonify(error=T("Unknown tax table."))), 404
+        result, errors = run(kind, {k: request.args[k] for k in ("amount", "amount_type", "period") if request.args.get(k)})
+        if errors:
+            return cors(jsonify(errors=errors)), 400
+        store.count_use("api")
+        return cors(jsonify(summary=result["summary"], schedule=result["schedule"],
+                            contributions=result["contributions"], table=result["table"]))
+
+    @app.route("/api/v1/rates")
+    def api_v1_rates():
+        try:
+            data = fx.latest()
+        except RatesUnavailable:
+            return cors(jsonify(error=T("Live rates are not available right now."))), 503
+        return cors(jsonify(base=data.get("base", "USD"), rates=data["rates"], updated=data.get("updated_at"),
+                            sources=[s["name"] for s in data.get("sources", [])], stale=data.get("stale", False)))
+
+    @app.route("/api/openapi.json")
+    def openapi():
+        kinds = [k for k, c in calcs().items() if not c["hidden"]]
+        err = {"description": "Wrong input", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Errors"}}}}
+        spec = {
+            "openapi": "3.0.3",
+            "info": {"title": "CalcWise API", "version": VERSION,
+                     "description": "The maths of CalcWise for other programs. No key; 120 calls a minute per network. "
+                                    "Results are estimates for planning - not financial advice."},
+            "servers": [{"url": request.host_url.rstrip("/")}],
+            "paths": {
+                "/api/v1/calculators": {"get": {"summary": "List the calculators and their fields",
+                                                "responses": {"200": {"description": "The calculators"}}}},
+                "/api/v1/calc/{kind}": {"post": {
+                    "summary": "Run one calculator",
+                    "parameters": [{"name": "kind", "in": "path", "required": True, "schema": {"type": "string", "enum": kinds}}],
+                    "requestBody": {"required": True, "content": {"application/json": {
+                        "schema": {"type": "object", "additionalProperties": True},
+                        "example": {"amount": 5000000, "rate": 16, "months": 36, "fee": 1.5}}}},
+                    "responses": {"200": {"description": "summary, sentence, schedule and chart data"}, "400": err,
+                                  "429": {"description": "Too many requests"}}}},
+                "/api/v1/tax/{country}": {"get": {
+                    "summary": "Income tax for Rwanda (RW) or Russia (RU)",
+                    "parameters": [
+                        {"name": "country", "in": "path", "required": True, "schema": {"type": "string", "enum": ["RW", "RU"]}},
+                        {"name": "amount", "in": "query", "required": True, "schema": {"type": "number"}},
+                        {"name": "amount_type", "in": "query", "schema": {"type": "string", "enum": ["gross", "net"]}},
+                        {"name": "period", "in": "query", "schema": {"type": "string", "enum": ["month", "year"]}}],
+                    "responses": {"200": {"description": "Tax, net salary and the band schedule"}, "400": err}}},
+                "/api/v1/rates": {"get": {"summary": "Exchange rates of today, base USD",
+                                          "responses": {"200": {"description": "rates"}, "503": {"description": "No source answered"}}}},
+            },
+            "components": {"schemas": {"Errors": {"type": "object", "properties": {
+                "errors": {"type": "object", "additionalProperties": {"type": "string"}}}}}},
+        }
+        return cors(jsonify(spec))

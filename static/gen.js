@@ -36,6 +36,7 @@
     if (push) history.pushState({ t }, '', '/generators/' + t);
     document.title = $(`#genTabs a[data-tool="${t}"]`).textContent.trim().replace(/^\S+\s*/, '') + ' generator · CalcWise';
     if (t === 'otp') refreshTotp();
+    if (t === 'qr') makeQr();
     const f = $(`.gen-form[data-tool="${t}"]`);
     if (f) run(f);
   }
@@ -45,7 +46,7 @@
   // ---------------------------------------------------------------- form helpers
   function formData(form) {
     const o = {};
-    $$('input, select', form).forEach(el => {
+    $$('input, select, textarea', form).forEach(el => {
       if (!el.name || el.closest('[hidden]')) return;
       if (el.type === 'checkbox') o[el.name] = el.checked;
       else if (el.type === 'radio') { if (el.checked) o[el.name] = el.value; }
@@ -176,11 +177,8 @@
   const savedSecret = store.get('gen_totp_secret', '');
   if (savedSecret) $('#secret').value = savedSecret;
 
-  function drawQr(uri) {
-    const box = $('#qr');
-    if (!window.qrcode) { box.innerHTML = '<span class="muted small">QR code needs internet - type the setup key in your app instead.</span>'; return; }
-    const qr = window.qrcode(0, 'M'); qr.addData(uri); qr.make();
-    box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+  function drawQr(svg) {                       // version 2: the server draws the QR code (segno) - works offline
+    $('#qr').innerHTML = svg || '<span class="muted small">Type the setup key in your app.</span>';
   }
   async function refreshTotp() {
     if (refreshing) return;
@@ -202,7 +200,7 @@
         $('#totpLeft').textContent = `counter ${state.counter}`;
         $('#ring').style.strokeDashoffset = 0;
       }
-      drawQr(state.uri);
+      drawQr(state.svg);
       tick();
     } catch (e) { showError(tf, e); }
     finally { refreshing = false; }
@@ -287,6 +285,29 @@
   $('#pwShow').addEventListener('click', () => {
     const i = $('#pwCheck'); i.type = i.type === 'password' ? 'text' : 'password'; $('#pwShow').textContent = i.type === 'password' ? 'Show' : 'Hide';
   });
+
+  // ---------------------------------------------------------------- QR code maker (version 2, made on the server)
+  const qf = $('#qrForm');
+  let qrDeb;
+  async function makeQr() {
+    if (!qf) return;
+    const opts = formData(qf);
+    try {
+      const d = await api('qr', opts);
+      $$('.field', qf).forEach(f => f.classList.remove('bad'));
+      $('#qrOut').innerHTML = d.svg;
+      $('#qrFacts').textContent = (window.T || (x => x))('{0} characters · QR version {1} · error correction {2}')
+        .replace('{0}', d.characters).replace('{1}', d.version).replace('{2}', d.error);
+      $('#qrPng').href = d.data_uri;
+      $('#qrPng').hidden = false;
+    } catch (e) { showError(qf, e); $('#qrPng').hidden = true; }
+  }
+  if (qf) {
+    const kindUi = () => $$('[data-qr]', qf).forEach(el => { el.hidden = el.dataset.qr !== formData(qf).kind; });
+    $$('input, select, textarea', qf).forEach(el => el.addEventListener('input', () => { kindUi(); clearTimeout(qrDeb); qrDeb = setTimeout(makeQr, 300); }));
+    qf.addEventListener('submit', e => { e.preventDefault(); makeQr(); });
+    kindUi();
+  }
 
   // ---------------------------------------------------------------- start
   $$('.gen-form').forEach(f => {               // remember the last options of each generator

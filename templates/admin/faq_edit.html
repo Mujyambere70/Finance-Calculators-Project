@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% from "admin/_hist.html" import history with context %}
+{% block title %}Question{% endblock %}
+{% block content %}
+<h1>{{ 'Edit question' if item.get('id') else 'New question' }}</h1>
+<div class="adm-grid">
+<section class="card"><form method="post" class="stack">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div><label for="q">Question</label><input id="q" name="question" class="inp" value="{{ item.get('question', '') }}" maxlength="200" required></div>
+  <div><label for="a">Answer</label><textarea id="a" name="answer" class="inp" rows="6" maxlength="2000" required>{{ item.get('answer', '') }}</textarea></div>
+  <div class="row2"><div><label for="tp">Topic</label><input id="tp" name="topic" class="inp" value="{{ item.get('topic', '') }}" maxlength="40"></div>
+    <div><label for="ps">Order</label><input id="ps" name="position" class="inp" type="number" value="{{ item.get('position', 0) }}"></div></div>
+  <label class="check"><input type="checkbox" name="visible" value="1" {{ 'checked' if item.get('visible') }}> Shown on the website</label>
+  <div class="form-actions"><button class="btn btn-primary" name="action" value="save">Save</button>
+    {% if item.get('id') %}<button class="btn btn-danger-ghost" name="action" value="delete" data-confirm="Delete this question?" formnovalidate>Delete</button>{% endif %}
+    <a class="btn btn-light" href="{{ url_for('admin_faq') }}">Back</a></div>
+</form>{{ history(hist) }}</section>
+{% if item.get('id') %}<section class="card"><h2>Translations</h2>
+  {% for code, lname in ALANGS.items() %}<details class="tr-box" {{ 'open' if loop.first }}><summary>{{ lname }} {{ '✓' if tr.get(code) else '' }}</summary>
+    <form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="translate"><input type="hidden" name="lang" value="{{ code }}">
+      <div><label for="fq_{{ code }}">Question</label><input id="fq_{{ code }}" name="question" class="inp" value="{{ tr.get(code, {}).get('question', '') }}" lang="{{ code }}" translate="no"></div>
+      <div><label for="fa_{{ code }}">Answer</label><textarea id="fa_{{ code }}" name="answer" class="inp" rows="5" lang="{{ code }}">{{ tr.get(code, {}).get('answer', '') }}</textarea></div>
+      <button class="btn btn-light">Save {{ lname }}</button></form></details>{% endfor %}
+</section>{% endif %}
+</div>
+{% endblock %}

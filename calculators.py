@@ -9,6 +9,12 @@ Calculators
     loan()          personal / car loan: EMI, processing fee and the real APR
     savings_goal()  how much to save every month to reach a target
     retirement()    savings at retirement, the monthly income they can pay, and the gap
+    inflation()     what a price will be in the future and what money loses (version 2)
+    compare()       two plans of the same calculator side by side (version 2)
+
+Version 2 also adds to investment(): a tax on the interest and a "range of outcomes" made by
+simulating 1,000 possible futures (Monte Carlo) when the yearly ups and downs (volatility) are above 0.
+Tax calculators for Rwanda and Russia are in taxes.py (their tables live in the database).
 
 The two original formulas from the HyperionDev capstone are kept exactly:
     simple interest   A = P (1 + r t)
@@ -17,6 +23,7 @@ The two original formulas from the HyperionDev capstone are kept exactly:
 """
 
 import math
+import random
 from datetime import date
 
 
@@ -84,6 +91,8 @@ def investment(data):
     freq = choice(data, "compounding", "Compounding", COMPOUNDING, "annually")
     monthly = number(data, "monthly_deposit", "Monthly deposit", 0, MAX_MONEY, default=0)
     inflation = number(data, "inflation", "Inflation", 0, 50, default=0) / 100
+    tax_rate = number(data, "tax_rate", "Tax on interest", 0, 60, default=0) / 100
+    volatility = number(data, "volatility", "Ups and downs (volatility)", 0, 60, default=0) / 100
     if principal == 0 and monthly == 0:
         raise CalcError("principal", "Enter an initial deposit or a monthly deposit.")
 
@@ -103,7 +112,10 @@ def investment(data):
             rows.append({"year": month // 12, "deposited": r2(deposited), "interest": r2(value - deposited),
                          "balance": r2(value), "real_value": r2(value / (1 + inflation) ** (month // 12))})
     final = rows[-1]["balance"]
+    tax = max(rows[-1]["interest"], 0) * tax_rate             # paid once on the interest at the end
     effective = (1 + rate / n) ** n - 1 if kind == "compound" else rate
+    spread = simulate(principal, monthly, month_rate, volatility, years, inflation) \
+        if volatility and kind == "compound" and not data.get("_compare") else None
     # the same money with the other interest type - shown as a comparison
     other = investment({**data, "interest_type": "simple" if kind == "compound" else "compound",
                         "_compare": "1"}) if not data.get("_compare") else None
@@ -117,11 +129,37 @@ def investment(data):
             "growth_multiple": r2(final / rows[-1]["deposited"]) if rows[-1]["deposited"] else 0,
             "other_type": None if other is None else {"type": "simple" if kind == "compound" else "compound",
                                                       "final_value": other["summary"]["final_value"]},
+            "tax": r2(tax), "after_tax": r2(final - tax),
+            "range": None if spread is None else spread["final"],
         },
-        "sentence": (f"After {years} year{'s' * (years > 1)} with {kind} interest at {rate * 100:g}% a year "
-                     f"you will have {{final_value}}: you put in {{total_deposited}} and earn {{total_interest}} interest."),
+        "spread": None if spread is None else spread["years"],
+        "sentence": ("After {years} years with {interest_type} interest at {rate}% a year "
+                     "you will have {final_value}: you put in {total_deposited} and earn {total_interest} interest."),
         "schedule": rows,
     }
+
+
+def simulate(principal, monthly, month_rate, volatility, years, inflation, paths=1000, seed=2026):
+    """Monte Carlo: 1,000 possible futures. Each month the return is random around the expected return
+    (normal distribution, yearly standard deviation = volatility). The seed is fixed, so the same inputs
+    always give the same answer. Returns the 10th, 50th and 90th percentile for every year."""
+    rnd = random.Random(seed)
+    sd = volatility / math.sqrt(12)
+    ends = [[] for _ in range(years)]
+    for _ in range(paths):
+        balance = principal
+        for month in range(1, years * 12 + 1):
+            balance = max(0.0, balance * (1 + rnd.gauss(month_rate, sd))) + monthly
+            if month % 12 == 0:
+                ends[month // 12 - 1].append(balance)
+    pick = lambda xs, q: sorted(xs)[min(len(xs) - 1, int(q * len(xs)))]
+    rows = [{"year": y + 1, "low": r2(pick(e, 0.10)), "mid": r2(pick(e, 0.50)), "high": r2(pick(e, 0.90))}
+            for y, e in enumerate(ends)]
+    last = ends[-1]
+    target = principal + monthly * 12 * years
+    return {"years": rows, "final": {"low": rows[-1]["low"], "mid": rows[-1]["mid"], "high": rows[-1]["high"],
+                                     "loss_chance": r2(sum(1 for v in last if v < target) / len(last) * 100),
+                                     "real_mid": r2(rows[-1]["mid"] / (1 + inflation) ** years)}}
 
 
 # ------------------------------------------------------------------ 2. bond / home loan
@@ -209,7 +247,7 @@ def bond(data):
     }
     sentence = "Your monthly bond repayment is {monthly_payment}. Over the loan you pay {total_interest} in interest."
     if extra:
-        sentence += f" Paying {{extra}} extra a month finishes the loan {s['months_saved']} months early."
+        sentence += " Paying {extra} extra a month finishes the loan {months_saved} months early."
     return {"summary": s, "sentence": sentence, "schedule": rows, "yearly": yearly(rows), "extra": r2(extra)}
 
 
@@ -240,8 +278,8 @@ def loan(data):
         "summary": {"monthly_payment": r2(pay), "total_interest": r2(interest), "fee": r2(fee),
                     "total_cost": r2(interest + fee), "total_paid": r2(amount + interest + fee),
                     "apr": r2(real), "interest_share": r2(interest / (amount + interest) * 100) if amount else 0},
-        "sentence": "Your EMI is {monthly_payment} for " + f"{months} months" +
-                    ". The loan costs {total_cost} in interest and fees - a real yearly rate (APR) of {apr}.",
+        "sentence": "Your EMI is {monthly_payment} for {months} months. The loan costs {total_cost} in interest and "
+                    "fees - a real yearly rate (APR) of {apr}.",
         "schedule": rows,
         "yearly": yearly(rows),
     }
@@ -327,13 +365,67 @@ def retirement(data):
     }
 
 
+# ------------------------------------------------------------------ 6. inflation (version 2)
+
+def inflation(data):
+    amount = number(data, "amount", "Amount", 0.01, MAX_MONEY)
+    rate = number(data, "rate", "Inflation per year", -20, 100) / 100
+    years = number(data, "years", "Number of years", 1, 100, integer=True)
+    if rate <= -1:
+        raise CalcError("rate", "Inflation must be above -100 %.")
+    rows = []
+    for y in range(1, years + 1):
+        f = (1 + rate) ** y
+        rows.append({"year": y, "price": r2(amount * f), "buys": r2(amount / f)})
+    future, buys = rows[-1]["price"], rows[-1]["buys"]
+    double = math.log(2) / math.log(1 + rate) if rate > 0 else None
+    return {
+        "summary": {"future_price": future, "purchasing_power": buys, "loss": r2(amount - buys),
+                    "loss_percent": r2((1 - buys / amount) * 100), "total_rise": r2((future / amount - 1) * 100),
+                    "doubling_years": r2(double) if double else None},
+        "sentence": "With {rate}% inflation a year, what costs {amount} today will cost {future_price} after "
+                    "{years} years, and {amount} will buy only what {purchasing_power} buys today.",
+        "schedule": rows,
+    }
+
+
 CALCULATORS = {
     "investment": investment,
     "bond": bond,
     "loan": loan,
     "savings-goal": savings_goal,
     "retirement": retirement,
+    "inflation": inflation,
 }
+
+# the numbers that are better when they are smaller (used by compare())
+LOWER_IS_BETTER = {"monthly_payment", "monthly_total", "total_interest", "total_paid", "fee", "total_cost", "apr",
+                   "interest_share", "payoff_months", "monthly_saving", "weekly_saving", "total_deposits", "months",
+                   "tax", "gap", "extra_monthly", "loss", "loss_percent", "income_ratio"}
+COMPARABLE = ("investment", "bond", "loan", "savings-goal", "retirement")
+
+
+def compare(kind, a, b):
+    """Two plans of the same calculator side by side: both results and, for every number, which plan wins."""
+    if kind not in COMPARABLE:
+        raise KeyError(kind)
+    results = {}
+    for side, data in (("a", a), ("b", b)):
+        try:
+            results[side] = CALCULATORS[kind]({**(data or {}), "_compare": "1"})
+        except CalcError as e:
+            raise CalcError(f"{side}:{e.field}", e.message)
+    rows = []
+    for key, va in results["a"]["summary"].items():
+        vb = results["b"]["summary"].get(key)
+        if not isinstance(va, (int, float)) or isinstance(va, bool) or not isinstance(vb, (int, float)) or isinstance(vb, bool):
+            continue
+        better = None
+        if va != vb:
+            lower = key in LOWER_IS_BETTER
+            better = "a" if (va < vb) == lower else "b"
+        rows.append({"key": key, "a": va, "b": vb, "diff": r2(vb - va), "better": better})
+    return {"a": results["a"]["summary"], "b": results["b"]["summary"], "rows": rows}
 
 
 def calculate(kind, data):

@@ -4,6 +4,16 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const csrf = $('meta[name=csrf-token]').content;
+  // translations (version 2): window.I18N comes from /i18n/<lang>.js; T('{0} months', 5) fills the gaps
+  const I18N = window.I18N || {};
+  const T = (text, ...args) => args.reduce((o, a, i) => o.split('{' + i + '}').join(a), I18N[text] || text);
+  window.T = T;
+  // "Are you sure?" for forms with data-confirm (no inline JavaScript, so the CSP can forbid it)
+  document.addEventListener('submit', e => {
+    const msg = e.target.dataset && e.target.dataset.confirm;
+    if (msg && !confirm(msg)) e.preventDefault();
+  }, true);
+  $$('[data-print]').forEach(b => b.addEventListener('click', () => window.print()));
 
   // ------------------------------------------------------------------ currency
   const LOCALES = JSON.parse(document.getElementById('currency')?.dataset.locales || '{}');
@@ -11,8 +21,9 @@
     get(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } },
   };
-  let currency = store.get('cw_currency', 'RWF');
-  if (!LOCALES[currency]) currency = 'RWF';
+  const siteDefault = document.body.dataset.currency || 'RWF';
+  let currency = store.get('cw_currency', siteDefault);
+  if (!LOCALES[currency]) currency = LOCALES[siteDefault] ? siteDefault : 'RWF';
   // shillings, francs etc. have no cents: use the currency's own number of decimals
   const decimals = () => { try { return new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits; } catch (e) { return 2; } };
   const fmtMoney = (v, digits = 2) => {
@@ -39,7 +50,8 @@
   };
   // inputs always use ',' for thousands and '.' for decimals, so typing is never ambiguous
   const fmtNum = v => new Intl.NumberFormat(currency === 'INR' ? 'en-IN' : 'en-US', { maximumFractionDigits: 2 }).format(v);
-  const fmtDate = s => s ? new Date(s + 'T00:00').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : '—';
+  const LANG = document.documentElement.lang || 'en';
+  const fmtDate = s => s ? new Date(s + 'T00:00').toLocaleDateString(LANG === 'en' ? 'en-GB' : LANG, { month: 'short', year: 'numeric' }) : '—';
 
   const curSelect = $('#currency');
   curSelect.value = currency;
@@ -47,7 +59,8 @@
     currency = curSelect.value;
     store.set('cw_currency', currency);
     applyCurrency();
-    if (window.lastResult) render(window.lastResult);
+    if (window.lastResult && typeof render === 'function') render(window.lastResult);
+    document.dispatchEvent(new CustomEvent('cw:currency'));
   });
   function applyCurrency() {
     $$('.cur-symbol').forEach(s => s.textContent = symbol());
@@ -72,6 +85,7 @@
   }
 
   applyCurrency();
+  window.CW = { $, $$, T, csrf, fmtMoney, fmtShort, fmtDate, raw, prettify, toast, cur: () => currency };
   const form = $('#calcForm');
   if (!form) return;                        // pages without a calculator stop here
 
@@ -136,8 +150,8 @@
     $$('.field').forEach(f => f.classList.remove('bad'));
     let r;
     try {
-      r = await fetch(`/api/calc/${kind}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }, body: JSON.stringify(readForm()) });
-    } catch (e) { toast('No connection to the server.'); return; }
+      r = await fetch(`/api/calc/${kind}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf, 'X-Count': my === 1 ? '1' : '0' }, body: JSON.stringify(readForm()) });
+    } catch (e) { toast(T('No connection to the server.')); return; }
     if (my !== seq) return;                         // an older answer came late - ignore it
     const data = await r.json();
     if (!r.ok) {
@@ -157,18 +171,22 @@
   // ------------------------------------------------------------------ what each calculator shows
   // interest is orange, except on the loan page where orange is already the page colour
   const C1 = 'var(--accent)', C2 = kind === 'loan' ? '#6366f1' : '#f59e0b', C3 = '#94a3b8', C4 = '#0f172a';
+  const pct = v => (v === null || v === undefined) ? '—' : (+v).toLocaleString(LANG, { maximumFractionDigits: 2 }) + ' %';
   const CONFIG = {
     investment: {
       big: 'final_value', label: 'Final value',
       kpis: s => [
         ['Total deposited', fmtMoney(s.total_deposited)], ['Interest earned', fmtMoney(s.total_interest), 'good'],
-        ['Worth in today\'s money', fmtMoney(s.real_value), '', 'After inflation'],
-        ['Effective yearly rate', s.effective_rate + ' %'], ['Money multiplied by', '×' + s.growth_multiple],
-        s.other_type ? [`With ${s.other_type.type} interest`, fmtMoney(s.other_type.final_value), '',
-          (s.final_value - s.other_type.final_value >= 0 ? '+' : '') + fmtMoney(s.final_value - s.other_type.final_value) + ' difference'] : null,
+        ['Worth in today\'s money', fmtMoney(s.real_value), '', T('After inflation')],
+        s.tax ? ['After tax on interest', fmtMoney(s.after_tax), '', T('{0} tax', fmtMoney(s.tax))] : null,
+        ['Effective yearly rate', pct(s.effective_rate)], ['Money multiplied by', '×' + s.growth_multiple],
+        s.other_type ? [T('With {0} interest', T(s.other_type.type)), fmtMoney(s.other_type.final_value), '',
+          T('{0} difference', (s.final_value - s.other_type.final_value >= 0 ? '+' : '') + fmtMoney(s.final_value - s.other_type.final_value))] : null,
+        s.range ? ['Bad case (1 in 10)', fmtMoney(s.range.low), 'warn', T('{0} % chance to end below your deposits', s.range.loss_chance)] : null,
+        s.range ? ['Good case (1 in 10)', fmtMoney(s.range.high), 'good', T('middle case {0}', fmtMoney(s.range.mid))] : null,
       ],
       chart: d => ({
-        title: 'Growth year by year', labels: d.schedule.map(r => 'Y' + r.year),
+        title: 'Growth year by year', labels: d.schedule.map(r => T('Y') + r.year),
         series: [{ name: 'Deposits', color: C1, values: d.schedule.map(r => r.deposited) },
                  { name: 'Interest', color: C2, values: d.schedule.map(r => r.interest) }],
         line: { name: 'Value in today\'s money', color: C4, values: d.schedule.map(r => r.real_value) },
@@ -178,18 +196,18 @@
     bond: {
       big: 'monthly_payment', label: 'Monthly repayment',
       kpis: s => [
-        ['Loan amount', fmtMoney(s.loan_amount), '', s.deposit_percent + ' % deposit'],
-        s.monthly_total !== s.monthly_payment ? ['Total monthly cost', fmtMoney(s.monthly_total), '', 'incl. extra, tax, insurance'] : null,
+        ['Loan amount', fmtMoney(s.loan_amount), '', T('{0} % deposit', s.deposit_percent)],
+        s.monthly_total !== s.monthly_payment ? ['Total monthly cost', fmtMoney(s.monthly_total), '', T('incl. extra, tax, insurance')] : null,
         ['Total interest', fmtMoney(s.total_interest), 'bad'], ['Total repaid', fmtMoney(s.total_paid)],
-        ['Loan paid off', fmtDate(s.payoff_date), '', Math.floor(s.payoff_months / 12) + ' y ' + (s.payoff_months % 12) + ' m'],
-        s.months_saved ? ['Saved with extra payments', fmtMoney(s.interest_saved), 'good', s.months_saved + ' months earlier'] : null,
-        s.income_ratio !== null ? ['Share of your income', s.income_ratio + ' %', { good: 'good', stretch: 'warn', risky: 'bad' }[s.affordability]] : null,
+        ['Loan paid off', fmtDate(s.payoff_date), '', T('{0} y {1} m', Math.floor(s.payoff_months / 12), s.payoff_months % 12)],
+        s.months_saved ? ['Saved with extra payments', fmtMoney(s.interest_saved), 'good', T('{0} months earlier', s.months_saved)] : null,
+        s.income_ratio !== null ? ['Share of your income', pct(s.income_ratio), { good: 'good', stretch: 'warn', risky: 'bad' }[s.affordability]] : null,
       ],
-      alert: s => s.affordability === 'risky' ? ['bad', `The home costs ${s.income_ratio} % of your income. Above 36 % is risky - try a bigger deposit or a longer period.`]
-        : s.affordability === 'stretch' ? ['warn', `The home costs ${s.income_ratio} % of your income - affordable but tight. 28 % or less is comfortable.`]
-        : s.affordability === 'good' ? ['good', `Good: the home costs ${s.income_ratio} % of your income (28 % or less is comfortable).`] : null,
+      alert: s => s.affordability === 'risky' ? ['bad', T('The home costs {0} % of your income. Above 36 % is risky - try a bigger deposit or a longer period.', s.income_ratio)]
+        : s.affordability === 'stretch' ? ['warn', T('The home costs {0} % of your income - affordable but tight. 28 % or less is comfortable.', s.income_ratio)]
+        : s.affordability === 'good' ? ['good', T('Good: the home costs {0} % of your income (28 % or less is comfortable).', s.income_ratio)] : null,
       chart: d => ({
-        title: 'What you pay each year', labels: d.yearly.map(r => 'Y' + r.year),
+        title: 'What you pay each year', labels: d.yearly.map(r => T('Y') + r.year),
         series: [{ name: 'Capital (loan) repaid', color: C1, values: d.yearly.map(r => r.principal) },
                  { name: 'Interest', color: C2, values: d.yearly.map(r => r.interest) }],
         line: { name: 'Loan balance', color: C4, values: d.yearly.map(r => r.balance), ownScale: true },
@@ -200,8 +218,8 @@
       big: 'monthly_payment', label: 'Monthly EMI',
       kpis: s => [
         ['Total interest', fmtMoney(s.total_interest), 'bad'], ['Processing fee', fmtMoney(s.fee)],
-        ['Total you repay', fmtMoney(s.total_paid)], ['Real rate (APR)', s.apr + ' %', 'warn', 'incl. the fee'],
-        ['Interest share of repayments', s.interest_share + ' %'],
+        ['Total you repay', fmtMoney(s.total_paid)], ['Real rate (APR)', pct(s.apr), 'warn', T('incl. the fee')],
+        ['Interest share of repayments', pct(s.interest_share)],
       ],
       chart: d => ({ title: 'Where your money goes', donut: [
         { name: 'Loan amount', color: C1, value: d.schedule.reduce((a, r) => a + r.principal, 0) },
@@ -213,11 +231,11 @@
       big: 'monthly_saving', label: 'Save every month',
       kpis: s => [
         ['Per week', fmtMoney(s.weekly_saving)], ['Your total deposits', fmtMoney(s.total_deposits)],
-        ['Interest earned', fmtMoney(s.interest_earned), 'good'], ['Goal reached', fmtDate(s.goal_date), '', s.months + ' months'],
+        ['Interest earned', fmtMoney(s.interest_earned), 'good'], ['Goal reached', fmtDate(s.goal_date), '', T('{0} months', s.months)],
       ],
-      alert: s => s.already_reached ? ['good', 'Great news: your current savings already reach the goal with interest.'] : null,
+      alert: s => s.already_reached ? ['good', T('Great news: your current savings already reach the goal with interest.')] : null,
       chart: d => ({
-        title: 'Your savings over time', labels: d.schedule.map(r => d.summary.months <= 36 ? 'M' + r.month : r.month % 12 ? r.year + 'y' : 'Y' + r.month / 12),
+        title: 'Your savings over time', labels: d.schedule.map(r => d.summary.months <= 36 ? T('M') + r.month : r.month % 12 ? r.year + 'y' : T('Y') + r.month / 12),
         series: [{ name: 'Deposits', color: C1, values: d.schedule.map(r => r.deposited) },
                  { name: 'Interest', color: C2, values: d.schedule.map(r => Math.max(r.balance - r.deposited, 0)) }],
       }),
@@ -227,20 +245,53 @@
       big: 'at_retirement', label: 'Savings at retirement',
       kpis: s => [
         ['Monthly income it can pay', fmtMoney(s.monthly_income), 'good'], ['…in today\'s money', fmtMoney(s.monthly_income_today)],
-        s.needed_pot !== null ? ['Savings needed', fmtMoney(s.needed_pot), '', 'for the income you want'] : null,
-        s.gap !== null ? (s.gap > 0 ? ['Shortfall', fmtMoney(s.gap), 'bad', `save ${fmtMoney(s.extra_monthly)} more a month`] : ['Surplus', fmtMoney(-s.gap), 'good']) : null,
+        s.needed_pot !== null ? ['Savings needed', fmtMoney(s.needed_pot), '', T('for the income you want')] : null,
+        s.gap !== null ? (s.gap > 0 ? ['Shortfall', fmtMoney(s.gap), 'bad', T('save {0} more a month', fmtMoney(s.extra_monthly))] : ['Surplus', fmtMoney(-s.gap), 'good']) : null,
         ['Years of saving · retired', s.years_saving + ' · ' + s.years_retired],
       ],
-      alert: s => s.on_track === null ? null : s.on_track ? ['good', 'You are on track: your savings can pay the income you want for the whole plan.']
-        : ['bad', `Not enough: at this income the money runs out at age ${s.money_lasts_until}. Save ${fmtMoney(s.extra_monthly)} more every month, retire later or plan a smaller income.`],
+      alert: s => s.on_track === null ? null : s.on_track ? ['good', T('You are on track: your savings can pay the income you want for the whole plan.')]
+        : ['bad', T('Not enough: at this income the money runs out at age {0}. Save {1} more every month, retire later or plan a smaller income.', s.money_lasts_until, fmtMoney(s.extra_monthly))],
       chart: d => ({
         title: 'Your savings by age', labels: d.schedule.map(r => r.age),
         series: [{ name: 'Saving years', color: C1, values: d.schedule.map(r => r.phase === 'saving' ? r.balance : 0) },
                  { name: 'Retired (spending)', color: C2, values: d.schedule.map(r => r.phase === 'retired' ? r.balance : 0) }],
       }),
-      table: d => ({ title: 'Savings at each age', cols: [['age', 'Age'], ['phase', 'Phase'], ['balance', 'Savings at year end', 'm']], rows: d.schedule }),
+      table: d => ({ title: 'Savings at each age', cols: [['age', 'Age'], ['phase', 'Phase', 't'], ['balance', 'Savings at year end', 'm']], rows: d.schedule }),
+    },
+    inflation: {
+      big: 'future_price', label: 'Future price',
+      kpis: s => [
+        ['What the money will buy', fmtMoney(s.purchasing_power), 'bad', T('in today\'s prices')],
+        ['Value lost', fmtMoney(s.loss), 'bad', pct(s.loss_percent)],
+        ['Prices rise by', pct(s.total_rise)],
+        s.doubling_years ? ['Prices double in', T('{0} years', s.doubling_years)] : null,
+      ],
+      chart: d => ({
+        title: 'Price year by year', labels: d.schedule.map(r => T('Y') + r.year),
+        series: [{ name: 'Future price', color: C1, values: d.schedule.map(r => r.price) }],
+        line: { name: 'What the money buys', color: C4, values: d.schedule.map(r => r.buys) },
+      }),
+      table: d => ({ title: 'Year by year', cols: [['year', 'Year'], ['price', 'Price', 'm'], ['buys', 'What the money buys', 'm']], rows: d.schedule }),
     },
   };
+  const TAX = {
+    big: 'net', label: 'Net salary',
+    kpis: s => [
+      ['Gross salary', fmtMoney(s.gross)], ['Income tax', fmtMoney(s.tax), 'bad', T('{0} a year', fmtMoney(s.tax_year))],
+      s.employee_contributions ? ['Your contributions', fmtMoney(s.employee_contributions), 'warn'] : null,
+      ['Average tax rate', pct(s.effective_rate)], ['Top band (marginal rate)', pct(s.marginal_rate), '', T('of the next {0} you earn', fmtMoney(100, 0))],
+      ['Net a year', fmtMoney(s.net_year), 'good'],
+      s.employer_contributions ? ['Cost for the employer', fmtMoney(s.employer_cost), '', T('incl. {0} employer contributions', fmtMoney(s.employer_contributions))] : null,
+    ],
+    alert: s => s.period === 'month' ? null : null,
+    chart: d => ({ title: 'Where the gross salary goes', donut: [
+      { name: 'Net salary', color: C1, value: d.summary.net },
+      { name: 'Income tax', color: C2, value: d.summary.tax },
+      ...d.contributions.map((c, i) => ({ name: c.name, color: [C3, '#64748b', '#cbd5e1'][i % 3], value: c.employee }))] }),
+    table: d => ({ title: d.table.period === 'year' ? 'Tax bands (yearly income)' : 'Tax bands (monthly income)',
+      cols: [['from', 'Band from', 'm'], ['to', 'Band to', 'm'], ['rate', 'Rate', '%'], ['taxed', 'Income in the band', 'm'], ['tax', 'Tax', 'm']], rows: d.schedule }),
+  };
+  CONFIG['tax-rw'] = TAX; CONFIG['tax-ru'] = TAX;
 
   let tableMode = 'year';
   function loanTable(d) {
@@ -259,29 +310,68 @@
   let currentTable;
   function render(d) {
     const cfg = CONFIG[kind], s = d.summary, inputs = readForm();
-    $('#answerLabel').textContent = cfg.label;
+    $('#answerLabel').textContent = T(cfg.label);
     $('#answerBig').textContent = fmtMoney(s[cfg.big]);
     showFx(s[cfg.big]);
+    const isMoneyInput = k => form.elements[k]?.classList?.contains('money-input');
     $('#answerText').textContent = d.sentence.replace(/\{(\w+)\}/g, (_, k) =>
-      k in s ? (typeof s[k] === 'number' && !/rate|apr|age/.test(k) ? fmtMoney(s[k]) : k === 'apr' ? s[k] + ' %' : s[k])
-        : k === 'extra' ? fmtMoney(d.extra) : (inputs[k] ?? ''));
+      k in s ? (typeof s[k] === 'number' && !/rate|apr|age|years|months/.test(k) ? fmtMoney(s[k]) : k === 'apr' ? s[k] + ' %' : s[k])
+        : k === 'extra' ? fmtMoney(d.extra) : isMoneyInput(k) ? fmtMoney(+inputs[k]) : T(inputs[k] ?? ''));
     const kp = cfg.kpis(s).filter(Boolean);
+    const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     $('#kpis').innerHTML = kp.map(([label, value, tone = '', note = '']) =>
-      `<div class="kpi ${tone}"><small>${label}</small><b>${value}</b>${note ? `<em>${note}</em>` : ''}</div>`).join('');
+      `<div class="kpi ${tone}"><small>${esc(T(label))}</small><b>${esc(value)}</b>${note ? `<em>${esc(note)}</em>` : ''}</div>`).join('');
     const al = cfg.alert ? cfg.alert(s) : null, box = $('#alertBox');
     box.className = 'alert' + (al ? ' ' + al[0] : ' hidden'); box.textContent = al ? al[1] : '';
+    if (d.table && $('#taxInfo')) {
+      $('#taxInfo').innerHTML = `${esc(T('Tax table'))}: <b>${esc(d.table.name)}</b> · ${esc(T('valid from {0}', d.table.valid_from))}` +
+        (d.table.source ? ` · <a href="${esc(d.table.source)}" target="_blank" rel="noopener">${esc(T('official source'))}</a>` : '');
+    }
 
     const ch = cfg.chart(d);
-    $('#chartTitle').textContent = ch.title;
-    if (ch.donut) donut($('#chart'), ch.donut); else bars($('#chart'), ch);
+    $('#chartTitle').textContent = T(ch.title);
+    if (ch.donut) donut($('#chart'), ch.donut, T(ch.title)); else bars($('#chart'), { ...ch, title: T(ch.title) });
     const legendItems = ch.donut || [...ch.series, ...(ch.line ? [{ ...ch.line, isLine: true }] : [])];
-    $('#legend').innerHTML = legendItems.map(x => `<span><i class="${x.isLine ? 'ln' : ''}" style="background:${x.color}"></i>${x.name}</span>`).join('');
+    $('#legend').innerHTML = legendItems.map(x => `<span><i class="${x.isLine ? 'ln' : ''}" style="background:${x.color}"></i>${esc(T(x.name))}</span>`).join('');
+    rangeCard(d);
 
     currentTable = cfg.table(d);
-    $('#tableTitle').textContent = currentTable.title;
-    const cell = (v, t) => t === 'm' ? fmtMoney(v) : t === 'd' ? fmtDate(v) : v;
-    $('#table').innerHTML = `<thead><tr>${currentTable.cols.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>` +
-      currentTable.rows.map(r => `<tr>${currentTable.cols.map(c => `<td class="${c[2] === 'm' ? 'num' : ''}">${cell(r[c[0]], c[2])}</td>`).join('')}</tr>`).join('') + '</tbody>';
+    $('#tableTitle').textContent = T(currentTable.title);
+    const cell = (v, t) => v === null && t === 'm' ? T('and above') : t === 'm' ? fmtMoney(v) : t === 'd' ? fmtDate(v) : t === '%' ? pct(v) : t === 't' ? T(String(v)) : v;
+    $('#table').innerHTML = `<thead><tr>${currentTable.cols.map(c => `<th scope="col">${esc(T(c[1]))}</th>`).join('')}</tr></thead><tbody>` +
+      currentTable.rows.map(r => `<tr>${currentTable.cols.map(c => `<td class="${c[2] === 'm' ? 'num' : ''}">${esc(cell(r[c[0]], c[2]))}</td>`).join('')}</tr>`).join('') + '</tbody>';
+  }
+
+  // ------------------------------------------------------------------ range of outcomes (Monte Carlo, version 2)
+  function rangeCard(d) {
+    const card = $('#rangeCard');
+    if (!card) return;
+    if (!d.spread) { card.hidden = true; return; }
+    card.hidden = false;
+    const box = $('#rangeChart'); box.innerHTML = '';
+    const W = 720, H = 280, L = 64, R = 14, T0 = 14, B = 34, rows = d.spread;
+    const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': T('Range of outcomes') }, box);
+    const max = niceMax(Math.max(...rows.map(r => r.high), ...d.schedule.map(r => r.balance)));
+    const x = i => L + (W - L - R) * (rows.length === 1 ? 0.5 : i / (rows.length - 1));
+    const y = v => T0 + (H - T0 - B) * (1 - v / max);
+    for (let k = 0; k <= 4; k++) {
+      svgEl('line', { x1: L, x2: W - R, y1: y(max * k / 4), y2: y(max * k / 4), class: 'grid' }, svg);
+      svgEl('text', { x: L - 8, y: y(max * k / 4) + 4, class: 'axis', 'text-anchor': 'end' }, svg).textContent = fmtShort(max * k / 4);
+    }
+    const band = rows.map((r, i) => `${x(i)},${y(r.high)}`).concat(rows.map((r, i) => `${x(i)},${y(r.low)}`).reverse()).join(' ');
+    svgEl('polygon', { points: band, fill: 'var(--accent)', opacity: 0.16 }, svg);
+    const line = (vals, attrs) => svgEl('polyline', { points: vals.map((v, i) => `${x(i)},${y(v)}`).join(' '), fill: 'none', 'stroke-width': 2.5, ...attrs }, svg);
+    line(rows.map(r => r.mid), { stroke: 'var(--accent)' });
+    line(d.schedule.map(r => r.balance), { stroke: C4, 'stroke-dasharray': '6 4' });
+    const every = Math.ceil(rows.length / 12);
+    rows.forEach((r, i) => {
+      if (i % every === 0 || i === rows.length - 1) svgEl('text', { x: x(i), y: H - 12, class: 'axis', 'text-anchor': 'middle' }, svg).textContent = T('Y') + r.year;
+      const c = svgEl('circle', { cx: x(i), cy: y(r.mid), r: rows.length > 30 ? 0 : 3, fill: 'var(--accent)' }, svg);
+      svgEl('title', {}, c).textContent = `${T('Y')}${r.year}: ${fmtMoney(r.low)} – ${fmtMoney(r.high)}`;
+    });
+    const s = d.summary.range;
+    $('#rangeText').textContent = T('In 8 of 10 simulated futures you end between {0} and {1}. The middle result is {2}; the plain calculation (no ups and downs) gives {3}.',
+      fmtMoney(s.low), fmtMoney(s.high), fmtMoney(s.mid), fmtMoney(d.summary.final_value));
   }
 
   // ------------------------------------------------------------------ the answer in a second currency (live rate)
@@ -322,13 +412,13 @@
   }
   function bars(box, ch) {
     box.innerHTML = '';
-    const W = 720, H = 300, L = 64, R = ch.line?.ownScale ? 64 : 14, T = 14, B = 34;
+    const W = 720, H = 300, L = 64, R = ch.line?.ownScale ? 64 : 14, TOP = 14, B = 34;
     const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': ch.title }, box);
     const totals = ch.labels.map((_, i) => ch.series.reduce((a, s) => a + s.values[i], 0));
     const lineMax = ch.line ? Math.max(...ch.line.values) : 0;
     const max = niceMax(Math.max(...totals, ch.line && !ch.line.ownScale ? lineMax : 0));
     const lmax = ch.line?.ownScale ? niceMax(lineMax) : max;
-    const y = v => T + (H - T - B) * (1 - v / max), yl = v => T + (H - T - B) * (1 - v / lmax);
+    const y = v => TOP + (H - TOP - B) * (1 - v / max), yl = v => TOP + (H - TOP - B) * (1 - v / lmax);
     for (let k = 0; k <= 4; k++) {
       const v = max * k / 4;
       svgEl('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), class: 'grid' }, svg);
@@ -344,7 +434,7 @@
         const v = s.values[i];
         if (v > 0) {
           const r = svgEl('rect', { x, y: y(acc + v), width: bw, height: Math.max(0, y(acc) - y(acc + v)), rx: Math.min(4, bw / 4), fill: s.color, class: 'bar' }, svg);
-          svgEl('title', {}, r).textContent = `${lab} · ${s.name}: ${fmtMoney(v)}`;
+          svgEl('title', {}, r).textContent = `${lab} · ${T(s.name)}: ${fmtMoney(v)}`;
         }
         acc += v;
       });
@@ -355,14 +445,14 @@
       svgEl('polyline', { points: pts, fill: 'none', stroke: ch.line.color, 'stroke-width': 2.5, 'stroke-linejoin': 'round', 'stroke-dasharray': '6 4' }, svg);
       ch.line.values.forEach((v, i) => {
         const c = svgEl('circle', { cx: L + step * i + step / 2, cy: yl(v), r: n > 30 ? 0 : 3, fill: ch.line.color }, svg);
-        svgEl('title', {}, c).textContent = `${ch.labels[i]} · ${ch.line.name}: ${fmtMoney(v)}`;
+        svgEl('title', {}, c).textContent = `${ch.labels[i]} · ${T(ch.line.name)}: ${fmtMoney(v)}`;
       });
     }
   }
-  function donut(box, parts) {
+  function donut(box, parts, title) {
     box.innerHTML = '';
     const total = parts.reduce((a, p) => a + p.value, 0) || 1;
-    const svg = svgEl('svg', { viewBox: '0 0 720 300', role: 'img' }, box);
+    const svg = svgEl('svg', { viewBox: '0 0 720 300', role: 'img', 'aria-label': title }, box);
     const cx = 190, cy = 150, r = 110, w = 38;
     let a0 = -Math.PI / 2;
     parts.filter(p => p.value > 0).forEach(p => {
@@ -370,15 +460,15 @@
       const large = a1 - a0 > Math.PI ? 1 : 0;
       const pt = a => `${cx + r * Math.cos(a)},${cy + r * Math.sin(a)}`;
       const path = svgEl('path', { d: `M${pt(a0)} A${r},${r} 0 ${large} 1 ${pt(a1)}`, fill: 'none', stroke: p.color, 'stroke-width': w }, svg);
-      svgEl('title', {}, path).textContent = `${p.name}: ${fmtMoney(p.value)}`;
+      svgEl('title', {}, path).textContent = `${T(p.name)}: ${fmtMoney(p.value)}`;
       a0 = a1 + 0.0001;
     });
     svgEl('text', { x: cx, y: cy - 4, class: 'donut-big', 'text-anchor': 'middle' }, svg).textContent = fmtShort(total);
-    svgEl('text', { x: cx, y: cy + 20, class: 'axis', 'text-anchor': 'middle' }, svg).textContent = 'total repaid';
+    svgEl('text', { x: cx, y: cy + 20, class: 'axis', 'text-anchor': 'middle' }, svg).textContent = T(kind.startsWith('tax-') ? 'gross salary' : 'total repaid');
     parts.forEach((p, i) => {
       const yy = 80 + i * 62;
       svgEl('rect', { x: 380, y: yy - 14, width: 16, height: 16, rx: 4, fill: p.color }, svg);
-      svgEl('text', { x: 406, y: yy, class: 'dl' }, svg).textContent = p.name;
+      svgEl('text', { x: 406, y: yy, class: 'dl' }, svg).textContent = T(p.name);
       svgEl('text', { x: 406, y: yy + 24, class: 'dv' }, svg).textContent = `${fmtMoney(p.value)}  ·  ${(p.value / total * 100).toFixed(1)} %`;
     });
   }
@@ -387,7 +477,7 @@
   $('#csvBtn').addEventListener('click', () => {
     if (!currentTable) return;
     const esc = v => `"${String(v).replace(/"/g, '""')}"`;
-    const lines = [currentTable.cols.map(c => esc(c[1] + (c[2] === 'm' ? ` (${currency})` : ''))).join(',')]
+    const lines = [currentTable.cols.map(c => esc(T(c[1]) + (c[2] === 'm' ? ` (${currency})` : ''))).join(',')]
       .concat(currentTable.rows.map(r => currentTable.cols.map(c => esc(r[c[0]])).join(',')));
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv' }));
@@ -396,8 +486,8 @@
   });
   $('#shareBtn').addEventListener('click', async () => {
     const url = location.origin + location.pathname + '?' + new URLSearchParams(readForm());
-    try { await navigator.clipboard.writeText(url); toast('Share link copied.'); }
-    catch (e) { prompt('Copy this link:', url); }
+    try { await navigator.clipboard.writeText(url); toast(T('Share link copied.')); }
+    catch (e) { prompt(T('Copy this link:'), url); }
   });
   const dlg = $('#saveDialog'), savedId = form.dataset.savedId;
   $('#saveBtn').addEventListener('click', () => {
@@ -411,9 +501,19 @@
     if (savedId && !$('#saveAsNew').checked) body.id = savedId;
     const r = await fetch('/api/saved', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }, body: JSON.stringify(body) });
     const data = await r.json();
-    if (!r.ok) { toast(data.error || Object.values(data.errors || {})[0] || 'Could not save.'); return; }
-    toast(data.updated ? `Updated “${data.name}”.` : `Saved as “${data.name}”. See My calculations.`);
+    if (!r.ok) { toast(data.error || Object.values(data.errors || {})[0] || T('Could not save.')); return; }
+    toast(data.updated ? T('Updated “{0}”.', data.name) : T('Saved as “{0}”. See My calculations.', data.name));
     if (!data.updated) setTimeout(() => location.href = `${location.pathname}?saved=${data.id}`, 900);
+  });
+
+  // ------------------------------------------------------------------ PDF report made on the server (version 2)
+  $('#pdfBtn')?.addEventListener('click', () => {
+    const f = document.createElement('form');
+    f.method = 'post'; f.action = `/api/pdf/${kind}`; f.hidden = true;
+    const add = (k, v) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.appendChild(i); };
+    Object.entries(readForm()).forEach(([k, v]) => add(k, v));
+    add('currency', currency); add('csrf_token', csrf);
+    document.body.appendChild(f); f.submit(); f.remove();
   });
 
   conditions();

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Compare two plans · {{ calc.short }}{% endblock %}
+{% block accent %}--accent:{{ calc.color }}{% endblock %}
+{% macro plan(side, values, title) -%}
+<form class="card cmp-form {{ side }}" data-side="{{ side }}" novalidate>
+  <h2>{{ title }}</h2>
+  <div class="stack">
+  {% for f in calc.fields %}{% set v = values.get(f.name, '') %}
+    {% if f.type == 'hidden' %}<input type="hidden" name="{{ f.name }}" value="{{ v }}">
+    {% else %}<div class="field" data-field="{{ side }}:{{ f.name }}" {% if f.show_if %}data-show-if="{{ f.show_if }}"{% endif %}>
+      <label for="{{ side }}_{{ f.name }}">{{ f.label }}</label>
+      {% if f.options %}<select id="{{ side }}_{{ f.name }}" name="{{ f.name }}">{% for val, lab in f.options %}<option value="{{ val }}" {{ 'selected' if v == val }}>{{ lab }}</option>{% endfor %}</select>
+      {% elif f.type == 'month' %}<input id="{{ side }}_{{ f.name }}" name="{{ f.name }}" type="month" value="{{ v }}">
+      {% else %}<input id="{{ side }}_{{ f.name }}" name="{{ f.name }}" value="{{ v }}" inputmode="decimal" autocomplete="off" class="{{ 'money-input' if f.type == 'money' }}">{% endif %}
+      <small class="err"></small></div>{% endif %}
+  {% endfor %}
+  </div>
+</form>
+{%- endmacro %}
+{% block content %}
+<div class="wrap">
+  <div class="calc-head"><span class="ch-icon">⚖️</span>
+    <div><h1>Compare two plans</h1><p class="muted">Change the numbers of plan A and plan B. For every result CalcWise shows the difference and which plan is better.</p></div></div>
+  <nav class="cmp-tabs" aria-label="Calculator">{% for k in COMPARABLE if k in CALCS %}<a href="{{ url_for('compare_page', kind=k) }}" class="{{ 'on' if k == kind }}"><span aria-hidden="true">{{ CALCS[k].icon }}</span> {{ CALCS[k].short }}</a>{% endfor %}</nav>
+  <div class="cmp-grid" id="compare" data-kind="{{ kind }}" data-labels='{{ SUMMARY|tojson }}'>
+    {{ plan('a', a, 'Plan A') }}
+    {{ plan('b', b, 'Plan B') }}
+    <section class="card">
+      <div class="card-head"><h2>Results side by side</h2><button class="btn btn-light sm" id="cmpShare" type="button">🔗 Copy link</button></div>
+      <p class="cmp-verdict" id="cmpVerdict" aria-live="polite">&nbsp;</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Results side by side"><table class="list cmp-table" id="cmpTable"></table></div>
+      <p class="small muted">{{ SITE.result_note }}</p>
+    </section>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='compare.js') }}"></script>{% endblock %}

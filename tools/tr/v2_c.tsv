@@ -1,0 +1,143 @@
+Email options	Параметры e-mail	Options d'e-mail
+first.last	имя.фамилия	prénom.nom
+firstlast + number	имяфамилия + число	prénomnom + nombre
+f.last	и.фамилия	p.nom
+first_last	имя_фамилия	prénom_nom
+nickname + number	ник + число	pseudo + nombre
+random letters	случайные буквы	lettres aléatoires
+role (info@, support@ …)	роль (info@, support@ …)	rôle (info@, support@ …)
+plus address (name+tag@)	плюс-адрес (name+tag@)	adresse plus (nom+tag@)
+student id	студенческий id	identifiant étudiant
+work (f.last@company)	рабочий (и.фамилия@компания)	professionnel (p.nom@entreprise)
+mix of all types	все типы вперемешку	mélange de tous les types
+Domains	Домены	Domaines
+Safe test domains (example.com, *.test)	Безопасные тестовые домены (example.com, *.test)	Domaines de test sûrs (example.com, *.test)
+Popular providers (gmail.com, mail.ru …)	Популярные почтовые сервисы (gmail.com, mail.ru …)	Fournisseurs populaires (gmail.com, mail.ru …)
+My own domain…	Свой домен…	Mon propre domaine…
+Reserved for testing - mail to them never reaches a real person.	Зарезервированы для тестов - письма на них никогда не доходят до реального человека.	Réservés aux tests - le courrier n'atteint jamais une vraie personne.
+Domain	Домен	Domaine
+Generate emails	Создать e-mail	Générer des e-mails
+Email types	Типы e-mail	Types d'e-mail
+initials / work	инициалы / рабочий	initiales / professionnel
+nickname	ник	pseudo
+role	роль	rôle
+plus address	плюс-адрес	adresse plus
+subdomain	поддомен	sous-domaine
+student	студент	étudiant
+grace.mugisha+shop12@example.net - many providers deliver it to grace.mugisha@	grace.mugisha+shop12@example.net - многие сервисы доставляют такое письмо на grace.mugisha@	grace.mugisha+shop12@example.net - beaucoup de fournisseurs le livrent à grace.mugisha@
+Phone number options	Параметры номера телефона	Options du numéro de téléphone
+Country	Страна	Pays
+Mobile	Мобильный	Mobile
+Landline	Стационарный	Fixe
+Use the official	Использовать официальный	Utiliser la plage officielle
+fictional	вымышленный	fictive
+range (never a real person)	диапазон (никогда не реальный человек)	(jamais une vraie personne)
+Available for USA, Canada, the Caribbean (555-01xx) and UK (07700 900xxx).	Доступно для США, Канады, Карибских островов (555-01xx) и Великобритании (07700 900xxx).	Disponible pour les États-Unis, le Canada, les Caraïbes (555-01xx) et le Royaume-Uni (07700 900xxx).
+Generate numbers	Создать номера	Générer des numéros
+How the numbers are made	Как создаются номера	Comment les numéros sont créés
+Every one of the	Каждая из	Chacun des
+countries and territories with its real calling code (+250 Rwanda, +254 Kenya, +7 Russia …).	стран и территорий - со своим настоящим телефонным кодом (+250 Руанда, +254 Кения, +7 Россия …).	pays et territoires avec son vrai indicatif (+250 Rwanda, +254 Kenya, +7 Russie …).
+Google libphonenumber is installed	Установлена библиотека Google libphonenumber	Google libphonenumber est installé
+- every number is checked against the official numbering plan, with operator and area.	- каждый номер проверяется по официальному плану нумерации, с оператором и регионом.	- chaque numéro est vérifié avec le plan de numérotation officiel, avec l'opérateur et la région.
+Three formats: international (+250 788 123 456), national (0788 123 456) and E.164 for databases (+250788123456).	Три формата: международный (+250 788 123 456), национальный (0788 123 456) и E.164 для баз данных (+250788123456).	Trois formats : international (+250 788 123 456), national (0788 123 456) et E.164 pour les bases de données (+250788123456).
+Random numbers can belong to real people - use them only to test forms, never to call or text.	Случайные номера могут принадлежать реальным людям - используйте их только для тестирования форм, никогда не звоните и не пишите на них.	Des numéros aléatoires peuvent appartenir à de vraies personnes - utilisez-les seulement pour tester des formulaires, jamais pour appeler ou écrire.
+Passport number options	Параметры номера паспорта	Options du numéro de passeport
+About passport numbers	О номерах паспортов	À propos des numéros de passeport
+Gives the	Даёт только	Donne uniquement le
+number format only	формат номера	format du numéro
+- for testing booking, visa or registration forms. It is not a document and is not valid for travel.	- для тестирования форм бронирования, визы или регистрации. Это не документ, и он недействителен для поездок.	- pour tester des formulaires de réservation, de visa ou d'inscription. Ce n'est pas un document et il n'est pas valable pour voyager.
+countries use their published format (USA 9 digits, Germany "C" + 8, China "E" + 8, India 1 letter + 7 digits …), some are marked	стран используют опубликованный формат (США - 9 цифр, Германия - «C» + 8, Китай - «E» + 8, Индия - 1 буква + 7 цифр …), некоторые отмечены как	pays utilisent leur format publié (États-Unis 9 chiffres, Allemagne « C » + 8, Chine « E » + 8, Inde 1 lettre + 7 chiffres …), certains sont marqués
+approximate	приблизительные	approximatifs
+, and the rest use the general international format (up to 9 letters and digits, ICAO 9303).	, остальные используют общий международный формат (до 9 букв и цифр, ICAO 9303).	, et les autres utilisent le format international général (jusqu'à 9 lettres et chiffres, OACI 9303).
+A random number can match a real passport by chance - never use one as if it were real.	Случайный номер может совпасть с настоящим паспортом - никогда не используйте его как настоящий.	Un numéro aléatoire peut correspondre par hasard à un vrai passeport - ne l'utilisez jamais comme s'il était réel.
+QR code maker	Создание QR-кода	Créateur de codes QR
+A link, a text, or the name and password of a Wi-Fi network. The QR code is made on our server - nothing is sent to another company.	Ссылка, текст или имя и пароль сети Wi-Fi. QR-код создаётся на нашем сервере - ничего не отправляется другой компании.	Un lien, un texte, ou le nom et le mot de passe d'un réseau Wi-Fi. Le code QR est créé sur notre serveur - rien n'est envoyé à une autre entreprise.
+Content	Содержимое	Contenu
+Link or text	Ссылка или текст	Lien ou texte
+Wi-Fi network	Сеть Wi-Fi	Réseau Wi-Fi
+Network name (SSID)	Имя сети (SSID)	Nom du réseau (SSID)
+Wi-Fi password	Пароль Wi-Fi	Mot de passe Wi-Fi
+Security	Защита	Sécurité
+No password	Без пароля	Sans mot de passe
+Error correction	Коррекция ошибок	Correction d'erreurs
+Low (7 %)	Низкая (7 %)	Faible (7 %)
+Medium (15 %)	Средняя (15 %)	Moyenne (15 %)
+Quartile (25 %)	Квартиль (25 %)	Quartile (25 %)
+High (30 %)	Высокая (30 %)	Élevée (30 %)
+Colour	Цвет	Couleur
+Your QR code	Ваш QR-код	Votre code QR
+{0} characters · QR version {1} · error correction {2}	{0} символов · версия QR {1} · коррекция ошибок {2}	{0} caractères · version QR {1} · correction d'erreurs {2}
+Results	Результаты	Résultats
+↻ Again	↻ Ещё раз	↻ Encore
+Copy all	Копировать всё	Tout copier
+Emails, phone and passport numbers made here are	E-mail, номера телефонов и паспортов, созданные здесь, - это	Les e-mails, numéros de téléphone et de passeport créés ici sont des
+test data	тестовые данные	données de test
+for developers and students. Do not use them to pretend to be someone, to sign up as another person or on official documents.	для разработчиков и студентов. Не используйте их, чтобы выдавать себя за кого-то, регистрироваться от имени другого человека или в официальных документах.	pour les développeurs et les étudiants. Ne les utilisez pas pour vous faire passer pour quelqu'un, vous inscrire au nom d'une autre personne ou sur des documents officiels.
+Money you invest today.	Деньги, которые вы вкладываете сегодня.	L'argent que vous investissez aujourd'hui.
+Added at the end of every month. 0 = none.	Добавляется в конце каждого месяца. 0 = нет.	Ajouté à la fin de chaque mois. 0 = aucun.
+years	лет	ans
+months	месяцев	mois
+Shows what the money will be worth in today's prices.	Показывает, сколько будут стоить деньги в сегодняшних ценах.	Montre ce que l'argent vaudra en prix d'aujourd'hui.
+For example 15 % on bank interest. Paid once at the end.	Например, 15 % с банковских процентов. Платится один раз в конце.	Par exemple 15 % sur les intérêts bancaires. Payé une fois à la fin.
+0 = a fixed rate (a bank deposit). Shares often move 15-20 % a year; then you see a range.	0 = фиксированная ставка (банковский вклад). Акции часто колеблются на 15-20 % в год; тогда вы увидите диапазон.	0 = un taux fixe (un dépôt bancaire). Les actions bougent souvent de 15-20 % par an ; vous voyez alors une fourchette.
+Reset	Сбросить	Réinitialiser
+Calculate	Рассчитать	Calculer
+in	в	en
+Show also in	Показать также в	Afficher aussi en
+live rate ·	текущий курс ·	taux en direct ·
+converter	конвертер	convertisseur
+Enter your numbers to see the result.	Введите свои числа, чтобы увидеть результат.	Saisissez vos chiffres pour voir le résultat.
+💾 Save	💾 Сохранить	💾 Enregistrer
+💾 Update saved	💾 Обновить сохранённое	💾 Mettre à jour
+🔗 Copy share link	🔗 Копировать ссылку	🔗 Copier le lien de partage
+📄 PDF report	📄 Отчёт PDF	📄 Rapport PDF
+🖨 Print	🖨 Печать	🖨 Imprimer
+⚖ Compare two plans	⚖ Сравнить два плана	⚖ Comparer deux plans
+Chart	График	Graphique
+Range of outcomes (1,000 simulated futures)	Диапазон результатов (1 000 смоделированных вариантов будущего)	Fourchette des résultats (1 000 avenirs simulés)
+Range of outcomes	Диапазон результатов	Fourchette des résultats
+8 in 10 futures	8 из 10 вариантов	8 avenirs sur 10
+Middle case	Средний случай	Cas médian
+Plain calculation	Простой расчёт	Calcul simple
+Schedule	График платежей	Échéancier
+Yearly	По годам	Par an
+Monthly	По месяцам	Par mois
+⬇ CSV	⬇ CSV	⬇ CSV
+How it is calculated	Как это рассчитывается	Comment c'est calculé
+Simple interest	Простые проценты	Intérêts simples
+Interest is paid only on the money you put in:	Проценты начисляются только на вложенные деньги:	Les intérêts ne portent que sur l'argent versé :
+Compound interest	Сложные проценты	Intérêts composés
+Interest also earns interest:	Проценты тоже приносят проценты:	Les intérêts rapportent aussi des intérêts :
+, where	, где	, où
+is how often interest is added in a year.	- сколько раз в год начисляются проценты.	est le nombre d'ajouts d'intérêts par an.
+Real value	Реальная стоимость	Valeur réelle
+Prices grow every year (inflation). The real value shows what your money can buy in today's prices.	Цены растут каждый год (инфляция). Реальная стоимость показывает, что можно купить на ваши деньги в сегодняшних ценах.	Les prix augmentent chaque année (inflation). La valeur réelle montre ce que votre argent peut acheter en prix d'aujourd'hui.
+Real investments go up and down. With ups and downs above 0, CalcWise plays 1,000 possible futures and shows a bad case (10 % of futures are worse), the middle and a good case (10 % are better).	Реальные инвестиции то растут, то падают. Если колебания больше 0, CalcWise проигрывает 1 000 возможных вариантов будущего и показывает плохой случай (10 % вариантов хуже), середину и хороший случай (10 % лучше).	Les vrais investissements montent et descendent. Avec des hausses et baisses au-dessus de 0, CalcWise joue 1 000 avenirs possibles et montre un mauvais cas (10 % des avenirs sont pires), le milieu et un bon cas (10 % sont meilleurs).
+Save this calculation	Сохранить этот расчёт	Enregistrer ce calcul
+Name	Название	Nom
+e.g. Flat in Krasnoyarsk - 20 years	например, Квартира в Красноярске - 20 лет	p. ex. Appartement à Krasnoïarsk - 20 ans
+Save as a new calculation (keep the old one)	Сохранить как новый расчёт (оставить старый)	Enregistrer comme nouveau calcul (garder l'ancien)
+Cancel	Отмена	Annuler
+Save	Сохранить	Enregistrer
+Editing saved:	Редактируется сохранённый расчёт:	Modification de :
+Banks usually want 10-20 % of the price.	Банки обычно требуют 10-20 % стоимости.	Les banques demandent souvent 10-20 % du prix.
+Pay a little more to finish early and save interest.	Платите немного больше, чтобы закончить раньше и сэкономить на процентах.	Payez un peu plus pour finir plus tôt et économiser des intérêts.
+Optional - adds to your monthly cost.	Необязательно - добавляется к ежемесячным расходам.	Facultatif - s'ajoute à votre coût mensuel.
+Optional.	Необязательно.	Facultatif.
+Optional - we check if the loan is affordable.	Необязательно - проверим, по силам ли вам кредит.	Facultatif - nous vérifions si le prêt est abordable.
+Monthly repayment	Ежемесячный платёж	Mensualité
+where	где	où
+is the loan,	- сумма кредита,	est le prêt,
+the monthly rate (yearly rate ÷ 12) and	- месячная ставка (годовая ставка ÷ 12) и	le taux mensuel (taux annuel ÷ 12) et
+the number of months.	- число месяцев.	le nombre de mois.
+Affordability	Доступность	Capacité de remboursement
+A common rule: keep the total monthly home cost below	Обычное правило: держите все ежемесячные расходы на жильё ниже	Règle courante : gardez le coût mensuel total du logement sous
+of your income. Up to 36 % is a stretch, above that is risky.	вашего дохода. До 36 % - напряжённо, выше - рискованно.	de votre revenu. Jusqu'à 36 % c'est serré, au-delà c'est risqué.
+Extra payments	Досрочные платежи	Paiements supplémentaires
+Every extra payment reduces the loan balance directly, so the next interest is smaller and the loan ends earlier.	Каждый дополнительный платёж сразу уменьшает остаток долга, поэтому следующие проценты меньше и кредит заканчивается раньше.	Chaque paiement supplémentaire réduit directement le capital restant, donc les intérêts suivants sont plus petits et le prêt finit plus tôt.
+Loan amount	Сумма кредита	Montant du prêt
+Loan period	Срок кредита	Durée du prêt
+Processing fee	Комиссия за выдачу	Frais de dossier
+Charged once, usually 0.5-3 % of the loan.	Взимается один раз, обычно 0,5-3 % от кредита.	Facturés une fois, souvent 0,5-3 % du prêt.
+Equated Monthly Instalment - the same amount every month. Early EMIs are mostly interest, later ones mostly repay the loan.	Аннуитетный платёж - одна и та же сумма каждый месяц. Первые платежи - в основном проценты, последние - в основном погашение долга.	Mensualité constante - le même montant chaque mois. Les premières sont surtout des intérêts, les dernières remboursent surtout le prêt.
+The Annual Percentage Rate includes the processing fee, because you receive less money but repay the full loan. Compare loans by APR, not by the advertised rate.	Полная годовая ставка учитывает комиссию за выдачу, ведь вы получаете меньше денег, но возвращаете весь кредит. Сравнивайте кредиты по полной ставке, а не по рекламной.	Le taux annuel effectif global inclut les frais de dossier, car vous recevez moins d'argent mais remboursez tout le prêt. Comparez les prêts par le TAEG, pas par le taux annoncé.

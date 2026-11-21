@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1><p class="lead">Hello {{ STAFF.name.split(' ')[0] }}. Everything on the website can be changed from the menu on the left.</p>
+<div class="adm-cards">
+  <div class="kpi"><small>Calculations (30 days)</small><b>{{ '{:,}'.format(use.total) }}</b></div>
+  <div class="kpi"><small>Accounts</small><b>{{ counts.users }}</b><em>{{ counts.saved }} saved calculations</em></div>
+  <div class="kpi"><small>Rate alerts</small><b>{{ counts.alerts }}</b></div>
+  <div class="kpi {{ 'warn' if NEW_MSGS }}"><small>New messages</small><b>{{ NEW_MSGS }}</b></div>
+  <div class="kpi {{ 'good' if rates.ok and rates.age < 26 else 'bad' }}"><small>Exchange rates</small><b>{{ ('%.1f h old' % rates.age) if rates.ok else 'none' }}</b><em>{{ rates.source }}</em></div>
+  <div class="kpi"><small>Pages · questions</small><b>{{ counts.pages }} · {{ counts.faqs }}</b></div>
+</div>
+<div class="adm-grid">
+  <section class="card"><div class="card-head"><h2>Most used (30 days)</h2><a href="{{ url_for('admin_usage') }}">All numbers</a></div>
+    {% set top = (use.by_kind.values()|list or [1])|max %}
+    {% for k, n in use.by_kind.items() %}{% if loop.index <= 8 %}<div class="hbar"><span>{{ calcs[k].short if k in calcs else k }}</span><i style="width:{{ (n / top * 70)|round(1) }}%"></i>{{ n }}</div>{% endif %}
+    {% else %}<p class="muted">No calculations yet.</p>{% endfor %}</section>
+  <section class="card"><div class="card-head"><h2>New messages</h2><a href="{{ url_for('admin_messages') }}">Inbox</a></div>
+    {% for m in messages %}<p><b>{{ m.name }}</b> · {{ m.topic }} · <span class="muted small">{{ m.created_at[:16] }}</span><br><span class="small">{{ m.body[:140] }}</span></p>
+    {% else %}<p class="muted">No new messages.</p>{% endfor %}</section>
+  <section class="card"><div class="card-head"><h2>Last changes</h2>{% if STAFF.role == 'admin' %}<a href="{{ url_for('admin_audit') }}">Audit log</a>{% endif %}</div>
+    <table class="list"><tbody>{% for a in audit %}<tr><td class="small muted">{{ a.at[5:16] }}</td><td class="small">{{ a.who }}</td><td class="small">{{ a.action }} <span class="muted">{{ a.target }}</span></td></tr>{% endfor %}</tbody></table></section>
+  {% if STAFF.role == 'admin' %}<section class="card"><h2>Server errors</h2>
+    {% for e in errors %}<p class="small"><b>{{ e.at }}</b> {{ e.path }}<br><span class="muted">{{ e.text[:160] }}</span></p>{% else %}<p class="muted">No errors. 🎉</p>{% endfor %}</section>{% endif %}
+</div>
+{% endblock %}

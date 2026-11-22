@@ -5,6 +5,8 @@
   <h1>Contact us</h1>
   <p class="muted">{{ SITE.contact_intro }}</p>
   <p class="small muted">E-mail: <span translate="no">{{ SITE.contact_email }}</span></p>
+  {% if CFG.contact_phone %}<p class="small muted">Phone: <span translate="no">{{ CFG.contact_phone }}</span></p>{% endif %}
+  {% if CFG.contact_address %}<p class="small muted">Address: <span translate="no">{{ CFG.contact_address }}</span></p>{% endif %}
   <form method="post" class="stack">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>

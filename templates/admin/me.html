@@ -1,8 +1,25 @@
 {% extends "admin/base.html" %}
-{% block title %}My account{% endblock %}
+{% block title %}My profile{% endblock %}
 {% block content %}
-<h1>My staff account</h1><p class="lead">{{ STAFF.email }} · {{ ROLES[STAFF.role] }}</p>
+<h1>My profile</h1><p class="lead"><span translate="no">{{ STAFF.email }}</span> · <span>{{ ROLES[STAFF.role] }}</span> · <span>last sign-in {{ (STAFF.last_login or '—')[:16] }}</span></p>
 <div class="adm-grid">
+  <section class="card"><h2>My details</h2>
+    <form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="profile">
+      <div class="row2"><div><label for="pn">Name</label><input id="pn" name="name" value="{{ STAFF.name }}" maxlength="80" required></div>
+        <div><label for="pj">Job title</label><input id="pj" name="job_title" value="{{ STAFF.job_title or '' }}" maxlength="80" placeholder="e.g. Content manager"></div></div>
+      <div class="row2"><div><label for="pe">E-mail (used to sign in)</label><input id="pe" name="email" type="email" value="{{ STAFF.email }}" maxlength="120" required autocomplete="username"></div>
+        <div><label for="pp">Phone</label><input id="pp" name="phone" type="tel" value="{{ STAFF.phone or '' }}" maxlength="25" placeholder="+250 7xx xxx xxx"></div></div>
+      <div class="row2"><div><label for="pl">Language of the back office</label><select id="pl" name="lang">{% for code, name in LANGS.items() %}<option value="{{ code }}" {{ 'selected' if code == (STAFF.lang or 'en') }}>{{ name }}</option>{% endfor %}</select></div>
+        <div><label for="pw">Present password (only to change the e-mail)</label><input id="pw" name="password" type="password" autocomplete="current-password"></div></div>
+      <div><label for="pno">My notes (only I and other administrators see them)</label><textarea id="pno" name="notes" maxlength="500" rows="3">{{ STAFF.notes or '' }}</textarea></div>
+      <button class="btn btn-primary">Save my details</button></form></section>
+  <section class="card"><h2>My photo</h2>
+    <p>{% if STAFF.photo %}<img class="avatar big" src="{{ url_for('admin_photo', sid=STAFF.id) }}" alt="My photo">{% else %}<span class="avatar big" aria-hidden="true">{{ STAFF.name[:1] }}</span>{% endif %}</p>
+    <form method="post" enctype="multipart/form-data" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="photo">
+      <div><label for="ph">PNG, JPG, WEBP or GIF (3 MB at most). It is cut to a square of 256 pixels.</label><input id="ph" name="photo" type="file" accept="image/*" required></div>
+      <button class="btn btn-light">Upload</button></form>
+    {% if STAFF.photo %}<form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="photo_off"><button class="linkbtn">Remove my photo</button></form>{% endif %}
+  </section>
   <section class="card"><h2>Password</h2>
     <form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="password">
       <div><label for="o">Present password</label><input id="o" name="old" type="password" autocomplete="current-password" required></div>
@@ -17,5 +34,8 @@
       <form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="totp_on">
         <div><label for="c">6-digit code</label><input id="c" name="code" inputmode="numeric" autocomplete="one-time-code" required></div><button class="btn btn-primary">Switch on</button></form>
     {% endif %}</section>
+  <section class="card"><h2>Devices</h2>
+    <p class="muted small">Lost a phone, or signed in on a shared computer? This signs you out everywhere, also here.</p>
+    <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="sign_out_all"><button class="btn btn-light" data-confirm="Sign out on every device?">Sign out on every device</button></form></section>
 </div>
 {% endblock %}

@@ -114,7 +114,8 @@ def investment(data):
     final = rows[-1]["balance"]
     tax = max(rows[-1]["interest"], 0) * tax_rate             # paid once on the interest at the end
     effective = (1 + rate / n) ** n - 1 if kind == "compound" else rate
-    spread = simulate(principal, monthly, month_rate, volatility, years, inflation) \
+    model = choice(data, "model", "Kind of ups and downs", ("normal", "fat"), "normal")
+    spread = simulate(principal, monthly, month_rate, volatility, years, inflation, model=model) \
         if volatility and kind == "compound" and not data.get("_compare") else None
     # the same money with the other interest type - shown as a comparison
     other = investment({**data, "interest_type": "simple" if kind == "compound" else "compound",
@@ -139,17 +140,32 @@ def investment(data):
     }
 
 
-def simulate(principal, monthly, month_rate, volatility, years, inflation, paths=1000, seed=2026):
+def simulate(principal, monthly, month_rate, volatility, years, inflation, paths=1000, seed=2026, model="normal"):
     """Monte Carlo: 1,000 possible futures. Each month the return is random around the expected return
-    (normal distribution, yearly standard deviation = volatility). The seed is fixed, so the same inputs
-    always give the same answer. Returns the 10th, 50th and 90th percentile for every year."""
+    (yearly standard deviation = volatility). The seed is fixed, so the same inputs always give the same answer.
+    Returns the 10th, 50th and 90th percentile for every year.
+
+    model "normal": normal distribution (version 2).
+    model "fat" (version 3): Student t with 4 degrees of freedom, scaled to the same standard deviation. It has
+    "fat tails": big crashes and big jumps happen more often, like in real markets."""
     rnd = random.Random(seed)
     sd = volatility / math.sqrt(12)
+    if model == "fat":
+        nu = 4
+        scale = sd / math.sqrt(nu / (nu - 2))
+
+        def draw(mu, _sd):
+            z = rnd.gauss(0, 1)
+            chi2 = sum(rnd.gauss(0, 1) ** 2 for _ in range(nu))
+            return mu + scale * z / math.sqrt(chi2 / nu)
+        rnd_gauss = draw
+    else:
+        rnd_gauss = rnd.gauss
     ends = [[] for _ in range(years)]
     for _ in range(paths):
         balance = principal
         for month in range(1, years * 12 + 1):
-            balance = max(0.0, balance * (1 + rnd.gauss(month_rate, sd))) + monthly
+            balance = max(0.0, balance * (1 + max(-1.0, rnd_gauss(month_rate, sd)))) + monthly
             if month % 12 == 0:
                 ends[month // 12 - 1].append(balance)
     pick = lambda xs, q: sorted(xs)[min(len(xs) - 1, int(q * len(xs)))]

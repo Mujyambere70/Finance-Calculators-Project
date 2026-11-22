@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="{{ LANG }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>{% block title %}Back office{% endblock %} · {{ CFG.site_name }}</title><link rel="icon" href="{{ url_for('static', filename='img/favicon.png') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body style="--accent:#0d9488">
+<main id="main">
+  {% with msgs = get_flashed_messages(with_categories=true) %}{% if msgs %}<div class="wrap">{% for cat, m in msgs %}<div class="flash {{ cat }}" role="status">{{ m }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

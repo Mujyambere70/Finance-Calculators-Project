@@ -1,0 +1,22 @@
+{% extends "admin/base.html" %}
+{% block title %}Translations{% endblock %}
+{% block content %}
+<h1>Words of the interface</h1><p class="lead"><span>Every button, label and message of the website in Russian and French.</span> <span>Change one, and visitors see it at once. Empty = back to the built-in translation.</span></p>
+<p class="small"><span>{{ '{:,}'.format(total) }} texts</span> · <span>{{ n_changed }} changed</span> · <span translate="no">{{ LANGS[lang] }}</span></p>
+<form method="get" class="row-inline" style="max-width:720px;margin-bottom:14px">
+  <label for="tl" class="sr">Language</label><select id="tl" name="lang" class="inp" style="max-width:160px">{% for code, name in ALANGS.items() %}<option value="{{ code }}" {{ 'selected' if code == lang }}>{{ name }}</option>{% endfor %}</select>
+  <label for="tq" class="sr">Search</label><input id="tq" name="q" class="inp" value="{{ q }}" placeholder="Search in English or the translation">
+  <label class="check small"><input type="checkbox" name="only" value="changed" {{ 'checked' if only == 'changed' }}> Changed only</label>
+  <button class="btn btn-light sm">Search</button></form>
+<section class="card"><table class="list">
+  <thead><tr><th scope="col" style="width:34%">English</th><th scope="col" style="width:30%">Built-in translation</th><th scope="col">Your text</th></tr></thead>
+  <tbody>{% for en, tr, mine in rows %}<tr class="tr-row">
+    <td translate="no">{{ en }}</td><td translate="no" lang="{{ lang }}">{{ tr }}</td>
+    <td><form method="post" class="stack" style="margin:0"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="lang" value="{{ lang }}">
+      <input type="hidden" name="english" value="{{ en }}"><input type="hidden" name="q" value="{{ q }}"><input type="hidden" name="only" value="{{ only }}">
+      <label class="sr" for="tv{{ loop.index }}">Your text</label>
+      <textarea id="tv{{ loop.index }}" name="value" class="inp" rows="2" lang="{{ lang }}" translate="no">{{ mine }}</textarea>
+      <button class="btn btn-light sm">Save</button></form></td></tr>
+  {% else %}<tr><td colspan="3" class="muted">Nothing found.</td></tr>{% endfor %}</tbody></table>
+  {% if rows|length >= 60 %}<p class="small muted">The first 60 are shown - search to find others.</p>{% endif %}</section>
+{% endblock %}

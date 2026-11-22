@@ -1,0 +1,22 @@
+{% extends "admin/base.html" %}
+{% block title %}Saved data{% endblock %}
+{% block content %}
+<h1>Saved data of visitors</h1><p class="lead">Calculations and QR codes kept by visitors (with or without an account). Tick and delete what is old or wrong. The newest 500 are shown.</p>
+<nav class="cmp-tabs"><a href="{{ url_for('admin_saved') }}" class="{{ 'on' if not kind }}">All</a>{% for k, n in per_kind.items() %}<a href="{{ url_for('admin_saved', kind=k) }}" class="{{ 'on' if k == kind }}">{{ calcs[k].short if k in calcs else k }} · {{ n }}</a>{% endfor %}</nav>
+<section class="card"><h2>Calculations · {{ rows|length }}</h2>
+  <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="what" value="calc">
+  <table class="list"><thead><tr><th scope="col"><span class="sr">Choose</span></th><th scope="col">Name</th><th scope="col">Calculator</th><th scope="col">Owner</th><th scope="col">Changed</th></tr></thead><tbody>
+  {% for r in rows %}{% set u = users.get(r.owner) %}<tr><td><input type="checkbox" name="id" value="{{ r.id }}" aria-label="Choose {{ r.name }}"></td><td>{{ r.name }}</td>
+    <td>{{ calcs[r.kind].short if r.kind in calcs else r.kind }}</td>
+    <td>{% if u %}<a href="{{ url_for('admin_user', uid=u.id) }}">{{ u.name }}</a>{% else %}<span class="muted small">visitor without account</span>{% endif %}</td><td class="small">{{ r.updated_at[:16] }}</td></tr>
+  {% else %}<tr><td colspan="5" class="muted">Nothing saved.</td></tr>{% endfor %}</tbody></table>
+  {% if rows %}<p><button class="btn btn-danger-ghost sm" data-confirm="Delete the ticked calculations?">Delete the ticked ones</button></p>{% endif %}</form></section>
+<section class="card"><h2>QR codes · {{ qrs|length }}</h2>
+  <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="what" value="qr">
+  <table class="list"><thead><tr><th scope="col"><span class="sr">Choose</span></th><th scope="col">Name</th><th scope="col">Kind</th><th scope="col">Owner</th><th scope="col">Saved</th></tr></thead><tbody>
+  {% for q in qrs %}{% set u = users.get(q.owner) %}<tr><td><input type="checkbox" name="id" value="{{ q.id }}" aria-label="Choose {{ q.name }}"></td><td>{{ q.name }}</td>
+    <td>{{ QRCATS[q.category][1] if q.category in QRCATS }} {{ QRCATS[q.category][2] if q.category in QRCATS else q.category }}</td>
+    <td>{% if u %}<a href="{{ url_for('admin_user', uid=u.id) }}">{{ u.name }}</a>{% else %}<span class="muted small">visitor without account</span>{% endif %}</td><td class="small">{{ q.created_at[:16] }}</td></tr>
+  {% else %}<tr><td colspan="5" class="muted">Nothing saved.</td></tr>{% endfor %}</tbody></table>
+  {% if qrs %}<p><button class="btn btn-danger-ghost sm" data-confirm="Delete the ticked QR codes?">Delete the ticked ones</button></p>{% endif %}</form></section>
+{% endblock %}

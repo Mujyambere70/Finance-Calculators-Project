@@ -68,7 +68,7 @@ def show(value, typ, currency, lang):
     return f"{value:,}" if isinstance(value, (int, float)) and not isinstance(value, bool) else str(value)
 
 
-def calc_pdf(kind, calc, inputs, result, currency, lang="en", site="CalcWise"):
+def calc_pdf(kind, calc, inputs, result, currency, lang="en", site="CalcWise", foot="Results are estimates for planning - not financial advice."):
     _register()
     T = lambda s: translate_text(s, lang)
     buf = io.BytesIO()
@@ -91,7 +91,7 @@ def calc_pdf(kind, calc, inputs, result, currency, lang="en", site="CalcWise"):
     def footer(page):
         pdf.setFillColor(colors.HexColor("#64748b"))
         pdf.setFont("DejaVu", 7.5)
-        pdf.drawString(18 * mm, 10 * mm, T("Results are estimates for planning - not financial advice."))
+        pdf.drawString(18 * mm, 10 * mm, T(foot)[:150])                     # the text of the Settings page (version 3)
         pdf.drawRightString(W - 18 * mm, 10 * mm, f"{page}")
 
     page = 1

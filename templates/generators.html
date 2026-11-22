@@ -5,7 +5,7 @@
 <select name="{{ name }}" class="country-select" translate="no" aria-label="Country">
   {% if with_all %}<option value="ALL">🌍 Random country (all {{ n_countries }})</option>{% endif %}
   {% for group, items in COUNTRY_GROUPS.items() %}<optgroup label="{{ group }}">
-    {% for c in items %}<option value="{{ c.code }}" {{ 'selected' if c.code == value }}>{{ c.flag }} {{ c.name }} (+{{ c.dial }})</option>{% endfor %}
+    {% for c in items %}<option value="{{ c.code }}" {{ 'selected' if c.code == value }}>{{ c.flag }} {{ country_name(c.code, c.name) }} (+{{ c.dial }})</option>{% endfor %}
   </optgroup>{% endfor %}
 </select>
 {%- endmacro %}
@@ -219,6 +219,7 @@
       <div class="card">
         <div class="card-head"><h2>QR code maker</h2></div>
         <p class="muted small">A link, a text, or the name and password of a Wi-Fi network. The QR code is made on our server - nothing is sent to another company.</p>
+        <p class="alert good small"><span>New: a full QR code maker with 37 kinds - contacts, WhatsApp, events, payments, social networks - with your colours, a logo, and PNG, SVG, PDF or EPS downloads.</span> <a href="{{ url_for('qr_page') }}">Open the QR code maker</a></p>
         <form class="totp-form" id="qrForm" autocomplete="off">
           <div class="field wide"><label for="qrKind">Content</label>
             <select name="kind" id="qrKind"><option value="text">Link or text</option><option value="wifi">Wi-Fi network</option></select></div>

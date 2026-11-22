@@ -4,7 +4,7 @@
 {% macro currency_select(id, value, label="") -%}
 <select id="{{ id }}" class="cur-select" translate="no" data-default="{{ value }}"{% if label %} aria-label="{{ label }}"{% endif %}>
   {% for group, items in CURRENCY_GROUPS.items() %}<optgroup label="{{ group }}">
-    {% for c in items %}<option value="{{ c.code }}" {{ 'selected' if c.code == value }}>{{ c.flag }} {{ c.code }} - {{ c.name }}</option>{% endfor %}
+    {% for c in items %}<option value="{{ c.code }}" {{ 'selected' if c.code == value }}>{{ c.flag }} {{ c.code }} - {{ cur_name(c.code) }}</option>{% endfor %}
   </optgroup>{% endfor %}
 </select>
 {%- endmacro %}

@@ -126,6 +126,7 @@ CREATE TABLE IF NOT EXISTS tax_tables (
     valid_from    TEXT NOT NULL,
     source        TEXT NOT NULL DEFAULT '',
     notes         TEXT NOT NULL DEFAULT '',
+    rules         TEXT NOT NULL DEFAULT '{}',
     updated_at    TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS content_history (
@@ -177,7 +178,54 @@ CREATE TABLE IF NOT EXISTS settings (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS outbox (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    to_addr    TEXT NOT NULL,
+    subject    TEXT NOT NULL,
+    body       TEXT NOT NULL,
+    kind       TEXT NOT NULL DEFAULT '',
+    status     TEXT NOT NULL DEFAULT 'queued',
+    error      TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    sent_at    TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS reset_tokens (
+    token_hash TEXT PRIMARY KEY,
+    who        TEXT NOT NULL,
+    account_id INTEGER NOT NULL,
+    expires    REAL NOT NULL,
+    used       INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS visitors (
+    day TEXT NOT NULL,
+    vid TEXT NOT NULL,
+    PRIMARY KEY (day, vid)
+);
+CREATE TABLE IF NOT EXISTS qr_codes (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    owner      TEXT NOT NULL,
+    name       TEXT NOT NULL,
+    category   TEXT NOT NULL,
+    data       TEXT NOT NULL,
+    style      TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_qr_owner ON qr_codes(owner, id);
 """
+
+# columns added after version 2 - added to old databases by Store.migrate()
+MIGRATIONS = [
+    ("tax_tables", "rules", "TEXT NOT NULL DEFAULT '{}'"),
+    ("staff", "phone", "TEXT NOT NULL DEFAULT ''"),
+    ("staff", "job_title", "TEXT NOT NULL DEFAULT ''"),
+    ("staff", "photo", "TEXT NOT NULL DEFAULT ''"),
+    ("staff", "lang", "TEXT NOT NULL DEFAULT 'en'"),
+    ("staff", "session_ver", "INTEGER NOT NULL DEFAULT 1"),
+    ("staff", "notes", "TEXT NOT NULL DEFAULT ''"),
+    ("users", "session_ver", "INTEGER NOT NULL DEFAULT 1"),
+    ("users", "email_alerts", "INTEGER NOT NULL DEFAULT 1"),
+    ("users", "admin_note", "TEXT NOT NULL DEFAULT ''"),
+]
 
 LANGS = {"en": "English", "ru": "Русский", "fr": "Français"}
 NOTICE_STYLES = ("info", "warning", "offer")
@@ -244,7 +292,7 @@ DEFAULT_FAQS = [
     ("Savings", "What does the range in the investment calculator mean?",
      "Real investments go up and down. With a volatility above 0, CalcWise simulates 1,000 possible futures and shows a bad case (10th percentile), the middle (median) and a good case (90th percentile)."),
     ("Taxes", "Are the tax calculators official?",
-     "No. They follow the published tables of the Rwanda Revenue Authority and the Russian Tax Service, which the site editor keeps up to date. Always check with the tax office."),
+     "No. They follow the published tables of the tax offices of Rwanda, Russia, Kenya, Uganda and India, which the site editor keeps up to date. Always check with the tax office."),
     ("Currencies", "How often are exchange rates updated?",
      "The server downloads new rates at most once an hour; the free sources change them once a day. Without internet the last saved rates are used and marked offline."),
     ("Account", "Do I need an account?",
@@ -268,9 +316,77 @@ DEFAULT_TAXES = {
            "valid_from": "2025-01-01",
            "source": "https://www.nalog.gov.ru/rn11/promo/new2025/",
            "notes": "Progressive scale from 2025: each rate applies only to the part of the yearly income inside its band."},
+    "KE": {"name": "Kenya - PAYE with NSSF, SHIF and housing levy", "period": "month", "currency": "KES",
+           "bands": [[24000, 10], [32333, 25], [500000, 30], [800000, 32.5], [None, 35]],
+           # (name, employee %, employer %, highest amount a month or None, taken off before tax)
+           "contributions": [["NSSF pension", 6, 6, 6480, True], ["SHIF health insurance", 2.75, 0, None, True],
+                             ["Affordable Housing Levy", 1.5, 1.5, None, True]],
+           "rules": {"relief": 2400},
+           "valid_from": "2026-02-01",
+           "source": "https://www.kra.go.ke/individual/filing-paying/types-of-taxes/paye",
+           "notes": "PAYE bands of the Finance Act 2023 (not changed by the Finance Act 2026); personal relief KES 2,400 a month. "
+                    "NSSF from 1 February 2026: 6 % + 6 % up to KES 108,000 (at most KES 6,480 each). SHIF 2.75 % and the "
+                    "housing levy 1.5 % are deducted before PAYE. The SHIF minimum of KES 300 is not modelled."},
+    "UG": {"name": "Uganda - PAYE, residents", "period": "month", "currency": "UGX",
+           "bands": [[335000, 0], [410000, 20], [485000, 25], [10000000, 30], [None, 40]],
+           "contributions": [["NSSF", 5, 10, None, False]],
+           "rules": {},
+           "valid_from": "2026-07-01",
+           "source": "https://ura.go.ug",
+           "notes": "Income Tax (Amendment) Act 2026, from 1 July 2026: tax-free up to UGX 335,000 a month; above UGX 10 million "
+                    "an extra 10 % (40 % on the part above 10 million). NSSF: 5 % employee, 10 % employer, not deducted before PAYE."},
+    "IN": {"name": "India - income tax, new regime (salaried)", "period": "year", "currency": "INR",
+           "bands": [[400000, 0], [800000, 5], [1200000, 10], [1600000, 15], [2000000, 20], [2400000, 25], [None, 30]],
+           "contributions": [],
+           "rules": {"deduction": 75000, "rebate_limit": 1200000, "marginal_relief": True, "cess": 4},
+           "valid_from": "2026-04-01",
+           "source": "https://www.incometax.gov.in",
+           "notes": "New tax regime for FY 2025-26 and FY 2026-27 (Budget 2026 kept the slabs): standard deduction INR 75,000, "
+                    "no tax up to INR 12 lakh of taxable income (section 87A rebate, with marginal relief), 4 % health and "
+                    "education cess. The surcharge above INR 50 lakh and the old regime are not modelled."},
+}
+TAX_RULES = {  # rule: (label for the editor, meaning)
+    "relief": ("Personal relief (a period)", "taken off the tax, e.g. Kenya KES 2,400 a month"),
+    "deduction": ("Standard deduction (a period)", "taken off the income before tax, e.g. India INR 75,000 a year"),
+    "rebate_limit": ("No tax up to (taxable income)", "e.g. India INR 1,200,000 (section 87A)"),
+    "cess": ("Cess on the tax, %", "added to the tax, e.g. India 4 %"),
 }
 
 STAFF_ROLES = {"admin": "Administrator", "editor": "Website editor"}
+
+# Everything the administrator can change on the Settings page (key: group, label, type, default, help)
+SITE_SETTINGS = {
+    "site_name": ("Brand", "Website name", "text", "CalcWise", "Shown in the title of every page, the PDF reports and e-mails."),
+    "logo": ("Brand", "Logo (PNG or JPG)", "image", "", "Square picture; it is made 256 x 256. Empty = the CalcWise logo."),
+    "accent": ("Brand", "Main colour", "color", "#0d9488", "Buttons and links of the pages without their own colour."),
+    "meta_description": ("Brand", "Description for search engines", "text",
+                         "Free investment, home loan, EMI, savings goal, retirement, inflation and salary tax calculators with charts and schedules.", ""),
+    "footer_copyright": ("Brand", "Line at the very bottom", "text", "", "Empty = '(c) year CalcWise'."),
+    "contact_phone": ("Contact", "Phone number shown on the contact page", "text", "", "Optional."),
+    "contact_address": ("Contact", "Address shown on the contact page", "text", "", "Optional."),
+    "social_links": ("Contact", "Social links (one per line: name | https://...)", "lines", "GitHub | https://github.com/Mujyambere70", ""),
+    "default_lang": ("Languages", "Language for new visitors", "choice:en,ru,fr", "en", "Used when the browser does not ask for one."),
+    "langs_enabled": ("Languages", "Languages visitors can choose", "multi:en,ru,fr", "en,ru,fr", "English is always on."),
+    "registration_open": ("Accounts", "New visitors can make an account", "bool", "1", ""),
+    "max_saved": ("Accounts", "Most saved calculations per person", "int:10:2000", "200", ""),
+    "max_alerts": ("Accounts", "Most rate alerts per account", "int:1:100", "10", ""),
+    "max_qr": ("Accounts", "Most saved QR codes per person", "int:5:1000", "100", ""),
+    "maintenance": ("Maintenance", "Maintenance mode (visitors see a message, staff can work)", "bool", "", ""),
+    "maintenance_text": ("Maintenance", "Message during maintenance", "text",
+                         "CalcWise is being updated. Please come back in a few minutes.", ""),
+    "limit_api": ("Limits", "API calls a minute per network", "int:10:10000", "120", ""),
+    "limit_login": ("Limits", "Sign-in attempts per network in 10 minutes", "int:3:200", "10", ""),
+    "limit_register": ("Limits", "New accounts per network in an hour", "int:1:200", "5", ""),
+    "limit_contact": ("Limits", "Contact messages per network in an hour", "int:1:200", "5", ""),
+    "limit_pdf": ("Limits", "PDF reports a minute per network", "int:1:500", "20", ""),
+    "rates_minutes": ("Exchange rates", "Download new rates at most every (minutes)", "int:10:1440", "60", ""),
+    "pdf_footer": ("Reports", "Text at the bottom of every PDF report", "text",
+                   "Results are estimates for planning - not financial advice.", ""),
+    "mail_from_name": ("E-mail", "Sender name of e-mails", "text", "CalcWise", "The mail server itself is set with SMTP_* secrets."),
+    "mail_signature": ("E-mail", "Signature under every e-mail", "text", "The CalcWise team", ""),
+    "qr_categories_off": ("QR codes", "QR categories switched off (comma between codes)", "text", "", "See the list on the QR codes page."),
+    "qr_default_color": ("QR codes", "Default colour of new QR codes", "color", "#0f172a", ""),
+}
 
 
 def now():
@@ -347,7 +463,19 @@ class Store:
         self.db = Database(target)
         self.db.init_schema(SCHEMA)
         self._cache = {}
+        self.migrate()
         self.seed()
+
+    def migrate(self):
+        """Add the columns of version 3 to a database made by version 2 (nothing is lost)."""
+        with self.connect() as c:
+            have = {}
+            for table, column, ddl in MIGRATIONS:
+                if table not in have:
+                    have[table] = set(c.columns(table))
+                if column not in have[table]:
+                    c.execute(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}")  # nosec B608 - fixed names from MIGRATIONS
+                    have[table].add(column)
 
     def connect(self):
         return self.db.connect()
@@ -365,6 +493,16 @@ class Store:
 
     def seed(self):
         """Put the default content in an empty database (never overwrites what an editor changed)."""
+        with self.connect() as c:                    # tax tables added in a later version are added to old databases
+            have = {r[0] for r in c.execute("SELECT country FROM tax_tables")}
+            filled = c.execute("SELECT COUNT(*) FROM site_texts").fetchone()[0]
+            for code, tx in DEFAULT_TAXES.items():
+                if code in have or not filled:
+                    continue
+                c.execute("INSERT INTO tax_tables (country, name, period, currency, bands, contributions, valid_from, source, "
+                          "notes, rules, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                          (code, tx["name"], tx["period"], tx["currency"], json.dumps(tx["bands"]), json.dumps(tx["contributions"]),
+                           tx["valid_from"], tx["source"], tx["notes"], json.dumps(tx.get("rules", {})), now()))
         with self.connect() as c:
             if c.execute("SELECT COUNT(*) FROM site_texts").fetchone()[0]:
                 return
@@ -381,9 +519,10 @@ class Store:
                           (q, a, topic, i, t))
             for code, tx in DEFAULT_TAXES.items():
                 c.execute("INSERT INTO tax_tables (country, name, period, currency, bands, contributions, valid_from, source, "
-                          "notes, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                          "notes, rules, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                           (code, tx["name"], tx["period"], tx["currency"], json.dumps(tx["bands"]),
-                           json.dumps(tx["contributions"]), tx["valid_from"], tx["source"], tx["notes"], t))
+                           json.dumps(tx["contributions"]), tx["valid_from"], tx["source"], tx["notes"],
+                           json.dumps(tx.get("rules", {})), t))
 
     # ------------------------------------------------------------------ audit + history
     def audit(self, who, action, target="", details="", staff_id=0):
@@ -690,7 +829,8 @@ class Store:
             rows = [dict(r) for r in c.execute("SELECT * FROM tax_tables ORDER BY country")]
         for r in rows:
             r["bands"] = json.loads(r["bands"])
-            r["contributions"] = json.loads(r["contributions"])
+            r["contributions"] = [list(x) + [None, False][len(x) - 3:] if len(x) < 5 else list(x) for x in json.loads(r["contributions"])]
+            r["rules"] = json.loads(r.get("rules") or "{}")
         return {r["country"]: r for r in rows}
 
     def save_tax(self, country, f, who):
@@ -712,12 +852,222 @@ class Store:
         notes = clean(f.get("notes"), "Notes", 1000, required=False)
         name = clean(f.get("name") or tables[country]["name"], "Name", 120)
         old = tables[country]
+        rules = f.get("rules") if isinstance(f.get("rules"), dict) else old["rules"]
+        if any(f"rule_{k}" in f for k in TAX_RULES):
+            rules = {}
+            for k in TAX_RULES:
+                v = str(f.get(f"rule_{k}", "")).replace(",", "").replace(" ", "").strip()
+                if not v:
+                    continue
+                try:
+                    v = float(v)
+                except ValueError:
+                    raise StoreError(f"{TAX_RULES[k][0]}: numbers only.")
+                if v < 0 or (k == "cess" and v > 50):
+                    raise StoreError(f"{TAX_RULES[k][0]}: the number is not possible.")
+                rules[k] = int(v) if v.is_integer() else v
+            if rules.get("rebate_limit") and f.get("rule_marginal_relief"):
+                rules["marginal_relief"] = True
         with self.connect() as c:
-            self._history(c, "tax", country, {k: old[k] for k in ("name", "bands", "contributions", "valid_from", "source", "notes")}, who)
+            self._history(c, "tax", country, {k: old[k] for k in ("name", "bands", "contributions", "valid_from", "source",
+                                                                   "notes", "rules")}, who)
             c.execute("UPDATE tax_tables SET name = ?, bands = ?, contributions = ?, valid_from = ?, source = ?, notes = ?, "
-                      "updated_at = ? WHERE country = ?", (name, json.dumps(bands), json.dumps(contributions), valid, source,
-                                                            notes, now(), country))
+                      "rules = ?, updated_at = ? WHERE country = ?",
+                      (name, json.dumps(bands), json.dumps(contributions), valid, source, notes, json.dumps(rules), now(), country))
         self.audit(who, "Tax table changed", country)
+
+    # ------------------------------------------------------------------ site settings (version 3)
+    def site(self, key=None):
+        """All site settings (defaults + what the administrator changed), or one of them."""
+        if "site" not in self._cache:
+            values = {k: v[3] for k, v in SITE_SETTINGS.items()}
+            with self.connect() as c:
+                for r in c.execute("SELECT key, value FROM settings WHERE key LIKE 'site.%'"):
+                    if r["key"][5:] in values:
+                        values[r["key"][5:]] = r["value"]
+            self._cache["site"] = values
+        return self._cache["site"] if key is None else self._cache["site"].get(key, "")
+
+    def site_int(self, key):
+        try:
+            return int(self.site(key))
+        except (TypeError, ValueError):
+            return int(SITE_SETTINGS[key][3])
+
+    def save_site(self, values, who):
+        """values: {key: text}. Every value is checked against its type. Returns the number of changes."""
+        old, changed, done = self.site(), 0, []
+        clean_values = {}
+        for key, value in values.items():
+            if key not in SITE_SETTINGS:
+                continue
+            group, label, typ, default, _ = SITE_SETTINGS[key]
+            value = "" if value is None else str(value).strip()
+            if typ == "bool":
+                value = "1" if value in ("1", "on", "true", "yes") else ""
+            elif typ.startswith("int:"):
+                lo, hi = (int(x) for x in typ.split(":")[1:])
+                try:
+                    n = int(value.replace(",", ""))
+                except ValueError:
+                    raise StoreError(f"{label}: numbers only.")
+                if not lo <= n <= hi:
+                    raise StoreError(f"{label}: between {lo} and {hi}.")
+                value = str(n)
+            elif typ == "color":
+                if not re.fullmatch(r"#[0-9a-fA-F]{6}", value):
+                    raise StoreError(f"{label}: a colour like #0d9488.")
+                value = value.lower()
+            elif typ.startswith("choice:"):
+                if value not in typ[7:].split(","):
+                    raise StoreError(f"{label}: please choose from the list.")
+            elif typ.startswith("multi:"):
+                allowed = typ[6:].split(",")
+                parts = [x for x in allowed if x in {p.strip() for p in value.split(",")}] or ["en"]
+                if "en" not in parts:
+                    parts.insert(0, "en")
+                value = ",".join(parts)
+            elif typ == "lines":
+                lines = []
+                for line in value.replace("\r", "").split("\n"):
+                    if not line.strip():
+                        continue
+                    name, _, url = (x.strip() for x in line.partition("|"))
+                    if not name or not url.startswith("https://") or len(name) > 30 or len(url) > 200:
+                        raise StoreError(f"{label}: write 'name | https://...' on every line.")
+                    lines.append(f"{name} | {url}")
+                value = "\n".join(lines[:10])
+            elif typ == "image":
+                pass                                     # checked by save_site_image()
+            else:
+                value = clean(value, label, 300, required=False)
+                if key == "site_name" and not value:
+                    raise StoreError("The website needs a name.")
+            clean_values[key] = value
+        with self.connect() as c:
+            for key, value in clean_values.items():
+                if old.get(key) == value:
+                    continue
+                c.execute("DELETE FROM settings WHERE key = ?", ("site." + key,))
+                c.execute("INSERT INTO settings (key, value) VALUES (?, ?)", ("site." + key, value))
+                changed += 1
+                done.append(key)
+        for key in done:
+            self.audit(who, "Setting changed", key,
+                       clean_values[key][:80] if SITE_SETTINGS[key][2] != "image" else "picture")
+        self._cache.pop("site", None)
+        return changed
+
+    def social_links(self):
+        out = []
+        for line in self.site("social_links").split("\n"):
+            name, _, url = (x.strip() for x in line.partition("|"))
+            if name and url.startswith("https://"):
+                out.append((name, url))
+        return out
+
+    # ------------------------------------------------------------------ interface translations changed by the staff
+    def ui_overrides(self, lang):
+        key = "ui:" + lang
+        if key not in self._cache:
+            with self.connect() as c:
+                self._cache[key] = {r["ref"]: r["value"] for r in c.execute(
+                    "SELECT ref, value FROM content_tr WHERE kind = 'ui' AND lang = ?", (lang,))}
+        return self._cache[key]
+
+    def save_ui_override(self, english, lang, value, who):
+        english = " ".join((english or "").split())
+        if not english or lang not in LANGS or lang == "en":
+            raise StoreError("Please choose Russian or French.")
+        value = " ".join((value or "").split())
+        if value and sorted(re.findall(r"\{\w+\}", english)) != sorted(re.findall(r"\{\w+\}", value)):
+            raise StoreError("Keep the same {0} gaps as the English text.")
+        with self.connect() as c:
+            c.execute("DELETE FROM content_tr WHERE kind = 'ui' AND ref = ? AND lang = ?", (english, lang))
+            if value:
+                c.execute("INSERT INTO content_tr (kind, ref, field, lang, value) VALUES ('ui', ?, 'text', ?, ?)",
+                          (english, lang, value))
+        self._cache.pop("ui:" + lang, None)
+        self.audit(who, "Interface translation changed", f"{lang}: {english[:60]}", value[:80])
+
+    # ------------------------------------------------------------------ e-mail outbox (version 3)
+    def queue_mail(self, to, subject, body, kind=""):
+        with self.connect() as c:
+            return c.execute("INSERT INTO outbox (to_addr, subject, body, kind, created_at) VALUES (?, ?, ?, ?, ?)",
+                             (to[:200], subject[:200], body[:8000], kind, now())).lastrowid
+
+    def outbox(self, limit=200):
+        with self.connect() as c:
+            return [dict(r) for r in c.execute("SELECT * FROM outbox ORDER BY id DESC LIMIT ?", (limit,))]
+
+    def mail_done(self, mid, status, error=""):
+        with self.connect() as c:
+            c.execute("UPDATE outbox SET status = ?, error = ?, sent_at = ? WHERE id = ?", (status, error[:300], now(), mid))
+
+    # ------------------------------------------------------------------ password-reset links (version 3)
+    def new_reset_token(self, who, account_id, hours=1):
+        import secrets, hashlib, time as _t
+        token = secrets.token_urlsafe(32)
+        with self.connect() as c:
+            c.execute("DELETE FROM reset_tokens WHERE expires < ?", (_t.time(),))
+            c.execute("INSERT INTO reset_tokens (token_hash, who, account_id, expires) VALUES (?, ?, ?, ?)",
+                      (hashlib.sha256(token.encode()).hexdigest(), who, account_id, _t.time() + hours * 3600))
+        return token
+
+    def use_reset_token(self, token, consume=True):
+        """(who, account id) of a valid unused token, or None. Only a hash of the token is kept."""
+        import hashlib, time as _t
+        h = hashlib.sha256((token or "").encode()).hexdigest()
+        with self.connect() as c:
+            r = c.execute("SELECT * FROM reset_tokens WHERE token_hash = ?", (h,)).fetchone()
+            if not r or r["used"] or r["expires"] < _t.time():
+                return None
+            if consume:
+                c.execute("UPDATE reset_tokens SET used = 1 WHERE token_hash = ?", (h,))
+        return r["who"], r["account_id"]
+
+    # ------------------------------------------------------------------ unique visitors (version 3)
+    def count_visitor(self, vid):
+        """vid is already a hash of the browser code, so no personal data is kept."""
+        day = datetime.now().strftime("%Y-%m-%d")
+        key = "v:" + day + vid
+        if key in self._cache:
+            return
+        with self.connect() as c:
+            if c.is_postgres:
+                c.execute("INSERT INTO visitors (day, vid) VALUES (?, ?) ON CONFLICT DO NOTHING", (day, vid))
+            else:
+                c.execute("INSERT OR IGNORE INTO visitors (day, vid) VALUES (?, ?)", (day, vid))
+        if len(self._cache) > 20000:
+            self._cache = {k: v for k, v in self._cache.items() if not k.startswith("v:")}
+        self._cache[key] = True
+
+    def visitors(self, days=30):
+        since = (datetime.now() - timedelta(days=days - 1)).strftime("%Y-%m-%d")
+        with self.connect() as c:
+            return {r["day"]: r["n"] for r in c.execute(
+                "SELECT day, COUNT(*) AS n FROM visitors WHERE day >= ? GROUP BY day ORDER BY day", (since,))}
+
+    # ------------------------------------------------------------------ saved QR codes (version 3)
+    def qr_list(self, owner):
+        with self.connect() as c:
+            rows = [dict(r) for r in c.execute("SELECT * FROM qr_codes WHERE owner = ? ORDER BY id DESC", (owner,))]
+        for r in rows:
+            r["data"], r["style"] = json.loads(r["data"]), json.loads(r["style"])
+        return rows
+
+    def qr_save(self, owner, name, category, data, style):
+        name = " ".join((name or "").split())[:60] or category
+        limit = self.site_int("max_qr")
+        with self.connect() as c:
+            if c.execute("SELECT COUNT(*) FROM qr_codes WHERE owner = ?", (owner,)).fetchone()[0] >= limit:
+                raise StoreError("You have saved the most QR codes allowed. Delete some old ones first.")
+            return c.execute("INSERT INTO qr_codes (owner, name, category, data, style, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                             (owner, name, category, json.dumps(data, ensure_ascii=False), json.dumps(style), now())).lastrowid
+
+    def qr_delete(self, owner, qid):
+        with self.connect() as c:
+            return c.execute("DELETE FROM qr_codes WHERE id = ? AND owner = ?", (qid, owner)).rowcount
 
     # ------------------------------------------------------------------ contact messages
     def add_message(self, f):
@@ -747,6 +1097,12 @@ class Store:
                          (status, clean(note, "Note", 1000, required=False), who, mid)).rowcount == 0:
                 raise StoreError("Message not found.")
         self.audit(who, f"Message {status.lower()}", f"#{mid}")
+
+    def delete_message(self, mid, who):
+        with self.connect() as c:
+            if c.execute("DELETE FROM messages WHERE id = ?", (mid,)).rowcount == 0:
+                raise StoreError("Message not found.")
+        self.audit(who, "Message deleted", f"#{mid}")
 
     # ------------------------------------------------------------------ usage counts (no personal data)
     def count_use(self, kind):
@@ -820,13 +1176,16 @@ def parse_bands(text):
 
 
 def parse_contributions(text):
-    """'RSSB pension; 6; 6' lines -> [[name, employee %, employer %], ...]"""
+    """Lines 'name; employee %; employer %' with two optional parts:
+         'max 6480'    - the highest amount a period (for each side)
+         'before tax'  - taken off the income before the tax is worked out
+       -> [[name, employee %, employer %, cap or None, before tax], ...]"""
     out = []
     for i, line in enumerate(l.strip() for l in (text or "").replace("\r", "").split("\n")):
         if not line:
             continue
         parts = [p.strip() for p in line.split(";")]
-        if len(parts) != 3 or not parts[0]:
+        if len(parts) < 3 or not parts[0]:
             raise StoreError(f"Contribution line {i + 1}: write 'name; employee %; employer %'.")
         try:
             a, b = float(parts[1].rstrip("%")), float(parts[2].rstrip("%"))
@@ -834,7 +1193,35 @@ def parse_contributions(text):
             raise StoreError(f"Contribution line {i + 1}: numbers only.")
         if not (0 <= a <= 50 and 0 <= b <= 50):
             raise StoreError(f"Contribution line {i + 1}: rates must be 0-50 %.")
-        out.append([parts[0][:60], a, b])
+        cap, before = None, False
+        for extra in parts[3:]:
+            low = extra.lower()
+            if low.startswith("max"):
+                try:
+                    cap = float(low[3:].replace(",", "").strip())
+                except ValueError:
+                    raise StoreError(f"Contribution line {i + 1}: write the highest amount like 'max 6480'.")
+                cap = int(cap) if cap.is_integer() else cap
+            elif low in ("before tax", "deductible"):
+                before = True
+            elif low:
+                raise StoreError(f"Contribution line {i + 1}: '{extra}' is not understood (use 'max 6480' or 'before tax').")
+        out.append([parts[0][:60], a, b, cap, before])
     if len(out) > 8:
         raise StoreError("At most 8 contributions.")
     return out
+
+
+def contributions_text(rows):
+    """The editor's text for [[name, a, b, cap, before tax]] - the opposite of parse_contributions()."""
+    num = lambda v: int(v) if float(v).is_integer() else v
+    lines = []
+    for r in rows:
+        r = list(r) + [None, False][len(r) - 3:] if len(r) < 5 else r
+        line = f"{r[0]}; {num(r[1])}; {num(r[2])}"
+        if r[3] is not None:
+            line += f"; max {num(r[3])}"
+        if r[4]:
+            line += "; before tax"
+        lines.append(line)
+    return "\n".join(lines)

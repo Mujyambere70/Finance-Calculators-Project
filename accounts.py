@@ -161,9 +161,10 @@ class Accounts:
             raise StoreError("The rate must be a number.")
         if not 0 < target < 1e9:
             raise StoreError("The rate must be greater than 0.")
+        most = self.s.site_int("max_alerts") if hasattr(self.s, "site_int") else MAX_ALERTS
         with self.s.connect() as c:
-            if c.execute("SELECT COUNT(*) FROM rate_alerts WHERE user_id = ?", (uid,)).fetchone()[0] >= MAX_ALERTS:
-                raise StoreError(f"You can have at most {MAX_ALERTS} rate alerts.")
+            if c.execute("SELECT COUNT(*) FROM rate_alerts WHERE user_id = ?", (uid,)).fetchone()[0] >= most:
+                raise StoreError(f"You can have at most {most} rate alerts.")
             return c.execute("INSERT INTO rate_alerts (user_id, src, dst, direction, target, created_at) "
                              "VALUES (?, ?, ?, ?, ?, ?)", (uid, src, dst, direction, target, now())).lastrowid
 
@@ -173,8 +174,9 @@ class Accounts:
                 raise StoreError("Alert not found.")
 
     def check_alerts(self, rates):
-        """Called when new rates arrive: mark every alert whose rate crossed its target. Returns how many fired."""
-        fired = 0
+        """Called when new rates arrive: mark every alert whose rate crossed its target.
+        Returns the alerts that fired now (version 3: the app e-mails them)."""
+        fired = []
         with self.s.connect() as c:
             rows = c.execute("SELECT * FROM rate_alerts WHERE triggered_at = ''").fetchall()
             for a in rows:
@@ -184,7 +186,8 @@ class Accounts:
                 hit = rate >= a["target"] if a["direction"] == "above" else rate <= a["target"]
                 c.execute("UPDATE rate_alerts SET last_rate = ?, triggered_at = ? WHERE id = ?",
                           (rate, now() if hit else "", a["id"]))
-                fired += hit
+                if hit:
+                    fired.append(dict(a, last_rate=rate))
         return fired
 
     # ------------------------------------------------------------------ staff of the back office
@@ -279,6 +282,135 @@ class Accounts:
         with self.s.connect() as c:
             c.execute(f"UPDATE {table} SET last_login = ? WHERE id = ?", (now(), uid))  # nosec B608
         return dict(row)
+
+    # ------------------------------------------------------------------ version 3: everyone's details, managed fully
+    PHONE = re.compile(r"\+?[0-9 ()-]{6,20}")
+
+    def _email_free(self, c, table, email, own_id):
+        r = c.execute(f"SELECT id FROM {table} WHERE email = ?", (email,)).fetchone()  # nosec B608 - fixed names
+        if r and r["id"] != own_id:
+            raise StoreError("This e-mail is already used by another account.")
+
+    def staff_profile(self, sid, f, who, own=False):
+        """Name, e-mail, phone, job title, language, notes of a staff member.
+        own=True: the person changes his own details, and a new e-mail needs his present password."""
+        st = self.staff_member(sid)
+        if not st:
+            raise StoreError("Staff member not found.")
+        name = clean(f.get("name"), "Name", 80)
+        email = clean(f.get("email"), "E-mail", 120).lower()
+        if not EMAIL.fullmatch(email):
+            raise StoreError("Please enter a valid e-mail.")
+        phone = clean(f.get("phone"), "Phone", 25, required=False)
+        if phone and not self.PHONE.fullmatch(phone):
+            raise StoreError("Please type a phone number with digits only, e.g. +250788123456.")
+        title = clean(f.get("job_title"), "Job title", 80, required=False)
+        lang = f.get("lang") if f.get("lang") in LANGS else st.get("lang", "en")
+        notes = clean(f.get("notes"), "Notes", 500, required=False) if "notes" in f else st.get("notes", "")
+        if own and email != st["email"] and not check_password_hash(st["password_hash"], f.get("password") or ""):
+            raise StoreError("Type your present password to change your e-mail.")
+        with self.s.connect() as c:
+            self._email_free(c, "staff", email, sid)
+            c.execute("UPDATE staff SET name = ?, email = ?, phone = ?, job_title = ?, lang = ?, notes = ? WHERE id = ?",
+                      (name, email, phone, title, lang, notes, sid))
+        self.s.audit(who, "Own details changed" if own else "Staff details changed", email)
+
+    def staff_photo(self, sid, data, who):
+        """A square photo of 256 x 256 pixels kept in the database (no files on the server)."""
+        with self.s.connect() as c:
+            c.execute("UPDATE staff SET photo = ? WHERE id = ?", (data or "", sid))
+        self.s.audit(who, "Photo changed" if data else "Photo removed", f"staff #{sid}")
+
+    def staff_delete(self, sid, me, who):
+        st = self.staff_member(sid)
+        if not st:
+            raise StoreError("Staff member not found.")
+        if sid == me:
+            raise StoreError("You cannot delete your own staff account.")
+        with self.s.connect() as c:
+            admins = c.execute("SELECT COUNT(*) FROM staff WHERE role = 'admin' AND active = 1").fetchone()[0]
+            if st["role"] == "admin" and admins <= 1:
+                raise StoreError("The last administrator cannot be deleted.")
+            c.execute("DELETE FROM staff WHERE id = ?", (sid,))
+        self.s.audit(who, "Staff deleted", st["email"])
+
+    def staff_reset_2fa(self, sid, who):
+        with self.s.connect() as c:
+            c.execute("UPDATE staff SET totp_secret = '' WHERE id = ?", (sid,))
+        self.s.audit(who, "Two-step sign-in removed", f"staff #{sid}")
+
+    def bump_session(self, table, uid):
+        """Signs the person out on every device: old sessions keep an old number and are refused."""
+        if table not in ("users", "staff"):
+            raise ValueError(table)
+        with self.s.connect() as c:
+            c.execute(f"UPDATE {table} SET session_ver = session_ver + 1 WHERE id = ?", (uid,))  # nosec B608
+
+    def admin_update_user(self, uid, f, who):
+        """The administrator changes a visitor's account (name, e-mail, language, currency, alerts by e-mail, note)."""
+        u = self.user(uid)
+        if not u:
+            raise StoreError("Account not found.")
+        name = clean(f.get("name"), "Name", 80)
+        email = clean(f.get("email"), "E-mail", 120).lower()
+        if not EMAIL.fullmatch(email):
+            raise StoreError("Please enter a valid e-mail.")
+        from currencies import CURRENCY_LIST
+        lang = f.get("lang") if f.get("lang") in LANGS else u["lang"]
+        cur = f.get("currency") if f.get("currency") in {x["code"] for x in CURRENCY_LIST} else u["currency"]
+        note = clean(f.get("admin_note"), "Note", 500, required=False)
+        alerts = 1 if f.get("email_alerts") in ("1", "on") else 0
+        with self.s.connect() as c:
+            self._email_free(c, "users", email, uid)
+            c.execute("UPDATE users SET name = ?, email = ?, lang = ?, currency = ?, admin_note = ?, email_alerts = ? WHERE id = ?",
+                      (name, email, lang, cur, note, alerts, uid))
+        self.s.audit(who, "Account changed", email)
+
+    def admin_set_password(self, table, uid, password, who):
+        check_password(password)
+        if table not in ("users", "staff"):
+            raise ValueError(table)
+        with self.s.connect() as c:
+            c.execute(f"UPDATE {table} SET password_hash = ?, session_ver = session_ver + 1 WHERE id = ?",  # nosec B608
+                      (generate_password_hash(password), uid))
+        self.s.audit(who, "Password set by the administrator", f"{table} #{uid}")
+
+    def admin_reset_user_2fa(self, uid, who):
+        with self.s.connect() as c:
+            c.execute("UPDATE users SET totp_secret = '' WHERE id = ?", (uid,))
+        self.s.audit(who, "Two-step sign-in removed", f"user #{uid}")
+
+    def admin_delete_user(self, uid, who):
+        u = self.user(uid)
+        if not u:
+            raise StoreError("Account not found.")
+        with self.s.connect() as c:
+            c.execute("DELETE FROM saved WHERE owner = ?", (owner_of(uid),))
+            c.execute("DELETE FROM qr_codes WHERE owner = ?", (owner_of(uid),))
+            c.execute("DELETE FROM rate_alerts WHERE user_id = ?", (uid,))
+            c.execute("DELETE FROM users WHERE id = ?", (uid,))
+        self.s.audit(who, "Account deleted", u["email"])
+
+    def set_email_alerts(self, uid, on):
+        with self.s.connect() as c:
+            c.execute("UPDATE users SET email_alerts = ? WHERE id = ?", (1 if on else 0, uid))
+
+    def find_for_reset(self, table, email):
+        if table not in ("users", "staff"):
+            raise ValueError(table)
+        with self.s.connect() as c:
+            r = c.execute(f"SELECT * FROM {table} WHERE email = ?", ((email or "").strip().lower(),)).fetchone()  # nosec B608
+        return dict(r) if r else None
+
+    def reset_password(self, table, uid, new, new2):
+        check_password(new)
+        if new != new2:
+            raise StoreError("The two new passwords are not the same.")
+        if table not in ("users", "staff"):
+            raise ValueError(table)
+        with self.s.connect() as c:
+            c.execute(f"UPDATE {table} SET password_hash = ?, session_ver = session_ver + 1 WHERE id = ?",  # nosec B608
+                      (generate_password_hash(new), uid))
 
     def ensure_admin(self, email, password, name="Administrator"):
         """The first administrator (demo data, or ADMIN_EMAIL / ADMIN_PASSWORD online)."""

@@ -17,7 +17,7 @@
   <section class="card"><h2>Currencies</h2>
     <div class="stack">
       <div><label for="dc">Default currency for new visitors</label>
-        <select id="dc" name="default_currency" class="inp">{% for code, c in INFO.items() %}<option value="{{ code }}" {{ 'selected' if code == values.default_currency }}>{{ c.flag }} {{ code }} · {{ c.name }}</option>{% endfor %}</select></div>
+        <select id="dc" name="default_currency" class="inp">{% for code, c in INFO.items() %}<option value="{{ code }}" {{ 'selected' if code == values.default_currency }}>{{ c.flag }} {{ code }} · {{ cur_name(code) }}</option>{% endfor %}</select></div>
       <div><label for="qp">Quick pairs on the converter (comma between pairs, up to 12)</label>
         <input id="qp" name="quick_pairs" class="inp" value="{{ values.quick_pairs }}" translate="no"></div>
     </div></section>

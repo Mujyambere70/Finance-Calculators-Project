@@ -1,0 +1,198 @@
+Short texts shown on the website. Leave a translation empty to show the English text.	Короткие тексты на сайте. Оставьте перевод пустым, чтобы показывать английский текст.	Textes courts affichés sur le site. Laissez une traduction vide pour afficher le texte anglais.
+Line under the logo in the footer	Строка под логотипом внизу	Ligne sous le logo en bas de page
+Home page	Главная страница	Page d'accueil
+Big title on the home page	Большой заголовок на главной	Grand titre de la page d'accueil
+Text under the title	Текст под заголовком	Texte sous le titre
+E-mail shown on the contact page	E-mail на странице контактов	E-mail affiché sur la page contact
+Text at the top of the contact page	Текст вверху страницы контактов	Texte en haut de la page contact
+Note under every result	Примечание под каждым результатом	Note sous chaque résultat
+Note about exchange rates	Примечание о курсах валют	Note sur les taux de change
+Default currency for new visitors	Валюта по умолчанию для новых посетителей	Devise par défaut des nouveaux visiteurs
+Quick pairs on the converter (comma between pairs, up to 12)	Быстрые пары в конвертере (через запятую, до 12)	Paires rapides du convertisseur (virgule entre les paires, jusqu'à 12)
+Save all texts	Сохранить все тексты	Enregistrer tous les textes
+Privacy, terms, guides … Pages can be shown in the footer.	Конфиденциальность, условия, руководства … Страницы можно показывать внизу сайта.	Confidentialité, conditions, guides … Les pages peuvent apparaître en bas du site.
++ New page	+ Новая страница	+ Nouvelle page
+Title	Заголовок	Titre
+Shown	Показана	Affichée
+Footer	Низ сайта	Pied de page
+Shown on	Показывается на	Affichée sur
+, grouped by topic, in this order.	, по темам, в этом порядке.	, groupées par sujet, dans cet ordre.
++ New question	+ Новый вопрос	+ Nouvelle question
+Question	Вопрос	Question
+A coloured line at the top of every page - news, a planned pause, a new calculator. Dates are optional.	Цветная строка вверху каждой страницы - новости, плановая пауза, новый калькулятор. Даты - по желанию.	Une ligne colorée en haut de chaque page - nouvelles, pause prévue, nouveau calculateur. Les dates sont facultatives.
+New notice	Новое объявление	Nouvelle annonce
+info	инфо	info
+warning	предупреждение	avertissement
+offer	предложение	offre
+From (optional)	С (по желанию)	Du (facultatif)
+Until (optional)	До (по желанию)	Au (facultatif)
+Change titles, labels, help texts and default values, or hide a calculator. The maths does not change.	Меняйте заголовки, подписи, подсказки и значения по умолчанию или скройте калькулятор. Расчёты не меняются.	Changez les titres, libellés, aides et valeurs par défaut, ou masquez un calculateur. Les calculs ne changent pas.
+Changes	Изменения	Changements
+Used (30 days)	Использований (30 дней)	Utilisations (30 jours)
+When the law changes, change the bands here - the tax calculators use them at once. Every change is kept in the history.	Когда меняется закон, измените шкалы здесь - налоговые калькуляторы сразу их используют. Каждое изменение хранится в истории.	Quand la loi change, changez les tranches ici - les calculateurs d'impôt les utilisent aussitôt. Chaque changement est gardé dans l'historique.
+Edit	Изменить	Modifier
+Valid from {0}	Действует с {0}	Valable depuis le {0}
+bands per year	шкала за год	tranches par an
+bands per month	шкала за месяц	tranches par mois
+Up to	До	Jusqu'à
+Official source ↗	Официальный источник ↗	Source officielle ↗
+Contributions: {0}	Взносы: {0}	Cotisations : {0}
+{0} % employer	{0} % работодатель	{0} % employeur
+Kenya - PAYE with NSSF, SHIF and housing levy	Кения - PAYE с NSSF, SHIF и жилищным сбором	Kenya - PAYE avec NSSF, SHIF et taxe logement
+India - income tax, new regime (salaried)	Индия - подоходный налог, новый режим (по найму)	Inde - impôt sur le revenu, nouveau régime (salariés)
+Uganda - PAYE, residents	Уганда - PAYE, резиденты	Ouganda - PAYE, résidents
+Russia - personal income tax (NDFL), residents	Россия - НДФЛ, резиденты	Russie - impôt sur le revenu (NDFL), résidents
+Rwanda - employment income tax (PAYE)	Руанда - налог на доходы от работы (PAYE)	Rwanda - impôt sur les revenus d'emploi (PAYE)
+Bands are for one month in {0}.	Шкала - за один месяц в {0}.	Les tranches sont pour un mois en {0}.
+Bands are for one year in {0}.	Шкала - за один год в {0}.	Les tranches sont pour une année en {0}.
+Bands - one per line: upper limit and rate %. The last line:	Шкала - по строке: верхний предел и ставка %. Последняя строка:	Tranches - une par ligne : limite haute et taux %. Dernière ligne :
+Contributions - one per line	Взносы - по одному в строке	Cotisations - une par ligne
+the highest amount a month (optional)	наибольшая сумма за месяц (по желанию)	le montant le plus haut par mois (facultatif)
+the highest amount a year (optional)	наибольшая сумма за год (по желанию)	le montant le plus haut par an (facultatif)
+taken off the income before the tax (optional)	вычитается из дохода до налога (по желанию)	retiré du revenu avant l'impôt (facultatif)
+Other rules	Другие правила	Autres règles
+(empty = not used)	(пусто = не используется)	(vide = pas utilisé)
+Personal relief (a period)	Личная льгота (за период)	Abattement personnel (par période)
+taken off the tax, e.g. Kenya KES 2,400 a month	вычитается из налога, например Кения KES 2 400 в месяц	retiré de l'impôt, par ex. Kenya 2 400 KES par mois
+Standard deduction (a period)	Стандартный вычет (за период)	Déduction forfaitaire (par période)
+taken off the income before tax, e.g. India INR 75,000 a year	вычитается из дохода до налога, например Индия INR 75 000 в год	retiré du revenu avant l'impôt, par ex. Inde 75 000 INR par an
+No tax up to (taxable income)	Без налога до (налогооблагаемый доход)	Pas d'impôt jusqu'à (revenu imposable)
+e.g. India INR 1,200,000 (section 87A)	например Индия INR 1 200 000 (статья 87A)	par ex. Inde 1 200 000 INR (section 87A)
+Cess on the tax, %	Сбор (cess) к налогу, %	Cess sur l'impôt, %
+added to the tax, e.g. India 4 %	добавляется к налогу, например Индия 4 %	ajoutée à l'impôt, par ex. Inde 4 %
+Marginal relief above the "no tax up to" limit (the tax is never more than the income above the limit)	Маргинальная льгота выше предела «без налога» (налог никогда не больше дохода сверх предела)	Allègement marginal au-dessus de la limite « pas d'impôt » (l'impôt n'est jamais plus que le revenu au-dessus de la limite)
+Valid from	Действует с	Valable depuis
+Official source (https://…)	Официальный источник (https://…)	Source officielle (https://…)
+Notes for editors	Заметки для редакторов	Notes pour les éditeurs
+Save the tax table	Сохранить налоговую таблицу	Enregistrer le barème
+Before you save	Перед сохранением	Avant d'enregistrer
+Check the numbers on the official website of the tax office.	Проверьте цифры на официальном сайте налоговой службы.	Vérifiez les chiffres sur le site officiel de l'administration fiscale.
+Limits must grow from line to line. Rates are 0-100 %.	Пределы должны расти от строки к строке. Ставки - 0-100 %.	Les limites doivent monter de ligne en ligne. Les taux vont de 0 à 100 %.
+Test the calculator after saving with an example from the tax office.	После сохранения проверьте калькулятор на примере налоговой службы.	Après l'enregistrement, testez le calculateur avec un exemple de l'administration fiscale.
+Sent with the contact form. Answer here (the answer goes to the outbox and, when a mail server is set, by e-mail), or from your own e-mail program.	Отправлено через форму контактов. Ответьте здесь (ответ идёт в исходящие и, если настроен почтовый сервер, по e-mail) или из своей почтовой программы.	Envoyés avec le formulaire de contact. Répondez ici (la réponse va dans la boîte d'envoi et, si un serveur de mail est réglé, par e-mail), ou depuis votre propre messagerie.
+New	Новое	Nouveau
+Answered	Отвечено	Répondu
+Closed	Закрыто	Fermé
+Idea	Идея	Idée
+Mistake	Ошибка	Erreur
+Other	Другое	Autre
+Note (only for staff)	Заметка (только для сотрудников)	Note (seulement pour l'équipe)
+Answer by e-mail	Ответить по e-mail	Répondre par e-mail
+Your answer to {0}	Ваш ответ: {0}	Votre réponse à {0}
+Send the answer	Отправить ответ	Envoyer la réponse
+Delete the message	Удалить сообщение	Supprimer le message
+Delete this message for good?	Удалить это сообщение навсегда?	Supprimer ce message pour de bon ?
+Message deleted.	Сообщение удалено.	Message supprimé.
+Message updated.	Сообщение обновлено.	Message mis à jour.
+Message not found.	Сообщение не найдено.	Message introuvable.
+Please write the answer.	Напишите ответ.	Écrivez la réponse.
+Answer kept in the outbox: {0}	Ответ сохранён в исходящих: {0}	Réponse gardée dans la boîte d'envoi : {0}
+Answer	Ответ	Réponse
+Rates come from free public sources. They are saved in the database and shared by all servers.	Курсы берутся из бесплатных публичных источников. Они сохраняются в базе и общие для всех серверов.	Les taux viennent de sources publiques gratuites. Ils sont gardés dans la base de données et partagés par tous les serveurs.
+Now	Сейчас	Maintenant
+No rates saved yet.	Курсы ещё не сохранены.	Pas encore de taux enregistrés.
+Download new rates now	Загрузить новые курсы сейчас	Télécharger les nouveaux taux maintenant
+Change the quick pairs in	Быстрые пары меняются в разделе	Changez les paires rapides dans
+Rate alerts of visitors	Уведомления о курсе у посетителей	Alertes de taux des visiteurs
+Reached	Достигнуто	Atteint
+No alerts.	Уведомлений нет.	Aucune alerte.
+Rates refreshed from {0}.	Курсы обновлены из {0}.	Taux mis à jour depuis {0}.
+No source answered: {0}	Ни один источник не ответил: {0}	Aucune source n'a répondu : {0}
+Anonymous counts: one per opened calculator page, PDF, comparison or API call. No personal data.	Анонимные счётчики: один за открытую страницу калькулятора, PDF, сравнение или вызов API. Без личных данных.	Comptages anonymes : un par page de calculateur ouverte, PDF, comparaison ou appel API. Aucune donnée personnelle.
+{0} days	{0} дней	{0} jours
+By day	По дням	Par jour
+{0} in total	всего {0}	{0} au total
+Uses per day	Использований в день	Utilisations par jour
+{0} days with use	дней с использованием: {0}	{0} jours avec utilisation
+Unique visitors	Уникальные посетители	Visiteurs uniques
+Visitors per day	Посетителей в день	Visiteurs par jour
+One a browser a day. Only a one-way code is kept, never the IP address.	Один браузер в день считается один раз. Хранится только односторонний код, никогда IP-адрес.	Un par navigateur et par jour. Seul un code à sens unique est gardé, jamais l'adresse IP.
+By tool	По инструментам	Par outil
+Nothing yet.	Пока ничего.	Rien pour l'instant.
+Accounts of visitors	Аккаунты посетителей	Comptes des visiteurs
+Open an account to change its details, set a new password, remove 2-step sign-in, sign it out everywhere, see or delete its saved data, or delete it. Passwords are never shown (only hashes are kept).	Откройте аккаунт, чтобы изменить данные, задать новый пароль, убрать двухэтапный вход, выйти везде, посмотреть или удалить сохранённые данные или удалить его. Пароли никогда не показываются (хранятся только хэши).	Ouvrez un compte pour changer ses informations, définir un nouveau mot de passe, retirer la connexion en 2 étapes, le déconnecter partout, voir ou supprimer ses données, ou le supprimer. Les mots de passe ne sont jamais affichés (seuls des hachages sont gardés).
+Search by name or e-mail	Поиск по имени или e-mail	Rechercher par nom ou e-mail
+Since	С	Depuis
+Last sign-in	Последний вход	Dernière connexion
+Alerts	Уведомления	Alertes
+2-step	2 этапа	2 étapes
+State	Состояние	État
+No accounts.	Аккаунтов нет.	Aucun compte.
+Administrators can do everything. Website editors manage the content but not accounts, staff or backups.	Администраторы могут всё. Редакторы управляют содержимым, но не аккаунтами, сотрудниками и резервными копиями.	Les administrateurs peuvent tout faire. Les éditeurs gèrent le contenu, mais pas les comptes, l'équipe ou les sauvegardes.
+Active	Активен	Actif
+Role of {0}	Роль: {0}	Rôle de {0}
+{0} is active	{0} активен	{0} est actif
+New password for {0}	Новый пароль для {0}	Nouveau mot de passe pour {0}
+optional	по желанию	facultatif
+Add a staff member	Добавить сотрудника	Ajouter un membre de l'équipe
+First password	Первый пароль	Premier mot de passe
+Add	Добавить	Ajouter
+Staff member added.	Сотрудник добавлен.	Membre de l'équipe ajouté.
+Staff member updated.	Данные сотрудника обновлены.	Membre de l'équipe mis à jour.
+Staff member not found.	Сотрудник не найден.	Membre de l'équipe introuvable.
+Please choose a role.	Выберите роль.	Choisissez un rôle.
+A staff member with this e-mail already exists.	Сотрудник с этим e-mail уже есть.	Un membre de l'équipe avec cet e-mail existe déjà.
+You cannot change your own role or switch yourself off.	Нельзя менять свою роль или выключать себя.	Vous ne pouvez pas changer votre propre rôle ni vous désactiver.
+This staff account is switched off.	Этот служебный аккаунт выключен.	Ce compte d'équipe est désactivé.
+The 6-digit code is not right.	6-значный код неверный.	Le code à 6 chiffres n'est pas bon.
+Backup of the website content	Резервная копия содержимого сайта	Sauvegarde du contenu du site
+Texts, pages, FAQ, notices, calculator settings, tax tables, translations and site settings in one JSON file. Accounts and saved calculations are not in it.	Тексты, страницы, вопросы, объявления, настройки калькуляторов, налоговые таблицы, переводы и настройки сайта в одном JSON-файле. Аккаунтов и сохранённых расчётов в нём нет.	Textes, pages, FAQ, annonces, réglages des calculateurs, barèmes, traductions et paramètres du site dans un seul fichier JSON. Les comptes et calculs enregistrés n'y sont pas.
+Download	Скачать	Télécharger
+{0} rows	{0} строк	{0} lignes
+{0} row	{0} строка	{0} ligne
+⬇ Download the backup	⬇ Скачать резервную копию	⬇ Télécharger la sauvegarde
+Restore	Восстановить	Restaurer
+The content of the website is replaced by the file. Download a backup first.	Содержимое сайта заменяется файлом. Сначала скачайте резервную копию.	Le contenu du site est remplacé par le fichier. Téléchargez d'abord une sauvegarde.
+Backup file (.json)	Файл копии (.json)	Fichier de sauvegarde (.json)
+This is not a CalcWise backup file.	Это не файл резервной копии CalcWise.	Ce n'est pas un fichier de sauvegarde CalcWise.
+The backup could not be read: {0}	Не удалось прочитать копию: {0}	La sauvegarde n'a pas pu être lue : {0}
+Backup restored: {0} rows.	Копия восстановлена: {0} строк.	Sauvegarde restaurée : {0} lignes.
+Who changed what, and when. The last 300 actions.	Кто что изменил и когда. Последние 300 действий.	Qui a changé quoi, et quand. Les 300 dernières actions.
+Who	Кто	Qui
+Action	Действие	Action
+What	Что	Quoi
+New page	Новая страница	Nouvelle page
+Simple formatting:	Простое оформление:	Mise en forme simple :
+. HTML is not allowed (safer).	. HTML запрещён (так безопаснее).	. Le HTML n'est pas permis (plus sûr).
+Address (e.g. student-loans)	Адрес (например student-loans)	Adresse (par ex. student-loans)
+Shown on the website	Показывается на сайте	Affichée sur le site
+Link in the footer	Ссылка внизу сайта	Lien en bas du site
+View ↗	Смотреть ↗	Voir ↗
+Save {0}	Сохранить: {0}	Enregistrer : {0}
+New question	Новый вопрос	Nouvelle question
+Order	Порядок	Ordre
+Back	Назад	Retour
+Edit question	Изменить вопрос	Modifier la question
+Leave a box empty to use the built-in text.	Оставьте поле пустым, чтобы использовать встроенный текст.	Laissez une case vide pour utiliser le texte intégré.
+Open the calculator ↗	Открыть калькулятор ↗	Ouvrir le calculateur ↗
+The calculator	Калькулятор	Le calculateur
+Short name (menu)	Короткое название (меню)	Nom court (menu)
+Line under the title	Строка под заголовком	Ligne sous le titre
+Hide this calculator (the page answers 404)	Скрыть этот калькулятор (страница отвечает 404)	Masquer ce calculateur (la page répond 404)
+Fields	Поля	Champs
+Field	Поле	Champ
+Help text	Подсказка	Texte d'aide
+Default value	Значение по умолчанию	Valeur par défaut
+Label of {0}	Подпись: {0}	Libellé de {0}
+Help of {0}	Подсказка: {0}	Aide de {0}
+Default of {0}	По умолчанию: {0}	Valeur par défaut de {0}
+Back to the built-in texts	Вернуть встроенные тексты	Revenir aux textes intégrés
+money	деньги	argent
+percent	процент	pourcentage
+number	число	nombre
+segmented	переключатель	boutons
+select	список	liste
+month	месяц	mois
+Page deleted.	Страница удалена.	Page supprimée.
+Question deleted.	Вопрос удалён.	Question supprimée.
+Notice deleted.	Объявление удалено.	Annonce supprimée.
+The default value of '{0}' must be one of the choices.	Значение по умолчанию для «{0}» должно быть одним из вариантов.	La valeur par défaut de « {0} » doit être un des choix.
+The default value of '{0}' must be a number.	Значение по умолчанию для «{0}» должно быть числом.	La valeur par défaut de « {0} » doit être un nombre.
+Tax table saved. The calculator uses it now.	Налоговая таблица сохранена. Калькулятор уже её использует.	Barème enregistré. Le calculateur l'utilise maintenant.
+The old version was restored.	Старая версия восстановлена.	L'ancienne version a été restaurée.
+{0} change(s) saved.	Сохранено изменений: {0}.	{0} changement(s) enregistré(s).
+You are signed out of the back office.	Вы вышли из панели управления.	Vous êtes déconnecté de l'administration.
+Two-step sign-in is on.	Двухэтапный вход включён.	La connexion en 2 étapes est activée.
+Two-step sign-in is off.	Двухэтапный вход выключен.	La connexion en 2 étapes est désactivée.
+Your password was changed.	Ваш пароль изменён.	Votre mot de passe a été changé.
+Too many sign-in attempts from this network. Please wait 10 minutes.	Слишком много попыток входа с этой сети. Подождите 10 минут.	Trop de tentatives de connexion depuis ce réseau. Attendez 10 minutes.

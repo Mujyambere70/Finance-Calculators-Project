@@ -1,0 +1,33 @@
+{0} · {1}	{0} · {1}	{0} · {1}
+{0} QR code	QR-код: {0}	QR code : {0}
+{0}: numbers only.	{0}: только цифры.	{0} : chiffres uniquement.
+{0}: between {1} and {2}.	{0}: от {1} до {2}.	{0} : entre {1} et {2}.
+{0}: a colour like #0d9488.	{0}: цвет вида #0d9488.	{0} : une couleur comme #0d9488.
+{0}: please choose from the list.	{0}: выберите из списка.	{0} : choisissez dans la liste.
+{0}: write 'name | https://...' on every line.	{0}: в каждой строке пишите «название | https://...».	{0} : écrivez « nom | https://... » sur chaque ligne.
+{0}: the number is not possible.	{0}: такое число невозможно.	{0} : ce nombre n'est pas possible.
+Line {0}: {1}	Строка {0}: {1}	Ligne {0} : {1}
+Messages	Сообщения	Messages
+E-mail:	E-mail:	E-mail :
+Plan A	План А	Plan A
+Plan B	План Б	Plan B
+Head of the website	Руководитель сайта	Responsable du site
+Content and translations	Контент и переводы	Contenu et traductions
+Table of results	Таблица результатов	Tableau des résultats
+Salary tax for 5 countries	Налог на зарплату в 5 странах	Impôt sur le salaire dans 5 pays
+Salary tax: RW, RU, KE, UG or IN	Налог на зарплату: RW, RU, KE, UG или IN	Impôt sur le salaire : RW, RU, KE, UG ou IN
+No. They follow the published tables of the tax offices of Rwanda, Russia, Kenya, Uganda and India, which the site editor keeps up to date. Always check with the tax office.	Нет. Они используют опубликованные таблицы налоговых служб Руанды, России, Кении, Уганды и Индии, которые редактор сайта поддерживает в актуальном виде. Всегда уточняйте в налоговой.	Non. Ils suivent les barèmes publiés par les administrations fiscales du Rwanda, de Russie, du Kenya, d'Ouganda et d'Inde, que l'éditeur du site tient à jour. Vérifiez toujours auprès de l'administration fiscale.
+QR: {0}	QR: {0}	QR : {0}
+QR downloads	Скачивания QR	Téléchargements QR
+QR batches (ZIP)	Пакеты QR (ZIP)	Lots de QR (ZIP)
+PDF reports	PDF-отчёты	Rapports PDF
+Comparisons	Сравнения	Comparaisons
+API calls	Вызовы API	Appels API
+Generator: {0}	Генератор: {0}	Générateur : {0}
+Scientific calculator	Научный калькулятор	Calculatrice scientifique
+included in the income tax	включено в подоходный налог	inclus dans l'impôt sur le revenu
+The tax table is in {0}.	Налоговая таблица - в {0}.	Le barème est en {0}.
+taken off the tax	вычитается из налога	retiré de l'impôt
+Phone:	Телефон:	Téléphone :
+Address:	Адрес:	Adresse :
+Version 2 adds the back office, accounts, tax calculators, comparisons, PDF reports and three languages. Version 3 adds tax for Kenya, Uganda and India, a QR code maker with 37 kinds, What if?, e-mail and password reset, and a back office where the administrator manages everything.	Версия 2 добавляет панель управления, аккаунты, налоговые калькуляторы, сравнение, отчёты PDF и три языка. Версия 3 добавляет налоги Кении, Уганды и Индии, конструктор QR-кодов с 37 видами, «Что если?», e-mail и сброс пароля, а также панель, где администратор управляет всем.	La version 2 ajoute l'administration, les comptes, les calculateurs d'impôt, les comparaisons, les rapports PDF et trois langues. La version 3 ajoute l'impôt du Kenya, de l'Ouganda et de l'Inde, un créateur de codes QR à 37 types, Et si ?, l'e-mail et la réinitialisation du mot de passe, et une administration où l'administrateur gère tout.

@@ -1,7 +1,7 @@
 {% extends "admin/base.html" %}
 {% block title %}Backup{% endblock %}
 {% block content %}
-<h1>Backup of the website content</h1><p class="lead">Texts, pages, FAQ, notices, calculator settings, tax tables and translations in one JSON file. Accounts and saved calculations are not in it.</p>
+<h1>Backup of the website content</h1><p class="lead">Texts, pages, FAQ, notices, calculator settings, tax tables, translations and site settings in one JSON file. Accounts and saved calculations are not in it.</p>
 <div class="adm-grid">
 <section class="card"><h2>Download</h2>
   <table class="list"><tbody>{% for t, n in counts.items() %}<tr><td translate="no">{{ t }}</td><td>{{ n }} {{ 'row' if n == 1 else 'rows' }}</td></tr>{% endfor %}</tbody></table>

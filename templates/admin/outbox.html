@@ -1,0 +1,17 @@
+{% extends "admin/base.html" %}
+{% block title %}E-mails{% endblock %}
+{% block content %}
+<h1>E-mails of the website</h1>
+<p class="lead">Password links, rate alerts and answers to messages. Test addresses (.example, .test …) are never sent to.</p>
+<p>{% if smtp %}<span class="badge good">Mail server is set</span>{% else %}<span class="badge warn">No mail server</span> <span class="small">E-mails are kept here only. To send them, set these Fly.io secrets:</span>
+  <span class="small" translate="no"><code>SMTP_HOST</code> <code>SMTP_PORT</code> <code>SMTP_USER</code> <code>SMTP_PASSWORD</code> <code>MAIL_FROM</code></span>{% endif %}</p>
+<section class="card" style="max-width:640px"><h2>Send a test e-mail</h2>
+  <form method="post" class="row-inline"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="ot" class="sr">To</label><input id="ot" name="to" type="email" class="inp" required placeholder="you@your-company.com"><button class="btn btn-light sm">Send</button></form></section>
+<section class="card"><table class="list">
+  <thead><tr><th scope="col">When</th><th scope="col">To</th><th scope="col">Subject</th><th scope="col">Kind</th><th scope="col">Status</th></tr></thead>
+  <tbody>{% for m in rows %}<tr><td class="small">{{ m.created_at[:16] }}</td><td translate="no">{{ m.to_addr }}</td>
+    <td><details><summary>{{ m.subject }}</summary><pre class="small mono" style="white-space:pre-wrap">{{ m.body }}</pre></details></td><td class="small">{{ m.kind }}</td>
+    <td><span class="badge {{ 'good' if m.status == 'sent' else ('bad' if m.status == 'failed' else '') }}">{{ m.status or 'waiting' }}</span>{% if m.error %}<br><span class="small muted">{{ m.error }}</span>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="5" class="muted">No e-mails yet.</td></tr>{% endfor %}</tbody></table></section>
+{% endblock %}

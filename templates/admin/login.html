@@ -18,6 +18,7 @@
       <div><label for="sPw">Password</label><input id="sPw" name="password" type="password" autocomplete="current-password" required></div>
     {% endif %}
     <button class="btn btn-primary">Sign in</button>
+    {% if not need_code %}<p class="small muted"><a href="{{ url_for('admin_forgot') }}">Forgotten password?</a></p>{% endif %}
   </form>
 </section></main>
 </body></html>

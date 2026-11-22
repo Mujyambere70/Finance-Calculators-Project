@@ -1,0 +1,14 @@
+{% extends "admin/login_base.html" if staff else "base.html" %}
+{% block title %}Forgotten password{% endblock %}
+{% block content %}
+<div class="wrap"><section class="card form-card">
+  <h1>Forgotten password</h1>
+  <p class="muted">Type the e-mail of your {{ 'staff ' if staff }}account. We send a link to choose a new password. The link works for one hour, once.</p>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div><label for="fEmail">E-mail</label><input id="fEmail" name="email" type="email" autocomplete="username" required autofocus></div>
+    <button class="btn btn-primary">Send the link</button>
+    <p class="small muted"><a href="{{ url_for('admin_login' if staff else 'login') }}">Back to sign in</a></p>
+  </form>
+</section></div>
+{% endblock %}

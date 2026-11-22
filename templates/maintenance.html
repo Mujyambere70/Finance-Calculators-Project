@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="{{ LANG }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>{{ CFG.site_name }}</title>
+<link rel="icon" href="{{ url_for('static', filename='img/favicon.png') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body style="--accent:{{ CFG.accent }}">
+<main class="wrap err-page" id="main">
+  <img src="{{ url_for('brand_logo') }}" alt="" width="72" height="72">
+  <h1>{{ CFG.site_name }}</h1>
+  <p class="lead">{{ CFG.maintenance_text }}</p>
+  <p class="small muted"><a href="{{ url_for('admin_login') }}">Staff sign-in</a></p>
+</main>
+</body>
+</html>

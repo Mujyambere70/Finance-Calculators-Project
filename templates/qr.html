@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}{{ label }} QR code{% endblock %}
+{% block accent %}--accent:#8b5cf6{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="calc-head">
+    <span class="ch-icon" aria-hidden="true">{{ icon }}</span>
+    <div><h1>QR code maker</h1><p class="muted">{{ n_categories }} kinds of QR codes: links, contacts, messages, social networks, places, events, payments and Wi-Fi. Change the colours, add your logo and a line of text, and download PNG, SVG, PDF or EPS.</p></div>
+  </div>
+
+  <div class="qr-layout">
+    <nav class="qr-cats card" aria-label="Kinds of QR codes">
+      <label for="qrFind" class="sr">Find a kind</label>
+      <input id="qrFind" class="inp" type="search" placeholder="Find a kind…" autocomplete="off">
+      {% for g_, items in GROUPS %}<div class="qr-group" data-group><b>{{ g_ }}</b>
+        {% for code, ic, lab in items %}<a href="{{ url_for('qr_page', category=code) }}" class="{{ 'on' if code == category }}" data-name="{{ lab|lower }} {{ code }}"><span aria-hidden="true">{{ ic }}</span> {{ lab }}</a>{% endfor %}
+      </div>{% endfor %}
+    </nav>
+
+    <section class="card qr-form-card">
+      <div class="card-head"><h2><span aria-hidden="true">{{ icon }}</span> {{ label }}</h2><span class="pill">{{ group }}</span></div>
+      <form id="qrForm" class="form" data-category="{{ category }}" autocomplete="off" novalidate>
+        <div class="qr-fields">
+        {% for f in fields %}
+          <div class="field {{ 'wide' if f.type in ('textarea', 'url') or loop.length == 1 }}" data-field="{{ f.name }}">
+            <label for="d_{{ f.name }}">{{ f.label }}{% if f.required %} <span aria-hidden="true" class="req">*</span>{% endif %}</label>
+            {% if f.type == 'textarea' %}<textarea id="d_{{ f.name }}" name="{{ f.name }}" rows="3" maxlength="1500" {{ 'required' if f.required }}>{{ values[f.name] }}</textarea>
+            {% elif f.type == 'choice' %}<select id="d_{{ f.name }}" name="{{ f.name }}">{% for v, lab in f.options %}<option value="{{ v }}" {{ 'selected' if v == values[f.name] }}>{{ lab }}</option>{% endfor %}</select>
+            {% elif f.type == 'calc' %}<select id="d_{{ f.name }}" name="{{ f.name }}">{% for k, c in calc_list.items() %}<option value="{{ k }}" {{ 'selected' if k == values[f.name] }}>{{ c.icon }} {{ c.title }}</option>{% endfor %}</select>
+            {% elif f.type == 'bool' %}<label class="check"><input type="checkbox" id="d_{{ f.name }}" name="{{ f.name }}" value="1" {{ 'checked' if values[f.name] in ('1', 'on', 'true') }}> Yes</label>
+            {% else %}<div class="input-wrap">{% if f.type == 'handle' %}<span class="pre">@</span>{% endif %}
+              <input id="d_{{ f.name }}" name="{{ f.name }}" value="{{ values[f.name] }}" {{ 'required' if f.required }}
+                type="{{ {'url': 'url', 'email': 'email', 'tel': 'tel', 'number': 'text', 'datetime': 'datetime-local'}.get(f.type, 'text') }}"
+                {% if f.type == 'number' %}inputmode="decimal"{% endif %} {% if f.type == 'url' %}placeholder="https://"{% endif %} maxlength="500"></div>{% endif %}
+            {% if f.help %}<span class="help">{{ f.help }}</span>{% endif %}
+            <span class="err"></span>
+          </div>
+        {% endfor %}
+        </div>
+
+        <details class="qr-style" open>
+          <summary>Look of the code</summary>
+          <div class="qr-fields">
+            <div class="field"><label for="s_dark">Colour</label><div class="input-wrap"><input type="color" id="s_dark" name="dark" value="{{ style.dark }}"></div></div>
+            <div class="field"><label for="s_light">Background</label><div class="input-wrap"><input type="color" id="s_light" name="light" value="{{ style.light }}"></div></div>
+            <div class="field"><label for="s_finder">Colour of the 3 corner squares</label><div class="input-wrap"><input type="color" id="s_finder" name="finder" value="{{ style.finder or style.dark }}"></div>
+              <label class="check small"><input type="checkbox" id="s_samefinder" {{ 'checked' if not style.finder }}> Same as the code</label></div>
+            <div class="field"><label for="s_level">Error correction</label>
+              <select id="s_level" name="level">{% for v, lab in [('l', 'Low (7 %)'), ('m', 'Medium (15 %)'), ('q', 'Quartile (25 %)'), ('h', 'High (30 %)')] %}<option value="{{ v }}" {{ 'selected' if v == style.level }}>{{ lab }}</option>{% endfor %}</select>
+              <span class="help">With a logo, High is used.</span></div>
+            <div class="field"><label for="s_scale">Size of one dot (pixels)</label><div class="input-wrap"><input type="number" id="s_scale" name="scale" min="2" max="30" value="{{ style.scale }}"></div></div>
+            <div class="field"><label for="s_border">Quiet zone (dots)</label><div class="input-wrap"><input type="number" id="s_border" name="border" min="0" max="10" value="{{ style.border }}"></div></div>
+            <div class="field wide"><label for="s_label">Text under the code (optional)</label><div class="input-wrap"><input id="s_label" name="label" maxlength="40" value="{{ style.label }}" placeholder="Scan me"></div></div>
+            <div class="field"><label class="check"><input type="checkbox" id="s_transparent" name="transparent" value="1" {{ 'checked' if style.transparent }}> Transparent background (PNG, SVG)</label></div>
+            <div class="field"><label for="qrLogo">Logo in the middle (PNG or JPG, 300 KB)</label><input type="file" id="qrLogo" accept="image/png,image/jpeg">
+              <button type="button" class="linkbtn small" id="qrLogoOff" hidden>Remove the logo</button></div>
+          </div>
+        </details>
+      </form>
+    </section>
+
+    <section class="card qr-out-card" aria-live="polite">
+      <div class="card-head"><h2>Your QR code</h2></div>
+      <div class="qr-out"><img id="qrImg" alt="QR code preview" hidden><p class="muted small" id="qrWait">Fill in the fields - the code appears here.</p></div>
+      <p class="small muted" id="qrInfo"></p>
+      <div class="qr-dl">
+        {% for fmt in ['png', 'svg', 'pdf', 'eps'] %}<button type="button" class="btn {{ 'btn-primary' if fmt == 'png' else 'btn-light' }} sm" data-fmt="{{ fmt }}" disabled>⬇ {{ fmt|upper }}</button>{% endfor %}
+      </div>
+      <details class="qr-text"><summary>Text inside the code</summary><pre id="qrText" class="mono small"></pre></details>
+      <form id="qrSave" class="qr-save">
+        <label for="qrName">Name</label>
+        <div class="row-inline"><input id="qrName" class="inp" maxlength="60" value="{{ name }}" placeholder="{{ label }}"><button class="btn btn-light sm" disabled>Save</button></div>
+      </form>
+      <p class="small muted">Test it with your phone camera before you print it.</p>
+    </section>
+  </div>
+
+  {% if category in ('url', 'text') %}
+  <section class="card qr-batch">
+    <h2>Many codes at once</h2>
+    <p class="muted small">One {{ 'link' if category == 'url' else 'text' }} a line, up to 100. You get a ZIP file with one PNG each and a list.</p>
+    <form method="post" action="{{ url_for('api_qr_batch') }}" class="stack" id="qrBatch">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="category" value="{{ category }}">
+      <label for="qrLines" class="sr">Lines</label>
+      <textarea id="qrLines" name="lines" rows="5" class="inp mono" placeholder="{{ 'https://example.org/menu\nhttps://example.org/prices' if category == 'url' else 'Table 1\nTable 2' }}"></textarea>
+      <div><button class="btn btn-primary sm">⬇ ZIP of PNG files</button></div>
+    </form>
+  </section>
+  {% endif %}
+
+  <section class="card qr-saved">
+    <div class="card-head"><h2>My saved QR codes</h2><span class="pill">{{ saved|length }}</span></div>
+    {% if saved %}<div class="table-wrap" tabindex="0" role="region" aria-label="My saved QR codes"><table class="table">
+      <thead><tr><th scope="col">Name</th><th scope="col">Kind</th><th scope="col">Saved</th><th scope="col"><span class="sr">Actions</span></th></tr></thead>
+      <tbody>{% for q in saved %}{% set c = CATS.get(q.category) %}<tr>
+        <td><b>{{ q.name }}</b></td><td>{{ c[1] if c }} {{ c[2] if c else q.category }}</td><td class="small">{{ q.created_at[:16] }}</td>
+        <td class="nowrap">{% if c %}<a class="btn btn-light sm" href="{{ url_for('qr_page', category=q.category, load=q.id) }}">Open</a>{% endif %}
+          <form method="post" action="{{ url_for('qr_delete', qid=q.id) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-danger-ghost sm" data-confirm="Delete this QR code?">Delete</button></form></td>
+      </tr>{% endfor %}</tbody></table></div>
+    {% else %}<p class="muted small">Nothing saved yet. Make a code and press Save - it is kept with your calculations{% if not USER %} on this browser, or in your account when you sign in{% endif %}.</p>{% endif %}
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='qr.js') }}"></script>{% endblock %}

@@ -28,6 +28,12 @@
         </div>
         <button class="btn btn-primary">Add the alert</button>
       </form>
+      <form method="post" class="stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="email_alerts">
+        <input type="hidden" name="on" value="{{ '0' if USER.email_alerts else '1' }}">
+        <p class="small muted">E-mail when an alert fires: <b>{{ 'on' if USER.email_alerts else 'off' }}</b>.
+          <button class="linkbtn">{{ 'Switch off' if USER.email_alerts else 'Switch on' }}</button></p>
+      </form>
     </section>
     <section class="card">
       <h2>My details</h2>
@@ -69,6 +75,9 @@
       <h2>My data</h2>
       <p class="muted small">Download everything CalcWise keeps about you, or delete your account with all its calculations and alerts.</p>
       <p><a class="btn btn-light" href="{{ url_for('my_data') }}">⬇ Download my data (JSON)</a></p>
+      <form method="post" class="stack" data-confirm="Sign out on every phone and computer, also this one?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="sign_out_all">
+        <button class="btn btn-light">Sign out on every device</button></form>
       <form method="post" class="stack" data-confirm="Delete your account and all its calculations? This cannot be undone.">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="delete">
         <div><label for="dPw">Your password</label><input id="dPw" name="password" type="password" autocomplete="current-password" required></div>

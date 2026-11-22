@@ -20,7 +20,7 @@
             'savings-goal': [('monthly_saving', 'Save per month'), ('total_deposits', 'Total deposits')],
             'retirement': [('at_retirement', 'At retirement'), ('monthly_income', 'Monthly income')],
             'inflation': [('future_price', 'Future price'), ('purchasing_power', 'What the money will buy')],
-            'tax-rw': [('net', 'Net salary'), ('tax', 'Income tax')], 'tax-ru': [('net', 'Net salary'), ('tax', 'Income tax')]}[r.kind] %}
+            'tax': [('net', 'Net salary'), ('tax', 'Income tax')]}['tax' if r.kind.startswith('tax-') else r.kind] %}
         <div><small>{{ label }}</small><b class="{{ 'pct' if 'APR' in label else 'money' }}" data-value="{{ r.summary[key] }}">{{ r.summary[key] }}</b></div>
         {% endfor %}
       </div>

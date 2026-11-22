@@ -47,6 +47,9 @@ CALCS = {
             percent("tax_rate", "Tax on the interest (optional)", 0, "For example 15 % on bank interest. Paid once at the end.", "1"),
             percent("volatility", "Ups and downs per year (optional)", 0,
                     "0 = a fixed rate (a bank deposit). Shares often move 15-20 % a year; then you see a range.", "1"),
+            {"name": "model", "label": "Kind of ups and downs", "type": "select", "default": "normal", "show_if": "interest_type=compound",
+             "options": [("normal", "Normal (bell curve)"), ("fat", "Fat tails (more crashes and jumps)")],
+             "help": "Real markets have more big falls than a bell curve. 'Fat tails' plays them more often."},
         ],
         "explain": [
             ("Simple interest", "Interest is paid only on the money you put in: <code>A = P × (1 + r × t)</code>."),
@@ -208,6 +211,66 @@ CALCS = {
             ("Example", "6,000,000 a year: 2.4 M × 13 % + 2.6 M × 15 % + 1 M × 18 % = 882,000."),
         ],
     },
+    "tax-ke": {
+        "title": "Kenya salary tax (PAYE) calculator",
+        "short": "Tax Kenya",
+        "icon": "🇰🇪",
+        "color": "#b91c1c",
+        "tagline": "How much PAYE, NSSF, SHIF and housing levy do I pay, and what is my net salary?",
+        "tax": "KE",
+        "fields": [
+            money("amount", "Salary", 100000, "Gross pay before tax, or the net pay you want (choose below)."),
+            {"name": "amount_type", "label": "This amount is", "type": "segmented", "default": "gross",
+             "options": [("gross", "Gross (before tax)"), ("net", "Net (I want to receive)")]},
+            {"name": "period", "label": "Per", "type": "segmented", "default": "month",
+             "options": [("month", "Month"), ("year", "Year")]},
+        ],
+        "explain": [
+            ("Before tax", "NSSF, SHIF and the Affordable Housing Levy are taken off the salary first; PAYE is worked out on what is left."),
+            ("Personal relief", "KES 2,400 a month is taken off the tax of every resident employee."),
+            ("NSSF limit", "6 % of the salary, but at most KES 6,480 a month for you and the same for the employer (from February 2026)."),
+        ],
+    },
+    "tax-ug": {
+        "title": "Uganda salary tax (PAYE) calculator",
+        "short": "Tax Uganda",
+        "icon": "🇺🇬",
+        "color": "#ca8a04",
+        "tagline": "How much PAYE and NSSF do I pay under the 2026 rates, and what is my net salary?",
+        "tax": "UG",
+        "fields": [
+            money("amount", "Salary", 1000000, "Gross pay before tax, or the net pay you want (choose below)."),
+            {"name": "amount_type", "label": "This amount is", "type": "segmented", "default": "gross",
+             "options": [("gross", "Gross (before tax)"), ("net", "Net (I want to receive)")]},
+            {"name": "period", "label": "Per", "type": "segmented", "default": "month",
+             "options": [("month", "Month"), ("year", "Year")]},
+        ],
+        "explain": [
+            ("New bands from July 2026", "No tax up to UGX 335,000 a month, then 20 %, 25 % and 30 %; above UGX 10 million an extra 10 %."),
+            ("NSSF", "5 % of the gross salary from you and 10 % from the employer; it does not lower the PAYE."),
+            ("Example", "UGX 1,000,000: 15,000 + 18,750 + 30 % × 515,000 = 188,250 PAYE."),
+        ],
+    },
+    "tax-in": {
+        "title": "India income tax calculator (new regime)",
+        "short": "Tax India",
+        "icon": "🇮🇳",
+        "color": "#ea580c",
+        "tagline": "How much income tax and cess do I pay in the new regime, and what is my take-home pay?",
+        "tax": "IN",
+        "fields": [
+            money("amount", "Salary", 1500000, "Gross pay before tax, or the net pay you want (choose below)."),
+            {"name": "amount_type", "label": "This amount is", "type": "segmented", "default": "gross",
+             "options": [("gross", "Gross (before tax)"), ("net", "Net (I want to receive)")]},
+            {"name": "period", "label": "Per", "type": "segmented", "default": "year",
+             "options": [("month", "Month"), ("year", "Year")]},
+        ],
+        "explain": [
+            ("Standard deduction", "INR 75,000 of a salary is not taxed."),
+            ("No tax up to 12 lakh", "If the taxable income is INR 12 lakh or less, the section 87A rebate removes the tax. Just above it, marginal relief keeps the tax below the extra income."),
+            ("Cess", "4 % health and education cess is added to the tax."),
+        ],
+    },
 }
 
 
@@ -264,4 +327,6 @@ SUMMARY = {
     "employee_contributions": ("Your contributions", "m"), "employer_contributions": ("Employer contributions", "m"),
     "employer_cost": ("Cost to the employer", "m"), "marginal_rate": ("Top rate (marginal)", "%"),
     "net_year": ("Net per year", "m"), "tax_year": ("Tax per year", "m"), "gross_year": ("Gross per year", "m"),
+    "taxable": ("Taxable income", "m"), "deduction": ("Standard deduction", "m"), "before_tax": ("Taken off before tax", "m"),
+    "relief": ("Personal relief", "m"), "rebate": ("Rebate (87A)", "m"), "cess": ("Cess", "m"),
 }

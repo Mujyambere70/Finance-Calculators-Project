@@ -59,12 +59,28 @@ def catalog(lang):
         if not value:
             continue
         if re.search(r"\{\d\}", key):
-            rx = "^" + re.sub(r"\\\{(\d)\\\}", r"(?P<g\1>.+?)", re.escape(key)) + "$"
+            seen = set()
+
+            def hole(m, seen=seen):                       # the same {1} twice: the second must be the same text
+                n = m.group(1)
+                if n in seen:
+                    return f"(?P=g{n})"
+                seen.add(n)
+                return f"(?P<g{n}>.+?)"
+            rx = "^" + re.sub(r"\\\{(\d)\\\}", hole, re.escape(key)) + "$"
             patterns.append((re.compile(rx, re.S), value))
         else:
             exact[key] = value
     patterns.sort(key=lambda p: -len(p[0].pattern))          # longest (most specific) first
     return exact, patterns
+
+
+_overrides = lambda lang: {}                    # set by the app: translations changed by the staff (version 3)
+
+
+def set_overrides(source):
+    global _overrides
+    _overrides = source
 
 
 def translate_text(text, lang=None):
@@ -76,16 +92,27 @@ def translate_text(text, lang=None):
     lead = text[:len(text) - len(text.lstrip())]
     tail = text[len(text.rstrip()):]
     key = " ".join(text.split())
+    own = _overrides(lang)
+    if key in own:
+        return lead + own[key] + tail
     if key in exact:
         return lead + exact[key] + tail
     for rx, value in patterns:
         m = rx.match(key)
         if m:
             out = value
-            for name, part in m.groupdict().items():
-                out = out.replace("{" + name[1:] + "}", exact.get(part, part))
+            for name, part in m.groupdict().items():      # a part is shorter than the text: it may be a pattern too
+                out = out.replace("{" + name[1:] + "}", own.get(part) or exact.get(part) or translate_text(part, lang))
             return lead + out + tail
+    m = _ICON.match(key)                                   # "🇰🇪 Kenya salary tax" -> the icon stays, the words are translated
+    if m:
+        rest = translate_text(m.group(2), lang)
+        if rest != m.group(2):
+            return lead + m.group(1) + rest + tail
     return text
+
+
+_ICON = re.compile(r"^([^\w\s(\[\"'«]+\s+)(.*\w.*)$", re.S)
 
 
 def _translate_attr(m, lang):
@@ -98,7 +125,7 @@ def translate_html(page, lang):
     if lang == "en":
         return page
     exact, patterns = catalog(lang)
-    if not exact and not patterns:
+    if not exact and not patterns and not _overrides(lang):
         return page
     # scripts and styles are copied as they are (a "<" inside JavaScript must not look like a tag)
     pieces = _CODE.split(page)
@@ -145,4 +172,33 @@ def js_catalog(lang):
     if lang == "en" or not os.path.exists(path):
         return "{}"
     with open(path, encoding="utf-8") as f:
-        return json.dumps({k: v for k, v in json.load(f).items() if v}, ensure_ascii=False)
+        data = {k: v for k, v in json.load(f).items() if v}
+    data.update(_overrides(lang))
+    return json.dumps(data, ensure_ascii=False)
+
+
+# ------------------------------------------------------------------ names of currencies and countries (version 3)
+@lru_cache(maxsize=4096)
+def currency_name(code, lang="en"):
+    """'Rwandan franc' -> 'руандийский франк' / 'franc rwandais' (Unicode CLDR data of Babel)."""
+    from currencies import CURRENCY_LIST
+    english = next((c["name"] for c in CURRENCY_LIST if c["code"] == code), code)
+    if lang == "en":
+        return english
+    try:
+        from babel.numbers import get_currency_name
+        name = get_currency_name(code, locale=lang)
+    except Exception:
+        return english
+    return name if name and name != code else english
+
+
+@lru_cache(maxsize=4096)
+def country_name(iso2, english, lang="en"):
+    if lang == "en":
+        return english
+    try:
+        from babel import Locale
+        return Locale.parse(lang).territories.get(iso2.upper(), english)
+    except Exception:
+        return english

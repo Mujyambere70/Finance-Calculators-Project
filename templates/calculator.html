@@ -10,7 +10,7 @@
   </div>
 
   <div class="calc-grid">
-    <form class="card form" id="calcForm" data-kind="{{ kind }}" data-saved-id="{{ saved.id if saved else '' }}"
+    <form class="card form" id="calcForm" data-kind="{{ kind }}" data-fixed-currency="{{ tax_table.currency if tax_table else '' }}" data-saved-id="{{ saved.id if saved else '' }}"
           data-saved-name="{{ saved.name if saved else '' }}" novalidate>
       {% for f in calc.fields %}
         {% set v = values.get(f.name, '') %}

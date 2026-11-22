@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>{% block title %}Back office{% endblock %} · CalcWise</title>
+<title>{% block title %}Back office{% endblock %} · {{ CFG.site_name }}</title>
 <link rel="icon" href="{{ url_for('static', filename='img/favicon.png') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
@@ -11,13 +11,14 @@
 <a class="skip" href="#main">Skip to content</a>
 <div class="adm">
   <aside class="adm-side">
-    <a class="brand" href="{{ url_for('admin_home') }}"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="" width="28" height="28"><span translate="no">Calc<b>Wise</b></span></a>
+    <a class="brand" href="{{ url_for('admin_home') }}"><img src="{{ url_for('brand_logo') }}" alt="" width="28" height="28"><span translate="no">Calc<b>Wise</b></span></a>
     <nav aria-label="Back office">
       {% for ep, label in MENU %}<a class="m {{ 'on' if ACTIVE == ep }}" href="{{ url_for(ep) }}">{{ label }}{% if ep == 'admin_messages' and NEW_MSGS %}<span class="badge warn">{{ NEW_MSGS }}</span>{% endif %}</a>{% endfor %}
       <a class="m" href="{{ url_for('index') }}" target="_blank" rel="noopener">Open the website ↗</a>
     </nav>
-    <div class="who">{{ STAFF.name }}<br>{{ ROLES[STAFF.role] }}<br>
-      <a href="{{ url_for('admin_me') }}">My password &amp; 2-step sign-in</a>
+    <div class="who">{% if STAFF.photo %}<img class="avatar" src="{{ url_for('admin_photo', sid=STAFF.id) }}" alt="">{% else %}<span class="avatar" aria-hidden="true">{{ STAFF.name[:1] }}</span>{% endif %}
+      {{ STAFF.name }}<br>{{ STAFF.job_title or ROLES[STAFF.role] }}<br style="clear:both">
+      <a href="{{ url_for('admin_me') }}">My profile, password &amp; 2-step sign-in</a>
       <form method="post" action="{{ url_for('admin_logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="linkbtn">Sign out</button></form></div>
   </aside>
   <main class="adm-main" id="main">

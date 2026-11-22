@@ -1,10 +1,19 @@
-# fly.toml app configuration file generated for calcwise on 2026-10-31T21:54:15+07:00
-#
-# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
-#
+# Fly.io settings for CalcWise (version 3).
+# The data lives in Neon PostgreSQL. Type these in your own terminal (never paste them in a chat or a file):
+#     fly secrets set DATABASE_URL="postgresql://..." --app calcwise
+#     fly secrets set ADMIN_EMAIL="you@yourmail" ADMIN_PASSWORD="a-long-password" --app calcwise
+# Optional: fly secrets set OXR_APP_ID="..." (Open Exchange Rates, hourly rates)
+# Optional (version 3, e-mail): fly secrets set SMTP_HOST="smtp-relay.brevo.com" SMTP_PORT="587" SMTP_USER="..." SMTP_PASSWORD="..." MAIL_FROM="no-reply@your-domain" --app calcwise
+# Without SMTP_* the e-mails stay in the back office outbox (Admin -> E-mails).
 
 app = 'calcwise'
 primary_region = 'sin'
+
+[build]
+
+[env]
+  PORT = '8080'
+  CALCWISE_DEMO = '0'
 
 [http_service]
   internal_port = 8080
@@ -14,7 +23,14 @@ primary_region = 'sin'
   min_machines_running = 0
   processes = ['app']
 
+  [[http_service.checks]]
+    grace_period = '20s'
+    interval = '30s'
+    method = 'GET'
+    timeout = '5s'
+    path = '/health'
+
 [[vm]]
   memory = '512mb'
+  cpu_kind = 'shared'
   cpus = 1
-  memory_mb = 512

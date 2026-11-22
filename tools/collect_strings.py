@@ -51,10 +51,10 @@ def texts_of_page(page):
 
 def code_messages():
     out = []
-    py = re.compile(r'(?:StoreError|CalcError|GenError|SciError|\bT)\(\s*(?:"[a-z_:]+",\s*)?(f?)"((?:[^"\\]|\\.)+)"')
+    py = re.compile(r'(?:StoreError|CalcError|GenError|SciError|QRError|\bT|\bdone)\(\s*(?:"[a-z_:]+",\s*)?(f?)"((?:[^"\\]|\\.)+)"')
     js = re.compile(r"\bT\(\s*'((?:[^'\\]|\\.)+)'")
     for name in sorted(os.listdir(HERE)):
-        if name.endswith(".py") and name not in ("admin.py", "demo_data.py"):
+        if name.endswith(".py") and name != "demo_data.py":
             src = open(os.path.join(HERE, name), encoding="utf-8").read()
             for f, text in py.findall(src):
                 if f:
@@ -70,6 +70,17 @@ def code_messages():
             out += re.findall(r"(?:title|label|name):\s*'([A-Z][^']+)'", src)
     from forms import SUMMARY
     out += [v[0] for v in SUMMARY.values()]
+    import qrcodes                                                     # version 3: QR kinds, fields, help
+    out += qrcodes.GROUPS
+    for group, icon, label, fields in qrcodes.CATEGORIES.values():
+        out.append(label)
+        for f in fields:
+            out += [f["label"], f["help"]] + [o[1] for o in f["options"]]
+    from store import SITE_SETTINGS, TAX_RULES
+    for group, label, typ, default, help_ in SITE_SETTINGS.values():
+        out += [group, label, help_]
+    for label, meaning in TAX_RULES.values():
+        out += [label, meaning]
     from calculators import calculate as calc
     from taxes import income_tax
     from store import DEFAULT_TAXES
@@ -113,12 +124,21 @@ def crawl():
 
     tok = lambda c: re.search(r'name="csrf-token" content="([^"]+)"', c.get("/").get_data(as_text=True)).group(1)
     c = app.test_client()
+    import qrcodes
     walk(c, ["/", "/faq", "/contact", "/status", "/developers", "/login", "/register", "/compare/bond", "/compare/investment",
-             "/compare/savings-goal", "/compare/retirement", "/generators/qr", "/error-page-404"], "/", 120)
+             "/compare/savings-goal", "/compare/retirement", "/generators/qr", "/error-page-404", "/forgot", "/admin/forgot",
+             "/admin/login"] + [f"/qr/{k}" for k in qrcodes.CATEGORIES] + ["/what-if/" + k for k in
+             ("investment", "bond", "loan", "savings-goal", "retirement", "inflation")], "/", 220)
     t = tok(c)
     c.post("/login", data={"csrf_token": t, "email": "demo@calcwise.example", "password": "demo2026"})
     seen.discard("/saved")
     walk(c, ["/account", "/saved"], "/account", 10)
+    a = app.test_client()                                              # version 3: the back office is translated too
+    t = tok(a)
+    a.post("/admin/login", data={"csrf_token": t, "email": "admin@calcwise.example", "password": "admin2026"})
+    uid = app.accounts.users()[0]["id"]
+    walk(a, ["/admin", "/admin/me", "/admin/settings", "/admin/translations", "/admin/outbox", "/admin/qr", "/admin/saved",
+             f"/admin/users/{uid}", "/admin/staff/2", "/admin/taxes/KE", "/admin/taxes/IN"], "/admin", 160)
     return found
 
 

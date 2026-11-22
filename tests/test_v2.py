@@ -109,7 +109,7 @@ class TestTaxes(unittest.TestCase):
         for bad in ("", "100 10\n50 20", "abc 1", "100 150", "above 10\n200 20"):
             with self.assertRaises(StoreError):
                 parse_bands(bad)
-        self.assertEqual(parse_contributions("RSSB pension; 6; 6"), [["RSSB pension", 6, 6]])
+        self.assertEqual(parse_contributions("RSSB pension; 6; 6"), [["RSSB pension", 6, 6, None, False]])  # v3: cap, before tax
         with self.assertRaises(StoreError):
             parse_contributions("x; 90; 1")
 

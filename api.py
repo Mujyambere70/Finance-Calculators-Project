@@ -5,7 +5,7 @@ Other programs (a bank website, a spreadsheet, a mobile app) can use the same ma
 
     GET  /api/v1/calculators            every calculator and its fields
     POST /api/v1/calc/<kind>            JSON body with the fields  ->  the full result
-    GET  /api/v1/tax/<RW|RU>?amount=    income tax in one line
+    GET  /api/v1/tax/<RW|RU|KE|UG|IN>?amount=    income tax in one line
     GET  /api/v1/rates                  today's exchange rates (base USD)
     GET  /api/openapi.json              the description of all this (OpenAPI 3.0) - see /developers
 
@@ -58,8 +58,8 @@ def register(app, store, calcs, run, fx):
 
     @app.route("/api/v1/tax/<country>")
     def api_v1_tax(country):
-        kind = {"RW": "tax-rw", "RU": "tax-ru"}.get(country.upper())
-        if not kind:
+        kind = "tax-" + country.lower()
+        if kind not in calcs() or calcs()[kind]["hidden"]:
             return cors(jsonify(error=T("Unknown tax table."))), 404
         result, errors = run(kind, {k: request.args[k] for k in ("amount", "amount_type", "period") if request.args.get(k)})
         if errors:
@@ -99,9 +99,9 @@ def register(app, store, calcs, run, fx):
                     "responses": {"200": {"description": "summary, sentence, schedule and chart data"}, "400": err,
                                   "429": {"description": "Too many requests"}}}},
                 "/api/v1/tax/{country}": {"get": {
-                    "summary": "Income tax for Rwanda (RW) or Russia (RU)",
+                    "summary": "Income tax for Rwanda (RW), Russia (RU), Kenya (KE), Uganda (UG) or India (IN)",
                     "parameters": [
-                        {"name": "country", "in": "path", "required": True, "schema": {"type": "string", "enum": ["RW", "RU"]}},
+                        {"name": "country", "in": "path", "required": True, "schema": {"type": "string", "enum": sorted(k[4:].upper() for k in kinds if k.startswith("tax-"))}},
                         {"name": "amount", "in": "query", "required": True, "schema": {"type": "number"}},
                         {"name": "amount_type", "in": "query", "schema": {"type": "string", "enum": ["gross", "net"]}},
                         {"name": "period", "in": "query", "schema": {"type": "string", "enum": ["month", "year"]}}],

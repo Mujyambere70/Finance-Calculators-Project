@@ -1,5 +1,5 @@
 """
-taxes.py - income tax calculators for Rwanda and Russia (version 2).
+taxes.py - income tax calculators for Rwanda, Russia, Kenya, Uganda and India (versions 2 and 3).
 
 The tax tables are NOT written in the code: they live in the database (table tax_tables) and the site
 editor changes them in the back office when the law changes. This file only does the maths:
@@ -39,20 +39,53 @@ def marginal_rate(income, bands):
 
 
 def _one(gross, table, per_year):
-    """Everything for one gross amount. per_year = how many tax periods the amount covers in a year."""
-    period_income = gross
-    if table["period"] == "year" and per_year == 12:            # monthly salary, yearly tax table (Russia)
-        tax_year, rows = progressive(gross * 12, table["bands"])
-        tax = tax_year / 12
-    elif table["period"] == "month" and per_year == 1:          # yearly salary, monthly tax table (Rwanda)
-        tax_month, rows = progressive(gross / 12, table["bands"])
-        tax = tax_month * 12
+    """Everything for one gross amount. per_year = how many tax periods the amount covers in a year (12 or 1).
+
+    Version 3 adds the rules of more countries:
+      contributions [name, employee %, employer %, highest amount a table period, taken off before tax]
+      rules: relief (off the tax), deduction (off the income), rebate_limit + marginal_relief, cess % (on the tax)
+    """
+    rules = table.get("rules") or {}
+    if table["period"] == "year" and per_year == 12:          # monthly salary, yearly tax table (Russia, India)
+        k = 12
+    elif table["period"] == "month" and per_year == 1:        # yearly salary, monthly tax table (Rwanda, Kenya)
+        k = 1 / 12
     else:
-        tax, rows = progressive(period_income, table["bands"])
-    employee = [(n, gross * a / 100) for n, a, _ in table["contributions"]]
-    employer = [(n, gross * b / 100) for n, _, b in table["contributions"]]
+        k = 1
+    employee, employer, before_tax = [], [], 0.0
+    for row in table["contributions"]:
+        name, a, b = row[0], row[1], row[2]
+        cap = row[3] if len(row) > 3 else None
+        before = row[4] if len(row) > 4 else False
+        cap_here = None if cap is None else cap / k                 # the highest amount in the period of the salary
+        e, r = gross * a / 100, gross * b / 100
+        if cap_here is not None:
+            e, r = min(e, cap_here), min(r, cap_here)
+        employee.append((name, e))
+        employer.append((name, r))
+        if before:
+            before_tax += e
+    income = gross * k                                            # in the period of the tax table
+    deduction = min(income, float(rules.get("deduction", 0) or 0))
+    taxable = max(0.0, income - before_tax * k - deduction)
+    tax_t, rows = progressive(taxable, table["bands"])
+    rebate = 0.0
+    limit = rules.get("rebate_limit")
+    if limit:
+        if taxable <= limit:
+            rebate = tax_t
+        elif rules.get("marginal_relief") and tax_t > taxable - limit:
+            rebate = tax_t - (taxable - limit)                    # the tax never takes more than the income above the limit
+    tax_t -= rebate
+    relief = min(tax_t, float(rules.get("relief", 0) or 0))
+    tax_t -= relief
+    cess = tax_t * float(rules.get("cess", 0) or 0) / 100
+    tax_t += cess
+    tax = tax_t / k
     net = gross - tax - sum(v for _, v in employee)
-    return tax, rows, employee, employer, net
+    extra = {"taxable": taxable / k, "deduction": deduction / k, "before_tax": before_tax, "relief": relief / k,
+             "rebate": rebate / k, "cess": cess / k}
+    return tax, rows, employee, employer, net, extra
 
 
 def income_tax(data, table):
@@ -72,12 +105,12 @@ def income_tax(data, table):
         gross = round(hi, 2)
     else:
         gross = amount
-    tax, rows, employee, employer, net = _one(gross, table, per_year)
+    tax, rows, employee, employer, net, extra = _one(gross, table, per_year)
     yearly = 12 if period == "month" else 1
-    band_income = gross * 12 if table["period"] == "year" and period == "month" else \
-        gross / 12 if table["period"] == "month" and period == "year" else gross
-    contributions = [{"name": n, "employee": r2(e), "employer": r2(er)}
-                     for (n, e), (_, er) in zip(employee, employer)]
+    k = 12 if table["period"] == "year" and period == "month" else 1 / 12 if table["period"] == "month" and period == "year" else 1
+    band_income = extra["taxable"] * k
+    contributions = [{"name": n, "employee": r2(e), "employer": r2(er), "before_tax": bool(row[4]) if len(row) > 4 else False}
+                     for (n, e), (_, er), row in zip(employee, employer, table["contributions"])]
     return {
         "summary": {
             "gross": r2(gross), "tax": r2(tax), "net": r2(net),
@@ -88,10 +121,32 @@ def income_tax(data, table):
             "marginal_rate": marginal_rate(band_income, table["bands"]),
             "net_year": r2(net * yearly), "tax_year": r2(tax * yearly), "gross_year": r2(gross * yearly),
             "period": period,
+            **used_rules(table, extra),
         },
         "sentence": "From a gross salary of {gross} you pay {tax} income tax and receive {net}.",
         "schedule": rows,
         "contributions": contributions,
         "table": {"name": table["name"], "valid_from": table["valid_from"], "source": table["source"],
-                  "period": table["period"], "currency": table["currency"]},
+                  "period": table["period"], "currency": table["currency"], "rules": table.get("rules") or {}},
     }
+
+
+def used_rules(table, extra):
+    """Only the lines this country's table uses: Kenya shows its relief, India its deduction, rebate and cess,
+    Rwanda none of them (a row of zeros would only confuse)."""
+    rules = table.get("rules") or {}
+    before = any(len(c) > 4 and c[4] for c in table.get("contributions", []))
+    out = {}
+    if before or rules.get("deduction"):
+        out["taxable"] = r2(extra["taxable"])
+    if rules.get("deduction"):
+        out["deduction"] = r2(extra["deduction"])
+    if before:
+        out["before_tax"] = r2(extra["before_tax"])
+    if rules.get("relief"):
+        out["relief"] = r2(extra["relief"])
+    if rules.get("rebate_limit"):
+        out["rebate"] = r2(extra["rebate"])
+    if rules.get("cess"):
+        out["cess"] = r2(extra["cess"])
+    return out

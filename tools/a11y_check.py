@@ -1,5 +1,5 @@
 """
-tools/a11y_check.py - accessibility audit of CalcWise with axe-core (version 2).
+tools/a11y_check.py - accessibility audit of CalcWise with axe-core (version 3).
 
     npm pack axe-core@4.10.2 && tar xzf axe-core-4.10.2.tgz         (once, outside the project)
     python tools/a11y_check.py path/to/package/axe.min.js [report.json]
@@ -28,13 +28,17 @@ PAGES = [("guest", u) for u in ("/", "/calculator/investment", "/calculator/bond
                                 "/calculator/tax-rw", "/calculator/tax-ru", "/compare/loan", "/compare/investment",
                                 "/converter", "/scientific", "/generators", "/generators/password", "/generators/qr",
                                 "/saved", "/about", "/faq", "/contact", "/status", "/developers", "/page/privacy",
-                                "/login", "/register")] + \
+                                "/login", "/register", "/calculator/tax-ke", "/calculator/tax-ug", "/calculator/tax-in",
+                                "/qr", "/qr/vcard", "/qr/wifi", "/qr/event", "/qr/epc", "/what-if/loan", "/what-if/investment",
+                                "/forgot", "/admin/forgot")] + \
         [("user", u) for u in ("/account", "/saved")] + \
         [("admin", u) for u in ("/admin", "/admin/texts", "/admin/pages", "/admin/pages/privacy", "/admin/faq",
                                 "/admin/faq/1", "/admin/notices", "/admin/calculators", "/admin/calculators/bond",
                                 "/admin/taxes", "/admin/taxes/RW", "/admin/messages", "/admin/rates", "/admin/usage",
-                                "/admin/users", "/admin/staff", "/admin/backup", "/admin/audit", "/admin/me")] + \
-        [("guest-ru", u) for u in ("/", "/calculator/tax-ru")] + [("guest-fr", u) for u in ("/", "/faq")]
+                                "/admin/users", "/admin/staff", "/admin/backup", "/admin/audit", "/admin/me",
+                                "/admin/settings", "/admin/translations", "/admin/outbox", "/admin/qr", "/admin/saved",
+                                "/admin/users/1", "/admin/staff/2", "/admin/taxes/IN")] + \
+        [("guest-ru", u) for u in ("/", "/calculator/tax-ru")] + [("guest-fr", u) for u in ("/", "/faq", "/qr/whatsapp")]
 USERS = {"user": ("/login", "demo@calcwise.example", "demo2026"), "admin": ("/admin/login", "admin@calcwise.example", "admin2026")}
 
 

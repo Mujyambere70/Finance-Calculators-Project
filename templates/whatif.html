@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}What if? {{ calc.title }}{% endblock %}
+{% block accent %}--accent:{{ calc.color }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="calc-head">
+    <span class="ch-icon" aria-hidden="true">📈</span>
+    <div><h1>What if?</h1><p class="muted">Change one value step by step and see how the answer moves - for example the interest rate from 10 % to 20 %, or the loan from 3 to 10 years.</p></div>
+  </div>
+  <nav class="wi-tabs" aria-label="Calculators">
+    {% for k in KINDS %}<a class="btn {{ 'btn-primary' if k == kind else 'btn-light' }} sm" href="{{ url_for('what_if', kind=k) }}">{{ CALCS[k].icon }} {{ CALCS[k].title }}</a>{% endfor %}
+  </nav>
+  <div class="wi-grid">
+    <form class="card form" id="wiForm" data-kind="{{ kind }}" data-main="{{ MAIN[kind] }}" data-summary='{{ SUMMARY|tojson }}' novalidate>
+      <h2>{{ calc.title }}</h2>
+      {% for f in calc.fields %}{% if f.name not in KINDS[kind] %}<input type="hidden" name="{{ f.name }}" value="{{ values[f.name] }}" data-input>{% endif %}{% endfor %}
+      <div class="field"><label for="wiField">Value to change</label>
+        <select id="wiField" name="field">{% for f in fields %}<option value="{{ f.name }}" data-now="{{ values[f.name] }}">{{ f.label }}</option>{% endfor %}</select></div>
+      <div class="row2">
+        <div class="field"><label for="wiFrom">From</label><div class="input-wrap"><input id="wiFrom" name="from" inputmode="decimal"></div><span class="err"></span></div>
+        <div class="field"><label for="wiTo">To</label><div class="input-wrap"><input id="wiTo" name="to" inputmode="decimal"></div><span class="err"></span></div>
+      </div>
+      <details><summary>Starting values</summary>
+        {% for f in fields %}<div class="field"><label for="wv_{{ f.name }}">{{ f.label }}</label>
+          <div class="input-wrap"><input id="wv_{{ f.name }}" name="{{ f.name }}" value="{{ values[f.name] }}" inputmode="decimal" data-input></div></div>{% endfor %}
+      </details>
+      <div class="field"><label for="wiOut">Answer to show</label><select id="wiOut"></select></div>
+      <div class="form-actions"><button class="btn btn-primary">Show</button>
+        <a class="btn btn-light" href="{{ url_for('calculator', kind=kind) }}">Open the calculator</a></div>
+    </form>
+    <section class="card" aria-live="polite">
+      <div class="card-head"><h2 id="wiTitle">Result</h2></div>
+      <div class="wi-chart" id="wiChart"><p class="muted">Press Show.</p></div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Table of results"><table class="table" id="wiTable"><thead></thead><tbody></tbody></table></div>
+      <p class="small muted">13 points between "from" and "to". Investment uses the plain line (no random years). Estimates for planning - not financial advice.</p>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='whatif.js') }}"></script>{% endblock %}

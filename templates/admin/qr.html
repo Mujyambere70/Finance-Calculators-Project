@@ -1,0 +1,16 @@
+{% extends "admin/base.html" %}
+{% block title %}QR codes{% endblock %}
+{% block content %}
+<h1>QR codes</h1><p class="lead">{{ CATS|length }} kinds in {{ GROUPS|length }} groups. Switch off the kinds visitors should not see. Numbers: codes made in the last 90 days and codes saved now.</p>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <section class="card"><div class="set-row"><div><label class="t" for="qc">Default colour of new codes</label></div><div><input id="qc" type="color" name="color" value="{{ color }}"></div></div></section>
+  {% for g_ in GROUPS %}<section class="card"><h2>{{ g_ }}</h2><table class="list qr-admin">
+    <thead><tr><th scope="col">On</th><th scope="col">Kind</th><th scope="col">Code</th><th scope="col">Made</th><th scope="col">Saved</th><th scope="col"><span class="sr">Open</span></th></tr></thead><tbody>
+    {% for code, (grp, icon, label, fields) in CATS.items() if grp == g_ %}<tr>
+      <td><input type="checkbox" name="on" value="{{ code }}" {{ 'checked' if code not in off }} aria-label="{{ label }}" {{ 'disabled' if STAFF.role != 'admin' }}></td>
+      <td>{{ icon }} {{ label }}</td><td class="small mono" translate="no">{{ code }}</td><td>{{ made.get(code, 0) }}</td><td>{{ saved.get(code, 0) }}</td>
+      <td>{% if code not in off %}<a href="{{ url_for('qr_page', category=code) }}" target="_blank" rel="noopener">Open ↗</a>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></section>{% endfor %}
+  {% if STAFF.role == 'admin' %}<p><button class="btn btn-primary btn-lg">Save</button></p>{% else %}<p class="muted">Only administrators can switch kinds on or off.</p>{% endif %}
+</form>
+{% endblock %}

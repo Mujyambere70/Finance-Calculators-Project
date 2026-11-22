@@ -1,0 +1,232 @@
+Dashboard	Панель	Tableau de bord
+Website texts	Тексты сайта	Textes du site
+Pages	Страницы	Pages
+FAQ	Вопросы и ответы	FAQ
+Notices	Объявления	Annonces
+Tax tables	Налоговые таблицы	Barèmes d'impôt
+Translations	Переводы	Traductions
+Usage	Использование	Utilisation
+Accounts	Аккаунты	Comptes
+Saved data	Сохранённые данные	Données enregistrées
+Staff	Сотрудники	Équipe
+Settings	Настройки	Paramètres
+E-mails	Письма	E-mails
+Backup	Резервная копия	Sauvegarde
+Audit log	Журнал действий	Journal d'audit
+Open the website ↗	Открыть сайт ↗	Ouvrir le site ↗
+Administrator	Администратор	Administrateur
+Website editor	Редактор сайта	Éditeur du site
+My profile, password & 2-step sign-in	Мой профиль, пароль и двухэтапный вход	Mon profil, mot de passe et connexion en 2 étapes
+Hello {0}. Everything on the website can be changed from the menu on the left.	Здравствуйте, {0}. Всё на сайте можно изменить через меню слева.	Bonjour {0}. Tout le site se modifie depuis le menu à gauche.
+Calculations (30 days)	Расчёты (30 дней)	Calculs (30 jours)
+Rate alerts	Уведомления о курсе	Alertes de taux
+New messages	Новые сообщения	Nouveaux messages
+Pages · questions	Страницы · вопросы	Pages · questions
+Most used (30 days)	Самое популярное (30 дней)	Les plus utilisés (30 jours)
+All numbers	Все цифры	Tous les chiffres
+No calculations yet.	Пока нет расчётов.	Pas encore de calculs.
+Inbox	Входящие	Boîte de réception
+Last changes	Последние изменения	Derniers changements
+Signed in	Вход выполнен	Connecté
+No errors. 🎉	Ошибок нет. 🎉	Aucune erreur. 🎉
+No errors.	Ошибок нет.	Aucune erreur.
+Server errors	Ошибки сервера	Erreurs du serveur
+My profile	Мой профиль	Mon profil
+My details	Мои данные	Mes informations
+last sign-in {0}	последний вход {0}	dernière connexion {0}
+since {0}	с {0}	depuis le {0}
+e.g. Content manager	например, контент-менеджер	par ex. Responsable du contenu
+E-mail (used to sign in)	E-mail (для входа)	E-mail (pour se connecter)
++250 7xx xxx xxx	+250 7xx xxx xxx	+250 7xx xxx xxx
+Language of the back office	Язык панели управления	Langue de l'administration
+Present password (only to change the e-mail)	Текущий пароль (только для смены e-mail)	Mot de passe actuel (seulement pour changer l'e-mail)
+My notes (only I and other administrators see them)	Мои заметки (видим только я и другие администраторы)	Mes notes (vues seulement par moi et les autres administrateurs)
+Save my details	Сохранить мои данные	Enregistrer mes informations
+My photo	Моё фото	Ma photo
+PNG, JPG, WEBP or GIF (3 MB at most). It is cut to a square of 256 pixels.	PNG, JPG, WEBP или GIF (не больше 3 МБ). Обрезается до квадрата 256 пикселей.	PNG, JPG, WEBP ou GIF (3 Mo au maximum). Elle est coupée en un carré de 256 pixels.
+Upload	Загрузить	Envoyer
+Remove my photo	Удалить моё фото	Retirer ma photo
+Again	Ещё раз	Encore
+Change	Изменить	Changer
+Present password	Текущий пароль	Mot de passe actuel
+Recommended for every staff member. Scan with an authenticator app and type the code.	Рекомендуется каждому сотруднику. Отсканируйте приложением-аутентификатором и введите код.	Recommandé pour chaque membre de l'équipe. Scannez avec une appli d'authentification et tapez le code.
+Devices	Устройства	Appareils
+Lost a phone, or signed in on a shared computer? This signs you out everywhere, also here.	Потеряли телефон или входили с чужого компьютера? Это выведет вас везде, и здесь тоже.	Téléphone perdu, ou connexion sur un ordinateur partagé ? Ceci vous déconnecte partout, ici aussi.
+Sign out on every device?	Выйти на всех устройствах?	Se déconnecter sur tous les appareils ?
+Your details were saved.	Ваши данные сохранены.	Vos informations sont enregistrées.
+Your photo was saved.	Ваше фото сохранено.	Votre photo est enregistrée.
+Your photo was removed.	Ваше фото удалено.	Votre photo a été retirée.
+Please choose a picture.	Выберите картинку.	Choisissez une image.
+The picture is too big (3 MB at most).	Картинка слишком большая (не больше 3 МБ).	L'image est trop grande (3 Mo au maximum).
+Please choose a PNG, JPG, WEBP or GIF picture.	Выберите картинку PNG, JPG, WEBP или GIF.	Choisissez une image PNG, JPG, WEBP ou GIF.
+Settings of the website	Настройки сайта	Paramètres du site
+Name, logo, colour, languages, accounts, limits, maintenance, reports, e-mails and QR codes. Changes work at once and are written in the audit log.	Название, логотип, цвет, языки, аккаунты, лимиты, техработы, отчёты, письма и QR-коды. Изменения работают сразу и записываются в журнал.	Nom, logo, couleur, langues, comptes, limites, maintenance, rapports, e-mails et codes QR. Les changements marchent tout de suite et sont notés dans le journal.
+Brand	Бренд	Marque
+Website name	Название сайта	Nom du site
+Shown in the title of every page, the PDF reports and e-mails.	Показывается в заголовке каждой страницы, в PDF-отчётах и письмах.	Affiché dans le titre de chaque page, les rapports PDF et les e-mails.
+Logo (PNG or JPG)	Логотип (PNG или JPG)	Logo (PNG ou JPG)
+Square picture; it is made 256 x 256. Empty = the CalcWise logo.	Квадратная картинка; приводится к 256 x 256. Пусто = логотип CalcWise.	Image carrée ; elle est mise en 256 x 256. Vide = le logo CalcWise.
+Present logo	Текущий логотип	Logo actuel
+Remove (use the CalcWise logo)	Удалить (логотип CalcWise)	Retirer (logo CalcWise)
+Main colour	Основной цвет	Couleur principale
+Buttons and links of the pages without their own colour.	Кнопки и ссылки страниц без своего цвета.	Boutons et liens des pages sans couleur propre.
+Description for search engines	Описание для поисковиков	Description pour les moteurs de recherche
+Line at the very bottom	Строка в самом низу	Ligne tout en bas
+Empty = '(c) year CalcWise'.	Пусто = «(c) год CalcWise».	Vide = « (c) année CalcWise ».
+Contact	Контакты	Contact
+Phone number shown on the contact page	Телефон на странице контактов	Téléphone affiché sur la page contact
+Address shown on the contact page	Адрес на странице контактов	Adresse affichée sur la page contact
+Social links (one per line: name | https://...)	Соцсети (по одной в строке: название | https://...)	Réseaux sociaux (un par ligne : nom | https://...)
+Optional.	По желанию.	Facultatif.
+Languages	Языки	Langues
+Language for new visitors	Язык для новых посетителей	Langue des nouveaux visiteurs
+Used when the browser does not ask for one.	Используется, если браузер не просит другой.	Utilisée quand le navigateur n'en demande pas.
+Languages visitors can choose	Языки, которые могут выбрать посетители	Langues au choix des visiteurs
+English is always on.	Английский включён всегда.	L'anglais est toujours activé.
+New visitors can make an account	Новые посетители могут создать аккаунт	Les nouveaux visiteurs peuvent créer un compte
+Most saved calculations per person	Максимум сохранённых расчётов на человека	Maximum de calculs enregistrés par personne
+Most rate alerts per account	Максимум уведомлений о курсе на аккаунт	Maximum d'alertes de taux par compte
+Most saved QR codes per person	Максимум сохранённых QR-кодов на человека	Maximum de codes QR enregistrés par personne
+Maintenance	Техработы	Maintenance
+Maintenance mode (visitors see a message, staff can work)	Режим техработ (посетители видят сообщение, сотрудники работают)	Mode maintenance (les visiteurs voient un message, l'équipe peut travailler)
+Message during maintenance	Сообщение во время техработ	Message pendant la maintenance
+CalcWise is being updated. Please come back in a few minutes.	CalcWise обновляется. Вернитесь через несколько минут.	CalcWise est en cours de mise à jour. Revenez dans quelques minutes.
+Limits	Лимиты	Limites
+API calls a minute per network	Вызовов API в минуту с одной сети	Appels API par minute et par réseau
+Sign-in attempts per network in 10 minutes	Попыток входа с одной сети за 10 минут	Tentatives de connexion par réseau en 10 minutes
+New accounts per network in an hour	Новых аккаунтов с одной сети в час	Nouveaux comptes par réseau en une heure
+Contact messages per network in an hour	Сообщений с одной сети в час	Messages de contact par réseau en une heure
+PDF reports a minute per network	PDF-отчётов в минуту с одной сети	Rapports PDF par minute et par réseau
+Exchange rates	Курсы валют	Taux de change
+Download new rates at most every (minutes)	Загружать новые курсы не чаще, чем раз в (минут)	Télécharger les nouveaux taux au plus toutes les (minutes)
+Reports	Отчёты	Rapports
+Text at the bottom of every PDF report	Текст внизу каждого PDF-отчёта	Texte en bas de chaque rapport PDF
+Results are estimates for planning - not financial advice.	Результаты - оценки для планирования, а не финансовый совет.	Les résultats sont des estimations pour planifier - pas un conseil financier.
+E-mail	E-mail	E-mail
+Sender name of e-mails	Имя отправителя писем	Nom de l'expéditeur des e-mails
+The mail server itself is set with SMTP_* secrets.	Сам почтовый сервер задаётся секретами SMTP_*.	Le serveur de mail lui-même se règle avec les secrets SMTP_*.
+Signature under every e-mail	Подпись под каждым письмом	Signature sous chaque e-mail
+The CalcWise team	Команда CalcWise	L'équipe CalcWise
+QR categories switched off (comma between codes)	Выключенные виды QR (коды через запятую)	Types de QR désactivés (virgule entre les codes)
+See the list on the QR codes page.	Список - на странице QR-кодов.	Voir la liste sur la page des codes QR.
+Easier on the QR codes page.	Удобнее на странице QR-кодов.	Plus facile sur la page des codes QR.
+Default colour of new QR codes	Цвет новых QR-кодов по умолчанию	Couleur par défaut des nouveaux codes QR
+Save the settings	Сохранить настройки	Enregistrer les paramètres
+Set on the server, not here	Задаётся на сервере, не здесь	Réglé sur le serveur, pas ici
+The database address, the secret key, the first administrator and the mail server are Fly.io secrets:	Адрес базы данных, секретный ключ, первый администратор и почтовый сервер - это секреты Fly.io:	L'adresse de la base de données, la clé secrète, le premier administrateur et le serveur de mail sont des secrets Fly.io :
+Keys and passwords are never shown on a web page.	Ключи и пароли никогда не показываются на веб-странице.	Les clés et mots de passe ne sont jamais affichés sur une page web.
+On	Вкл.	Activé
+Words of the interface	Слова интерфейса	Mots de l'interface
+Every button, label and message of the website in Russian and French.	Каждая кнопка, подпись и сообщение сайта на русском и французском.	Chaque bouton, libellé et message du site en russe et en français.
+Change one, and visitors see it at once. Empty = back to the built-in translation.	Измените - и посетители сразу это увидят. Пусто = встроенный перевод.	Changez-en un, et les visiteurs le voient tout de suite. Vide = retour à la traduction intégrée.
+{0} texts	{0} текстов	{0} textes
+{0} changed	изменено: {0}	{0} modifiés
+Search	Поиск	Rechercher
+Search in English or the translation	Поиск по английскому тексту или переводу	Rechercher en anglais ou dans la traduction
+Changed only	Только изменённые	Modifiés seulement
+English	Английский	Anglais
+Built-in translation	Встроенный перевод	Traduction intégrée
+Your text	Ваш текст	Votre texte
+Nothing found.	Ничего не найдено.	Rien trouvé.
+The first 60 are shown - search to find others.	Показаны первые 60 - используйте поиск для остальных.	Les 60 premiers sont affichés - cherchez pour trouver les autres.
+Translation saved. Visitors see it now.	Перевод сохранён. Посетители уже видят его.	Traduction enregistrée. Les visiteurs la voient maintenant.
+Keep the same {0} gaps as the English text.	Сохраните те же пропуски {0}, что в английском тексте.	Gardez les mêmes trous {0} que le texte anglais.
+Please choose Russian or French.	Выберите русский или французский.	Choisissez le russe ou le français.
+E-mails of the website	Письма сайта	E-mails du site
+Password links, rate alerts and answers to messages. Test addresses (.example, .test …) are never sent to.	Ссылки для пароля, уведомления о курсе и ответы на сообщения. На тестовые адреса (.example, .test …) письма не отправляются.	Liens de mot de passe, alertes de taux et réponses aux messages. Les adresses de test (.example, .test …) ne reçoivent jamais rien.
+Mail server is set	Почтовый сервер настроен	Le serveur de mail est réglé
+No mail server	Нет почтового сервера	Pas de serveur de mail
+E-mails are kept here only. To send them, set these Fly.io secrets:	Письма хранятся только здесь. Чтобы отправлять их, задайте эти секреты Fly.io:	Les e-mails sont seulement gardés ici. Pour les envoyer, réglez ces secrets Fly.io :
+Send a test e-mail	Отправить тестовое письмо	Envoyer un e-mail de test
+you@your-company.com	you@your-company.com	vous@votre-entreprise.com
+Send	Отправить	Envoyer
+When	Когда	Quand
+Status	Статус	Statut
+No e-mails yet.	Писем пока нет.	Pas encore d'e-mails.
+waiting	ожидает	en attente
+sent	отправлено	envoyé
+failed	ошибка	échec
+not sent (test address)	не отправлено (тестовый адрес)	non envoyé (adresse de test)
+kept (no mail server)	сохранено (нет почтового сервера)	gardé (pas de serveur de mail)
+This is a test e-mail from the back office.	Это тестовое письмо из панели управления.	Ceci est un e-mail de test de l'administration.
+Test e-mail: {0}	Тестовое письмо: {0}	E-mail de test : {0}
+{0} kinds in {1} groups. Switch off the kinds visitors should not see. Numbers: codes made in the last 90 days and codes saved now.	{0} видов в {1} группах. Выключите виды, которые посетители не должны видеть. Цифры: коды за последние 90 дней и сохранённые сейчас.	{0} types en {1} groupes. Désactivez les types que les visiteurs ne doivent pas voir. Chiffres : codes créés ces 90 derniers jours et codes enregistrés maintenant.
+Default colour of new codes	Цвет новых кодов по умолчанию	Couleur par défaut des nouveaux codes
+Code	Код	Code
+Made	Создано	Créés
+Open ↗	Открыть ↗	Ouvrir ↗
+Only administrators can switch kinds on or off.	Включать и выключать виды могут только администраторы.	Seuls les administrateurs peuvent activer ou désactiver les types.
+QR settings saved.	Настройки QR сохранены.	Paramètres QR enregistrés.
+Saved data of visitors	Сохранённые данные посетителей	Données enregistrées des visiteurs
+Calculations and QR codes kept by visitors (with or without an account). Tick and delete what is old or wrong. The newest 500 are shown.	Расчёты и QR-коды посетителей (с аккаунтом и без). Отметьте и удалите старое или ошибочное. Показаны 500 последних.	Calculs et codes QR gardés par les visiteurs (avec ou sans compte). Cochez et supprimez ce qui est vieux ou faux. Les 500 plus récents sont affichés.
+All	Все	Tous
+Calculations	Расчёты	Calculs
+Choose	Выбрать	Choisir
+Choose {0}	Выбрать {0}	Choisir {0}
+Owner	Владелец	Propriétaire
+Changed	Изменено	Modifié
+visitor without account	посетитель без аккаунта	visiteur sans compte
+Nothing saved.	Ничего не сохранено.	Rien d'enregistré.
+Delete the ticked ones	Удалить отмеченные	Supprimer les cochés
+Delete the ticked calculations?	Удалить отмеченные расчёты?	Supprimer les calculs cochés ?
+Delete the ticked QR codes?	Удалить отмеченные QR-коды?	Supprimer les codes QR cochés ?
+{0} deleted.	Удалено: {0}.	{0} supprimé(s).
+← Accounts	← Аккаунты	← Comptes
+← Staff	← Сотрудники	← Équipe
+Details	Данные	Informations
+Language	Язык	Langue
+Currency	Валюта	Devise
+E-mail when a rate alert fires	E-mail при срабатывании уведомления о курсе	E-mail quand une alerte de taux se déclenche
+Note (only staff see it)	Заметка (видят только сотрудники)	Note (vue seulement par l'équipe)
+Switch the account off	Выключить аккаунт	Désactiver le compte
+Switch the account on	Включить аккаунт	Activer le compte
+Switch off this account?	Выключить этот аккаунт?	Désactiver ce compte ?
+Password and sign-in	Пароль и вход	Mot de passe et connexion
+Set the password	Задать пароль	Définir le mot de passe
+Send a link to choose a password	Отправить ссылку для выбора пароля	Envoyer un lien pour choisir un mot de passe
+Two-step sign-in:	Двухэтапный вход:	Connexion en 2 étapes :
+Remove 2-step sign-in	Убрать двухэтапный вход	Retirer la connexion en 2 étapes
+Remove two-step sign-in (lost phone)?	Убрать двухэтапный вход (потерян телефон)?	Retirer la connexion en 2 étapes (téléphone perdu) ?
+Saved calculations	Сохранённые расчёты	Calculs enregistrés
+Delete this calculation?	Удалить этот расчёт?	Supprimer ce calcul ?
+None.	Нет.	Aucun.
+reached {0}	достигнуто {0}	atteint le {0}
+Saved QR codes	Сохранённые QR-коды	Codes QR enregistrés
+Delete the account	Удалить аккаунт	Supprimer le compte
+Deletes the account, its saved calculations, alerts and QR codes.	Удаляет аккаунт, его сохранённые расчёты, уведомления и QR-коды.	Supprime le compte, ses calculs enregistrés, alertes et codes QR.
+Type this e-mail to confirm:	Введите этот e-mail для подтверждения:	Tapez cet e-mail pour confirmer :
+E-mail of the account	E-mail аккаунта	E-mail du compte
+Delete for good	Удалить навсегда	Supprimer pour de bon
+Account updated.	Аккаунт обновлён.	Compte mis à jour.
+Account not found.	Аккаунт не найден.	Compte introuvable.
+New password set. The person is signed out everywhere.	Новый пароль задан. Человек вышел на всех устройствах.	Nouveau mot de passe défini. La personne est déconnectée partout.
+A link to choose a new password was put in the outbox.	Ссылка для выбора нового пароля помещена в исходящие.	Un lien pour choisir un nouveau mot de passe a été mis dans la boîte d'envoi.
+Two-step sign-in is off for this account.	Двухэтапный вход для этого аккаунта выключен.	La connexion en 2 étapes est désactivée pour ce compte.
+The person is signed out on every device.	Человек вышел на всех устройствах.	La personne est déconnectée sur tous les appareils.
+Deleted.	Удалено.	Supprimé.
+Type the e-mail of the account to delete it.	Введите e-mail аккаунта, чтобы удалить его.	Tapez l'e-mail du compte pour le supprimer.
+The account and all its data were deleted.	Аккаунт и все его данные удалены.	Le compte et toutes ses données ont été supprimés.
+Details and role	Данные и роль	Informations et rôle
+Role	Роль	Rôle
+Active (can sign in)	Активен (может входить)	Actif (peut se connecter)
+active	активен	actif
+switched off	выключен	désactivé
+Notes	Заметки	Notes
+Photo	Фото	Photo
+Photo of {0}	Фото: {0}	Photo de {0}
+New photo (empty = remove the photo)	Новое фото (пусто = удалить фото)	Nouvelle photo (vide = retirer la photo)
+Save the photo	Сохранить фото	Enregistrer la photo
+Photo saved.	Фото сохранено.	Photo enregistrée.
+Photo removed.	Фото удалено.	Photo retirée.
+The audit log keeps what this person did. The last administrator cannot be deleted.	Журнал сохраняет, что делал этот человек. Последнего администратора удалить нельзя.	Le journal garde ce que cette personne a fait. Le dernier administrateur ne peut pas être supprimé.
+Delete this staff member	Удалить этого сотрудника	Supprimer ce membre de l'équipe
+Delete {0} from the staff?	Удалить {0} из сотрудников?	Retirer {0} de l'équipe ?
+Staff member deleted.	Сотрудник удалён.	Membre de l'équipe supprimé.
+you	вы	vous
+This e-mail is already used by another account.	Этот e-mail уже используется другим аккаунтом.	Cet e-mail est déjà utilisé par un autre compte.
+Please type a phone number with digits only, e.g. +250788123456.	Введите номер телефона только цифрами, например +250788123456.	Tapez un numéro de téléphone en chiffres seulement, par ex. +250788123456.
+Type your present password to change your e-mail.	Введите текущий пароль, чтобы сменить e-mail.	Tapez votre mot de passe actuel pour changer votre e-mail.
+You cannot delete your own staff account.	Нельзя удалить свой собственный служебный аккаунт.	Vous ne pouvez pas supprimer votre propre compte d'équipe.
+The last administrator cannot be deleted.	Последнего администратора удалить нельзя.	Le dernier administrateur ne peut pas être supprimé.
+The two new passwords are not the same.	Два новых пароля не совпадают.	Les deux nouveaux mots de passe ne sont pas identiques.
+The website needs a name.	У сайта должно быть название.	Le site a besoin d'un nom.

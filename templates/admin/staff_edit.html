@@ -1,0 +1,38 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ s_.name }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('admin_staff') }}">← Staff</a></p>
+<h1>{{ s_.name }}</h1><p class="lead"><span translate="no">{{ s_.email }}</span> · <span>{{ ROLES[s_.role] }}</span> · <span>{{ 'active' if s_.active else 'switched off' }}</span> · <span>last sign-in {{ (s_.last_login or '—')[:16] }}</span></p>
+<div class="adm-grid">
+  <section class="card"><h2>Details and role</h2>
+    <form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="details">
+      <div class="row2"><div><label for="sn">Name</label><input id="sn" name="name" value="{{ s_.name }}" maxlength="80" required></div>
+        <div><label for="sj">Job title</label><input id="sj" name="job_title" value="{{ s_.job_title or '' }}" maxlength="80"></div></div>
+      <div class="row2"><div><label for="se">E-mail</label><input id="se" name="email" type="email" value="{{ s_.email }}" maxlength="120" required></div>
+        <div><label for="sp">Phone</label><input id="sp" name="phone" type="tel" value="{{ s_.phone or '' }}" maxlength="25"></div></div>
+      <div class="row2"><div><label for="sr">Role</label><select id="sr" name="role">{% for r, lab in ROLES.items() %}<option value="{{ r }}" {{ 'selected' if r == s_.role }}>{{ lab }}</option>{% endfor %}</select></div>
+        <div><label for="sl">Language</label><select id="sl" name="lang">{% for code, name in LANGS.items() %}<option value="{{ code }}" {{ 'selected' if code == (s_.lang or 'en') }}>{{ name }}</option>{% endfor %}</select></div></div>
+      <label class="check"><input type="checkbox" name="active" value="1" {{ 'checked' if s_.active }}> Active (can sign in)</label>
+      <div><label for="sno">Notes</label><textarea id="sno" name="notes" maxlength="500" rows="3">{{ s_.notes or '' }}</textarea></div>
+      <button class="btn btn-primary">Save</button></form></section>
+  <section class="card"><h2>Photo</h2>
+    <p>{% if s_.photo %}<img class="avatar big" src="{{ url_for('admin_photo', sid=s_.id) }}" alt="Photo of {{ s_.name }}">{% else %}<span class="avatar big" aria-hidden="true">{{ s_.name[:1] }}</span>{% endif %}</p>
+    <form method="post" enctype="multipart/form-data" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="photo">
+      <div><label for="sph">New photo (empty = remove the photo)</label><input id="sph" name="photo" type="file" accept="image/*"></div>
+      <button class="btn btn-light">Save the photo</button></form></section>
+  <section class="card"><h2>Password and sign-in</h2>
+    <form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="password">
+      <div class="row2"><div><label for="np1">New password</label><input id="np1" name="password" type="password" autocomplete="new-password" required></div>
+        <div><label for="np2">Again</label><input id="np2" name="password2" type="password" autocomplete="new-password" required></div></div>
+      <button class="btn btn-light">Set the password</button></form>
+    <form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="reset_link">
+      <button class="btn btn-light">Send a link to choose a password</button></form>
+    <p class="small">Two-step sign-in: <b>{{ 'on' if s_.totp_secret else 'off' }}</b></p>
+    <div class="row-inline">
+      {% if s_.totp_secret %}<form method="post" class="mini-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="no_2fa"><button class="btn btn-light sm" data-confirm="Remove two-step sign-in (lost phone)?">Remove 2-step sign-in</button></form>{% endif %}
+      <form method="post" class="mini-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="sign_out"><button class="btn btn-light sm">Sign out on every device</button></form></div></section>
+  <section class="card danger-zone"><h2>Delete</h2>
+    <p class="muted small">The audit log keeps what this person did. The last administrator cannot be deleted.</p>
+    <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="delete"><button class="btn btn-danger-ghost" data-confirm="Delete {{ s_.name }} from the staff?">Delete this staff member</button></form></section>
+</div>
+{% endblock %}

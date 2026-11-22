@@ -1,5 +1,5 @@
 /* CalcWise service worker: static files from the cache, pages from the network (cache as fallback). */
-const CACHE = 'calcwise-v2';
+const CACHE = 'calcwise-v3';
 const SHELL = ['/', '/static/style.css', '/static/app.js', '/static/conv.js', '/static/sci.js', '/static/gen.js',
   '/static/compare.js', '/static/img/logo.png', '/static/img/favicon.png'];
 

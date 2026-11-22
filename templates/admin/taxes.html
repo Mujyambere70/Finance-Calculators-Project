@@ -7,7 +7,7 @@
   <p class="small muted">Valid from {{ t.valid_from }} · bands per {{ t.period }} · {{ t.currency }}</p>
   <table class="list"><thead><tr><th scope="col">Up to</th><th scope="col">Rate</th></tr></thead><tbody>
     {% for up, rate in t.bands %}<tr><td>{{ '{:,.0f}'.format(up) if up is not none else 'above' }}</td><td>{{ rate }} %</td></tr>{% endfor %}</tbody></table>
-  {% if t.contributions %}<p class="small">Contributions: {% for n, a, b in t.contributions %}{{ n }} {{ a }} % + {{ b }} % employer{% if not loop.last %}; {% endif %}{% endfor %}</p>{% endif %}
+  {% if t.contributions %}<p class="small">Contributions: {% for c in t.contributions %}{{ c[0] }} {{ c[1] }} % + {{ c[2] }} % employer{% if c[3] %} (max {{ '{:,}'.format(c[3]) }}){% endif %}{% if c[4] %}, before tax{% endif %}{% if not loop.last %}; {% endif %}{% endfor %}</p>{% endif %}
   {% if t.source %}<p class="small"><a href="{{ t.source }}" target="_blank" rel="noopener">Official source ↗</a></p>{% endif %}
 </section>{% endfor %}</div>
 {% endblock %}

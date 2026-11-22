@@ -1,0 +1,51 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ u.name }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('admin_users') }}">← Accounts</a></p>
+<h1>{{ u.name }}</h1><p class="lead"><span translate="no">{{ u.email }}</span> · <span>since {{ u.created_at[:10] }}</span> · <span>last sign-in {{ (u.last_login or '—')[:16] }}</span> ·
+  {% if u.disabled %}<span class="badge bad">Off</span>{% else %}<span class="badge good">On</span>{% endif %}</p>
+<div class="adm-grid">
+  <section class="card"><h2>Details</h2>
+    <form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="details">
+      <div class="row2"><div><label for="un">Name</label><input id="un" name="name" value="{{ u.name }}" maxlength="80" required></div>
+        <div><label for="ue">E-mail</label><input id="ue" name="email" type="email" value="{{ u.email }}" maxlength="120" required></div></div>
+      <div class="row2"><div><label for="ul">Language</label><select id="ul" name="lang">{% for code, name in LANGS.items() %}<option value="{{ code }}" {{ 'selected' if code == u.lang }}>{{ name }}</option>{% endfor %}</select></div>
+        <div><label for="uc">Currency</label><select id="uc" name="currency" translate="no">{% for c in CURRENCIES %}<option {{ 'selected' if c == u.currency }}>{{ c }}</option>{% endfor %}</select></div></div>
+      <label class="check"><input type="checkbox" name="email_alerts" value="1" {{ 'checked' if u.email_alerts }}> E-mail when a rate alert fires</label>
+      <div><label for="un2">Note (only staff see it)</label><textarea id="un2" name="admin_note" maxlength="500" rows="3">{{ u.admin_note or '' }}</textarea></div>
+      <button class="btn btn-primary">Save</button></form>
+    <form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="toggle">
+      <button class="btn btn-light" {% if not u.disabled %}data-confirm="Switch off this account?"{% endif %}>{{ 'Switch the account on' if u.disabled else 'Switch the account off' }}</button></form></section>
+  <section class="card"><h2>Password and sign-in</h2>
+    <form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="password">
+      <div class="row2"><div><label for="up1">New password</label><input id="up1" name="password" type="password" autocomplete="new-password" required></div>
+        <div><label for="up2">Again</label><input id="up2" name="password2" type="password" autocomplete="new-password" required></div></div>
+      <button class="btn btn-light">Set the password</button></form>
+    <form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="reset_link">
+      <button class="btn btn-light">Send a link to choose a password</button></form>
+    <p class="small">Two-step sign-in: <b>{{ 'on' if u.totp_secret else 'off' }}</b></p>
+    <div class="row-inline">
+      {% if u.totp_secret %}<form method="post" class="mini-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="no_2fa"><button class="btn btn-light sm" data-confirm="Remove two-step sign-in (lost phone)?">Remove 2-step sign-in</button></form>{% endif %}
+      <form method="post" class="mini-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="sign_out"><button class="btn btn-light sm">Sign out on every device</button></form></div></section>
+</div>
+<section class="card"><h2>Saved calculations · {{ saved|length }}</h2>
+  {% if saved %}<table class="list"><thead><tr><th scope="col">Name</th><th scope="col">Calculator</th><th scope="col">Changed</th><th scope="col"><span class="sr">Delete</span></th></tr></thead><tbody>
+  {% for r in saved %}<tr><td>{{ r.name }}</td><td>{{ calcs[r.kind].short if r.kind in calcs else r.kind }}</td><td class="small">{{ r.updated_at[:16] }}</td>
+    <td><form method="post" class="mini-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="del_saved"><input type="hidden" name="sid" value="{{ r.id }}"><button class="linkbtn" data-confirm="Delete this calculation?">Delete</button></form></td></tr>{% endfor %}
+  </tbody></table>{% else %}<p class="muted">None.</p>{% endif %}</section>
+<div class="adm-grid">
+<section class="card"><h2>Rate alerts · {{ alerts|length }}</h2>
+  {% if alerts %}<table class="list"><tbody>{% for a in alerts %}<tr><td translate="no">1 {{ a.src }} {{ a.direction }} {{ a.target }} {{ a.dst }}</td><td class="small">{{ 'reached ' + a.triggered_at[:16] if a.triggered_at else 'waiting' }}</td>
+    <td><form method="post" class="mini-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="del_alert"><input type="hidden" name="aid" value="{{ a.id }}"><button class="linkbtn">Delete</button></form></td></tr>{% endfor %}</tbody></table>
+  {% else %}<p class="muted">None.</p>{% endif %}</section>
+<section class="card"><h2>Saved QR codes · {{ qrs|length }}</h2>
+  {% if qrs %}<table class="list"><tbody>{% for q in qrs %}<tr><td>{{ q.name }}</td><td class="small">{{ q.category }}</td>
+    <td><form method="post" class="mini-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="del_qr"><input type="hidden" name="qid" value="{{ q.id }}"><button class="linkbtn">Delete</button></form></td></tr>{% endfor %}</tbody></table>
+  {% else %}<p class="muted">None.</p>{% endif %}</section>
+</div>
+<section class="card danger-zone"><h2>Delete the account</h2>
+  <p class="muted small">Deletes the account, its saved calculations, alerts and QR codes.</p><p class="small">Type this e-mail to confirm: <code translate="no">{{ u.email }}</code></p>
+  <form method="post" class="stack" style="max-width:420px"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="delete">
+    <div><label for="ucf">E-mail of the account</label><input id="ucf" name="confirm" autocomplete="off" required></div>
+    <button class="btn btn-danger-ghost">Delete for good</button></form></section>
+{% endblock %}

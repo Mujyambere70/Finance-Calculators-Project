@@ -7,8 +7,11 @@
 <section class="card"><h2>By day · {{ '{:,}'.format(use.total) }} in total</h2>
   <div class="days" role="img" aria-label="Uses per day">{% for d, n in use.by_day.items() %}<i style="height:{{ (n / top * 100)|round(1) }}%" title="{{ d }}: {{ n }}"></i>{% endfor %}</div>
   <p class="small muted">{{ use.by_day|length }} days with use</p></section>
+<section class="card"><h2>Unique visitors · {{ '{:,}'.format(vtotal) }}</h2>
+  <div class="days" role="img" aria-label="Visitors per day">{% for d, n in visitors.items() %}<i style="height:{{ (n / vtop * 100)|round(1) }}%" title="{{ d }}: {{ n }}"></i>{% endfor %}</div>
+  <p class="small muted">One a browser a day. Only a one-way code is kept, never the IP address.</p></section>
 <section class="card"><h2>By tool</h2>
   {% set mx = (use.by_kind.values()|list or [1])|max %}
-  {% for k, n in use.by_kind.items() %}<div class="hbar"><span>{{ calcs[k].short if k in calcs else k }}</span><i style="width:{{ (n / mx * 70)|round(1) }}%"></i>{{ n }}</div>{% else %}<p class="muted">Nothing yet.</p>{% endfor %}</section>
+  {% for k, n in use.by_kind.items() %}<div class="hbar"><span>{{ KIND(k) }}</span><i style="width:{{ (n / mx * 70)|round(1) }}%"></i>{{ n }}</div>{% else %}<p class="muted">Nothing yet.</p>{% endfor %}</section>
 </div>
 {% endblock %}

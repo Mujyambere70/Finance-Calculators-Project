@@ -1,5 +1,5 @@
 """
-CalcWise - finance calculators web app (Flask), version 2.
+CalcWise - finance calculators web app (Flask), version 3.
 
 Run:  pip install -r requirements.txt
       python app.py      ->  http://127.0.0.1:5000        back office: /admin
@@ -9,8 +9,13 @@ and draws the answer, the chart and the schedule. Version 2 adds: the website ma
 free accounts so saved calculations follow you, tax calculators for Rwanda and Russia, a comparison of two
 plans, a range of outcomes for investments, an inflation calculator, PDF reports, a QR code made on the
 server, rate alerts, English / Russian / French, a public API with limits, a status page and PostgreSQL.
+Version 3 adds: site settings, maintenance mode, forgotten-password links, e-mail (mailer.py), the QR code maker
+with 37 kinds (qrcodes.py), What if?, tax for Kenya, Uganda and India, unique visitors, and a back office where the
+administrator manages everything, also his own profile.
 """
 
+import base64
+import hashlib
 import json
 import logging
 import os
@@ -31,6 +36,8 @@ from forms import CURRENCIES, CURRENCY_GROUPS, CURRENCY_INFO, CURRENCY_LOCALES, 
 from generators import (EMAIL_TYPES, PASSPORT_FORMATS, GenError, generate, phonenumbers as PHONE_LIB,
                         totp_state, totp_verify)
 from i18n import T
+import mailer
+import qrcodes
 from pdfreport import calc_pdf
 from rates import RatesUnavailable, RateService
 from scientific import SciError, convert, evaluate
@@ -39,7 +46,7 @@ from taxes import income_tax
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 OWNER_COOKIE = "cw_owner"
-VERSION = "2.0"
+VERSION = "3.0"
 LIMITS = {"api": (120, 60), "login": (10, 600), "register": (5, 3600), "contact": (5, 3600), "pdf": (20, 60)}
 CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
        "font-src 'self' https://fonts.gstatic.com; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; "
@@ -59,8 +66,23 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
                       SESSION_COOKIE_SECURE=os.environ.get("FLY_APP_NAME") is not None,
                       MAX_CONTENT_LENGTH=2 * 1024 * 1024)
     acc = Accounts(store)
+    i18n.set_overrides(store.ui_overrides)               # translations changed by the staff (version 3)
     fx = RateService(store.db, **({"fetch": rate_fetch} if rate_fetch else {}))
-    fx.on_new_rates = acc.check_alerts
+    if "FX_TTL" not in os.environ:                    # the administrator chooses it on the Settings page
+        fx.ttl = store.site_int("rates_minutes") * 60
+
+    def alerts_fired(rates):
+        """New rates arrived: mark the alerts that crossed their target and e-mail their owners (version 3)."""
+        for a in acc.check_alerts(rates):
+            u = acc.user(a["user_id"])
+            if u and u.get("email_alerts", 1) and not u["disabled"]:
+                body = i18n.translate_text("Your rate alert was reached: 1 {0} = {1} {2} ({3} {4}).", u["lang"])
+                body = body.replace("{0}", a["src"]).replace("{1}", f"{a['last_rate']:,.4f}").replace("{2}", a["dst"]) \
+                    .replace("{3}", i18n.translate_text(a["direction"], u["lang"])).replace("{4}", f"{a['target']:,.4f}")
+                mailer.send(store, u["email"], i18n.translate_text("Rate alert", u["lang"]) + f": {a['src']} → {a['dst']}", body, "alert")
+        return True
+
+    fx.on_new_rates = alerts_fired
     app.store, app.accounts, app.fx = store, acc, fx
 
     demo = (os.environ.get("CALCWISE_DEMO", "1") != "0") if demo is None else demo
@@ -76,6 +98,7 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
 
     def limited(kind):
         n, seconds = LIMITS[kind]
+        n = store.site_int("limit_" + kind) if "limit_" + kind in store.site() else n   # set on the Settings page
         return not store.rate_ok(f"{kind}:{client_ip()}", n, seconds)
 
     def calcs():
@@ -98,8 +121,8 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
     def current_user():
         if "user" not in g:
             g.user = acc.user(session["uid"]) if session.get("uid") else None
-            if g.user and g.user["disabled"]:
-                session.pop("uid", None)
+            if g.user and (g.user["disabled"] or session.get("uv", 1) != g.user.get("session_ver", 1)):
+                session.pop("uid", None)                 # switched off, or "sign out everywhere" was used
                 g.user = None
         return g.user
 
@@ -113,10 +136,12 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
             g.owner_cookie = secrets.token_hex(16)
         user = current_user()
         g.owner = owner_of(user["id"]) if user else g.owner_cookie
+        on = store.site("langs_enabled").split(",")
         lang = session.get("lang") or (user["lang"] if user else None)
         if not lang:
-            lang = request.accept_languages.best_match(list(LANGS)) or "en"
-        g.lang = lang if lang in LANGS else "en"
+            lang = request.accept_languages.best_match(on) or store.site("default_lang") or "en"
+        g.lang = lang if lang in LANGS and lang in on else "en"
+        g.staff_here = bool(session.get("staff_id"))
         if "csrf" not in session:
             session["csrf"] = secrets.token_hex(16)
         if request.method == "POST" and not request.path.startswith("/api/v1/"):
@@ -127,6 +152,13 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
                 abort(400)
         if request.path.startswith("/api/") and request.path not in ("/api/rates", "/api/openapi.json") and limited("api"):
             return jsonify(error=T("Too many requests. Please wait a minute.")), 429
+        free = request.path.startswith(("/admin", "/static", "/health", "/brand", "/i18n", "/lang"))
+        if store.site("maintenance") and not free and not g.staff_here:          # maintenance mode (version 3)
+            if request.path.startswith("/api/"):
+                return jsonify(error=store.site("maintenance_text")), 503
+            return render_template("maintenance.html", text=store.site("maintenance_text")), 503
+        if request.method == "GET" and not free and not request.path.startswith("/api/"):   # unique visitors a day, no personal data
+            store.count_visitor(hashlib.sha256((g.owner_cookie + app.config["SECRET_KEY"][:8]).encode()).hexdigest()[:20])
 
     @app.after_request
     def after(resp):
@@ -139,8 +171,8 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
         resp.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
         if app.config["SESSION_COOKIE_SECURE"]:
             resp.headers["Strict-Transport-Security"] = "max-age=31536000"
-        if resp.mimetype == "text/html" and g.get("lang", "en") != "en" and not resp.direct_passthrough \
-                and not request.path.startswith("/admin"):          # the back office is in English
+        if resp.mimetype == "text/html" and g.get("lang", "en") != "en" and not resp.direct_passthrough:
+            # version 3: the back office is translated too
             resp.set_data(i18n.translate_html(resp.get_data(as_text=True), g.lang))
         return resp
 
@@ -149,13 +181,18 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
         with store.connect() as con:
             n = con.execute("SELECT COUNT(*) FROM saved WHERE owner = ?", (g.owner,)).fetchone()[0]
         texts = store.texts(g.lang)
-        return {"CALCS": visible_calcs(), "ALL_CALCS": calcs(), "CURRENCIES": CURRENCIES,
+        cfg = store.site()
+        return {"CFG": cfg, "SOCIAL": store.social_links(), "LANGS_ON": {k: v for k, v in LANGS.items() if k in cfg["langs_enabled"].split(",")},
+                "QR_ON": len([c for c in cfg["qr_categories_off"].split(",") if c.strip() in qrcodes.CATEGORIES]) < len(qrcodes.CATEGORIES),
+                "cur_name": lambda code: i18n.currency_name(code, g.lang),
+                "country_name": lambda code, name: i18n.country_name(code, name, g.lang), "CALCS": visible_calcs(), "ALL_CALCS": calcs(), "CURRENCIES": CURRENCIES,
                 "CURRENCY_GROUPS": CURRENCY_GROUPS, "CURRENCY_LOCALES": CURRENCY_LOCALES,
                 "csrf_token": session.get("csrf", ""), "saved_count": n, "year": datetime.now().year,
                 "SITE": texts, "LANG": g.lang, "LANGS": LANGS, "USER": current_user(),
                 "NOTICES": store.notices(g.lang), "FOOTER_PAGES": [p for p in store.pages(True) if p["in_footer"]],
                 "DEFAULT_CURRENCY": (current_user() or {}).get("currency") or texts.get("default_currency", "RWF"),
-                "COMPARABLE": COMPARABLE, "VERSION": VERSION, "T": T}
+                "COMPARABLE": COMPARABLE, "VERSION": VERSION, "T": T,
+                "TAX_KINDS": [k for k in calcs() if k.startswith("tax-")]}
 
     # ---------------------------------------------------------------- pages
     @app.route("/")
@@ -164,7 +201,7 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
 
     @app.route("/lang/<code>")
     def set_lang(code):
-        if code in LANGS:
+        if code in LANGS and code in store.site("langs_enabled").split(","):
             session["lang"] = code
             user = current_user()
             if user:
@@ -236,7 +273,8 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
 
     @app.route("/converter")
     def converter():
-        return render_template("converter.html", INFO=CURRENCY_INFO, PAIRS=store.quick_pairs())
+        info = {k: dict(v, name=i18n.currency_name(k, g.lang)) for k, v in CURRENCY_INFO.items()}
+        return render_template("converter.html", INFO=info, PAIRS=store.quick_pairs())
 
     @app.route("/scientific")
     def scientific():
@@ -351,6 +389,9 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
     def register():
         if current_user():
             return redirect(url_for("account"))
+        if not store.site("registration_open"):
+            flash(T("New accounts are closed for now. You can still use every calculator."), "error")
+            return redirect(url_for("login"))
         if request.method == "POST":
             if limited("register"):
                 flash(T("Too many new accounts from this network. Please try again later."), "error")
@@ -361,7 +402,7 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
                 flash(T(str(e)), "error")
                 return render_template("register.html", form=request.form), 400
             session.clear()
-            session["uid"], session["csrf"] = uid, secrets.token_hex(16)
+            session["uid"], session["csrf"], session["uv"] = uid, secrets.token_hex(16), 1
             flash(T("Welcome! Your account is ready.") + (" " + T("{0} saved calculation(s) moved into it.", moved) if moved else ""), "success")
             return redirect(url_for("account"))
         return render_template("register.html", form={})
@@ -389,6 +430,7 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
             lang = session.get("lang")
             session.clear()
             session["uid"], session["csrf"] = user["id"], secrets.token_hex(16)
+            session["uv"] = user.get("session_ver", 1)
             if lang:
                 session["lang"] = lang
             flash(T("Welcome back, {0}!", user["name"]) + (" " + T("{0} saved calculation(s) moved into your account.", moved) if moved else ""), "success")
@@ -443,6 +485,14 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
                     except RatesUnavailable:
                         pass
                     flash(T("Rate alert saved. You will see it here when the rate crosses your target."), "success")
+                elif action == "email_alerts":
+                    acc.set_email_alerts(user["id"], request.form.get("on") == "1")
+                    flash(T("Your e-mail choice was saved."), "success")
+                elif action == "sign_out_all":
+                    acc.bump_session("users", user["id"])
+                    session.clear()
+                    flash(T("You are signed out on every device."), "success")
+                    return redirect(url_for("login"))
                 elif action == "alert_delete":
                     acc.delete_alert(user["id"], int(request.form.get("id", 0)))
                     flash(T("Rate alert deleted."), "success")
@@ -474,6 +524,211 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
                         mimetype="application/json")
         resp.headers["Content-Disposition"] = "attachment; filename=calcwise-my-data.json"
         return resp
+
+    # ---------------------------------------------------------------- forgotten password (version 3)
+    def send_reset(table, email, endpoint):
+        person = acc.find_for_reset(table, email)
+        if person and not person.get("disabled") and person.get("active", 1):
+            token = store.new_reset_token(table, person["id"])
+            link = url_for(endpoint, token=token, _external=True)
+            lang = person.get("lang") or g.lang
+            body = i18n.translate_text("Open this link within one hour to choose a new password:", lang) + "\n" + link + "\n\n" + \
+                i18n.translate_text("If you did not ask for it, do nothing - your password stays the same.", lang)
+            mailer.send(store, person["email"], i18n.translate_text("A new password for {0}", lang).replace("{0}", store.site("site_name")),
+                        body, "reset")
+
+    @app.route("/forgot", methods=["GET", "POST"])
+    def forgot():
+        if request.method == "POST":
+            if limited("login"):
+                flash(T("Too many sign-in attempts from this network. Please wait 10 minutes."), "error")
+                return render_template("forgot.html", staff=False), 429
+            send_reset("users", request.form.get("email", ""), "reset_password")
+            flash(T("If an account uses this e-mail, a link to choose a new password was sent to it."), "success")
+            return redirect(url_for("login"))
+        return render_template("forgot.html", staff=False)
+
+    @app.route("/reset/<token>", methods=["GET", "POST"])
+    def reset_password(token):
+        found = store.use_reset_token(token, consume=False)
+        if not found or found[0] != "users":
+            flash(T("This link is not valid any more. Please ask for a new one."), "error")
+            return redirect(url_for("forgot"))
+        if request.method == "POST":
+            try:
+                acc.reset_password("users", found[1], request.form.get("new"), request.form.get("new2"))
+            except StoreError as e:
+                flash(T(str(e)), "error")
+                return render_template("reset.html", staff=False), 400
+            store.use_reset_token(token)
+            flash(T("Your new password is saved. Please sign in."), "success")
+            return redirect(url_for("login"))
+        return render_template("reset.html", staff=False)
+
+    app.send_reset = send_reset
+
+    @app.route("/brand/logo.png")
+    def brand_logo():
+        data = store.site("logo")
+        if not data:
+            return redirect(url_for("static", filename="img/logo.png"))
+        resp = Response(base64.b64decode(data), mimetype="image/png")
+        resp.headers["Cache-Control"] = "public, max-age=300"
+        return resp
+
+    # ---------------------------------------------------------------- QR codes (version 3: 37 kinds, styles, saving)
+    def qr_off():
+        return {c.strip() for c in store.site("qr_categories_off").split(",") if c.strip()}
+
+    @app.route("/qr")
+    @app.route("/qr/<category>")
+    def qr_page(category="url"):
+        off = qr_off()
+        if category not in qrcodes.CATEGORIES or category in off:
+            abort(404)
+        group, icon, label, fields = qrcodes.CATEGORIES[category]
+        saved = store.qr_list(g.owner)
+        values, style, name = {f["name"]: f["default"] for f in fields}, dict(qrcodes.STYLE_DEFAULTS, dark=store.site("qr_default_color")), ""
+        load = request.args.get("load", type=int)
+        item = next((q for q in saved if q["id"] == load and q["category"] == category), None)
+        if item:                                           # open a saved QR code again
+            values.update({k: str(v) for k, v in item["data"].items() if k in values})
+            style.update({k: str(v) for k, v in item["style"].items() if k in style})
+            name = item["name"]
+        return render_template("qr.html", category=category, icon=icon, label=label, fields=fields, group=group,
+                               values=values, style=style, name=name, CATS=qrcodes.CATEGORIES,
+                               GROUPS=qrcodes.categories(off), n_categories=len(qrcodes.CATEGORIES) - len(off),
+                               saved=saved, default_color=store.site("qr_default_color"), calc_list=visible_calcs())
+
+    def qr_request():
+        body = request.get_json(silent=True) if request.is_json else None
+        if body is None:
+            body = {k: v for k, v in request.form.items()}
+            body = {"category": body.get("category"), "data": {k[2:]: v for k, v in body.items() if k.startswith("d_")},
+                    "style": {k[2:]: v for k, v in body.items() if k.startswith("s_")}, "format": body.get("format", "png"),
+                    "logo": body.get("logo", "")}
+        category = body.get("category")
+        if category in qr_off():
+            raise qrcodes.QRError("category", "This kind of QR code is switched off.")
+        text = qrcodes.payload(category, body.get("data") or {}, request.host_url, calcs())
+        st = qrcodes.style_of(body.get("style") or {})
+        logo = None
+        if body.get("logo"):
+            try:
+                logo = base64.b64decode(str(body["logo"]).split(",", 1)[-1], validate=True)
+            except (ValueError, TypeError):
+                raise qrcodes.QRError("logo", "The logo must be a PNG or JPG picture.")
+            if len(logo) > 300_000:
+                raise qrcodes.QRError("logo", "The logo is too big (300 KB at most).")
+        return body, category, text, st, logo
+
+    @app.route("/api/qr/preview", methods=["POST"])
+    def api_qr_preview():
+        try:
+            body, category, text, st, logo = qr_request()
+            out = qrcodes.preview(text, st, logo)
+        except qrcodes.QRError as e:
+            return jsonify(error=T(str(e)), field=e.field), 400
+        if body.get("count"):
+            store.count_use("qr-" + category)
+        out["text"] = text
+        return jsonify(out)
+
+    @app.route("/api/qr/download", methods=["POST"])
+    def api_qr_download():
+        try:
+            body, category, text, st, logo = qr_request()
+            data, mime, ext = qrcodes.render(text, st, body.get("format", "png"), logo)
+        except qrcodes.QRError as e:
+            return jsonify(error=T(str(e)), field=e.field), 400
+        store.count_use("qr-download")
+        resp = Response(data, mimetype=mime)
+        resp.headers["Content-Disposition"] = f"attachment; filename=qr_{category}.{ext}"
+        return resp
+
+    @app.route("/api/qr/batch", methods=["POST"])
+    def api_qr_batch():
+        category = request.form.get("category") if request.form.get("category") in ("url", "text") else "url"
+        try:
+            data, n = qrcodes.batch_zip(request.form.get("lines", ""), category,
+                                        qrcodes.style_of({k[2:]: v for k, v in request.form.items() if k.startswith("s_")}))
+        except qrcodes.QRError as e:
+            flash(T(str(e)), "error")
+            return redirect(url_for("qr_page", category=category))
+        store.count_use("qr-batch")
+        resp = Response(data, mimetype="application/zip")
+        resp.headers["Content-Disposition"] = f"attachment; filename=qr_codes_{n}.zip"
+        return resp
+
+    @app.route("/api/qr/save", methods=["POST"])
+    def api_qr_save():
+        try:
+            body, category, text, st, logo = qr_request()
+            qid = store.qr_save(g.owner, body.get("name"), category, body.get("data") or {}, st)
+        except qrcodes.QRError as e:
+            return jsonify(error=T(str(e)), field=e.field), 400
+        except StoreError as e:
+            return jsonify(error=T(str(e))), 400
+        return jsonify(ok=True, id=qid)
+
+    @app.route("/qr/saved/<int:qid>/delete", methods=["POST"])
+    def qr_delete(qid):
+        if not store.qr_delete(g.owner, qid):
+            abort(404)
+        flash(T("QR code deleted."), "success")
+        return redirect(request.referrer if (request.referrer or "").startswith(request.host_url) else url_for("qr_page"))
+
+    # ---------------------------------------------------------------- what if? (version 3)
+    WHATIF = {"investment": ["rate", "years", "monthly_deposit", "principal", "inflation"],
+              "bond": ["rate", "term", "deposit", "extra"], "loan": ["rate", "months", "amount", "fee"],
+              "savings-goal": ["rate", "years", "target"], "retirement": ["return_before", "retire_age", "monthly"],
+              "inflation": ["rate", "years"]}
+
+    @app.route("/what-if")
+    @app.route("/what-if/<kind>")
+    def what_if(kind="loan"):
+        if kind not in WHATIF or calcs()[kind]["hidden"]:
+            abort(404)
+        calc = calcs()[kind]
+        values = {f["name"]: f.get("default", "") for f in calc["fields"]}
+        values.update({k: v for k, v in request.args.items() if k in values})
+        by_name = {f["name"]: f for f in calc["fields"]}
+        fields = [by_name[n] for n in WHATIF[kind] if n in by_name]          # the most useful value first
+        main = {"investment": "final_value", "bond": "monthly_payment", "loan": "monthly_payment", "savings-goal": "monthly_saving",
+                "retirement": "at_retirement", "inflation": "future_price"}
+        return render_template("whatif.html", kind=kind, calc=calc, values=values, fields=fields, KINDS=WHATIF, SUMMARY=SUMMARY, MAIN=main)
+
+    @app.route("/api/whatif/<kind>", methods=["POST"])
+    def api_whatif(kind):
+        if kind not in WHATIF:
+            return jsonify(error=T("Unknown calculator.")), 404
+        body = request.get_json(silent=True) or {}
+        field = body.get("field")
+        if field not in WHATIF[kind]:
+            return jsonify(error=T("Please choose a value to change.")), 400
+        try:
+            lo, hi = float(body.get("from")), float(body.get("to"))
+        except (TypeError, ValueError):
+            return jsonify(errors={"from": T("Numbers only.")}), 400
+        if not lo < hi:
+            return jsonify(errors={"to": T("'To' must be bigger than 'from'.")}), 400
+        steps = 12
+        inputs = clean_inputs(kind, body.get("inputs") or {})
+        points = []
+        for i in range(steps + 1):
+            v = lo + (hi - lo) * i / steps
+            if field in ("years", "term", "months", "retire_age"):
+                v = round(v)
+            data = dict(inputs, **{field: v})
+            if kind == "investment":
+                data["volatility"] = 0                       # the plain line: fast and comparable
+            result, errors = run(kind, data)
+            if errors:
+                continue
+            points.append({"x": v, "summary": {k: val for k, val in result["summary"].items() if isinstance(val, (int, float)) and not isinstance(val, bool)}})
+        if not points:
+            return jsonify(errors={"to": T("No value in this range gives a result.")}), 400
+        return jsonify(points=points)
 
     # ---------------------------------------------------------------- JSON API used by the pages
     @app.route("/api/calc/<kind>", methods=["POST"])
@@ -516,7 +771,7 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
         if errors:
             flash(next(iter(errors.values())), "error")
             return redirect(url_for("calculator", kind=kind))
-        pdf = calc_pdf(kind, all_c[kind], inputs, result, currency, g.lang)
+        pdf = calc_pdf(kind, all_c[kind], inputs, result, currency, g.lang, store.site("site_name"), store.site("pdf_footer"))
         resp = Response(pdf, mimetype="application/pdf")
         resp.headers["Content-Disposition"] = f"attachment; filename=calcwise_{kind}_{datetime.now():%Y-%m-%d}.pdf"
         store.count_use("pdf")
@@ -632,8 +887,8 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
                 if cur.rowcount == 0:
                     return jsonify(error=T("Calculation not found.")), 404
                 return jsonify(ok=True, id=int(body["id"]), name=name, updated=True)
-            if n >= 200:
-                return jsonify(error=T("You can keep up to 200 calculations. Delete some old ones first.")), 400
+            if n >= store.site_int("max_saved"):
+                return jsonify(error=T("You can keep up to {0} calculations. Delete some old ones first.", store.site_int("max_saved"))), 400
             cur = con.execute("INSERT INTO saved (owner, kind, name, inputs, summary, currency, created_at, updated_at) "
                               "VALUES (?, ?, ?, ?, ?, ?, ?, ?)", (g.owner, kind, name, json.dumps(inputs),
                                                                   json.dumps(summary), currency, now(), now()))

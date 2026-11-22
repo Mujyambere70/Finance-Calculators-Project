@@ -9,8 +9,15 @@
   <div><label for="nm">Name</label><input id="nm" name="name" class="inp" value="{{ form.name }}" maxlength="120"></div>
   <div><label for="bd">Bands - one per line: upper limit and rate %. The last line: <code>above 30</code></label>
     <textarea id="bd" name="bands" class="inp mono" rows="7">{{ form.bands }}</textarea></div>
-  <div><label for="ct">Contributions - one per line: <code>name; employee %; employer %</code></label>
-    <textarea id="ct" name="contributions" class="inp mono" rows="3">{{ form.contributions }}</textarea></div>
+  <div><label for="ct">Contributions - one per line</label>
+    <ul class="bul small muted" style="margin:4px 0 8px"><li translate="no"><code>name; employee %; employer %</code></li>
+      <li><span translate="no"><code>; max 6480</code></span> <span>the highest amount a {{ t.period }} (optional)</span></li>
+      <li><span translate="no"><code>; before tax</code></span> <span>taken off the income before the tax (optional)</span></li></ul>
+    <textarea id="ct" name="contributions" class="inp mono" rows="4">{{ form.contributions }}</textarea></div>
+  <fieldset class="stack" style="margin:0"><legend><b>Other rules</b> (empty = not used)</legend>
+    <div class="row2">{% for k, (lab, meaning) in RULES.items() %}<div><label for="r_{{ k }}">{{ lab }}</label><input id="r_{{ k }}" name="rule_{{ k }}" class="inp" inputmode="decimal" value="{{ form['rule_' + k] }}"><span class="small muted">{{ meaning }}</span></div>{% endfor %}</div>
+    <label class="check"><input type="checkbox" name="rule_marginal_relief" value="1" {{ 'checked' if form.rule_marginal_relief }}> Marginal relief above the "no tax up to" limit (the tax is never more than the income above the limit)</label>
+  </fieldset>
   <div class="row2"><div><label for="vf">Valid from</label><input id="vf" name="valid_from" type="date" class="inp" value="{{ form.valid_from }}" required></div>
     <div><label for="sr">Official source (https://…)</label><input id="sr" name="source" class="inp" value="{{ form.source }}"></div></div>
   <div><label for="nt">Notes for editors</label><textarea id="nt" name="notes" class="inp" rows="3">{{ form.notes }}</textarea></div>

@@ -5,12 +5,20 @@ Two roles:
   editor  - website texts, pages, FAQ, notices, calculator labels / help / default values / titles,
             hiding a calculator, tax tables, quick currency pairs, translations, contact messages,
             exchange-rate status, usage numbers
-  admin   - everything above, plus visitor accounts, staff, backups, the audit log and server errors
+  admin   - everything above, plus visitor accounts, staff, site settings, e-mails, saved data, backups,
+            the audit log and server errors
+
+Version 3: the administrator can change everything, also his own details (name, e-mail, phone, job title,
+language, photo, notes), every visitor account (details, password, 2-step, sign-out, delete, their saved
+calculations, alerts and QR codes), the site settings (name, logo, colour, languages, limits, maintenance),
+the words of the interface in Russian and French, and the QR categories.
 
 Every change is written in the audit log, and texts, pages, FAQ and tax tables keep a history, so an
 old version can be restored with one click.
 """
 
+import base64
+import io
 import json
 from datetime import datetime
 from functools import wraps
@@ -18,20 +26,26 @@ from functools import wraps
 import segno
 from flask import Response, abort, flash, g, redirect, render_template, request, session, url_for
 
-from accounts import new_totp_secret
+import i18n
+import mailer
+import qrcodes
+from accounts import new_totp_secret, owner_of
 from forms import CALC_ATTRS, CURRENCY_INFO, EDITABLE_ATTRS
 from generators import totp_state
 from i18n import T
 from rates import RatesUnavailable, source_names
-from store import LANGS, NOTICE_STYLES, STAFF_ROLES, TEXTS, StoreError, now
+from store import LANGS, NOTICE_STYLES, SITE_SETTINGS, STAFF_ROLES, TAX_RULES, TEXTS, StoreError, contributions_text, now
 
 BACKUP_TABLES = ("site_texts", "pages", "faqs", "notices", "calc_settings", "tax_tables", "content_tr")
+PHOTO_TYPES = ("image/png", "image/jpeg", "image/webp", "image/gif")
 MENU = [  # (endpoint, label, admin only)
     ("admin_home", "Dashboard", False), ("admin_texts", "Website texts", False), ("admin_pages", "Pages", False),
     ("admin_faq", "FAQ", False), ("admin_notices", "Notices", False), ("admin_calcs", "Calculators", False),
-    ("admin_taxes", "Tax tables", False), ("admin_messages", "Messages", False), ("admin_rates", "Exchange rates", False),
-    ("admin_usage", "Usage", False), ("admin_users", "Accounts", True), ("admin_staff", "Staff", True),
-    ("admin_backup", "Backup", True), ("admin_audit", "Audit log", True),
+    ("admin_taxes", "Tax tables", False), ("admin_translations", "Translations", False), ("admin_qr", "QR codes", False),
+    ("admin_messages", "Messages", False), ("admin_rates", "Exchange rates", False), ("admin_usage", "Usage", False),
+    ("admin_users", "Accounts", True), ("admin_saved", "Saved data", True), ("admin_staff", "Staff", True),
+    ("admin_settings", "Settings", True), ("admin_outbox", "E-mails", True), ("admin_backup", "Backup", True),
+    ("admin_audit", "Audit log", True),
 ]
 
 
@@ -41,8 +55,8 @@ def register(app, store, acc, fx, calcs):
         if "staff" not in g:
             sid = session.get("staff_id")
             g.staff = acc.staff_member(sid) if sid else None
-            if g.staff and not g.staff["active"]:
-                session.pop("staff_id", None)
+            if g.staff and (not g.staff["active"] or session.get("sv", 1) != g.staff.get("session_ver", 1)):
+                session.pop("staff_id", None)          # switched off, or signed out everywhere
                 g.staff = None
         return g.staff
 
@@ -66,9 +80,22 @@ def register(app, store, acc, fx, calcs):
         st = me()
         menu = [(e, label) for e, label, only in MENU if not only or st["role"] == "admin"]
         new_msgs = sum(1 for m in store.messages("New"))
-        alias = {"admin_page": "admin_pages", "admin_faq_edit": "admin_faq", "admin_calc": "admin_calcs", "admin_tax": "admin_taxes"}
-        return render_template("admin/" + template, STAFF=st, MENU=menu, ACTIVE=alias.get(request.endpoint, request.endpoint), ROLES=STAFF_ROLES, NEW_MSGS=new_msgs,
+        alias = {"admin_page": "admin_pages", "admin_faq_edit": "admin_faq", "admin_calc": "admin_calcs", "admin_tax": "admin_taxes",
+                 "admin_user": "admin_users", "admin_staff_edit": "admin_staff"}
+        return render_template("admin/" + template, STAFF=st, MENU=menu, KIND=kind_label, ACTIVE=alias.get(request.endpoint, request.endpoint), ROLES=STAFF_ROLES, NEW_MSGS=new_msgs,
                                ALANGS={k: v for k, v in LANGS.items() if k != "en"}, **kw)
+
+    def kind_label(k):
+        """A readable name for a usage count: 'qr-wifi' -> 'QR: Wi-Fi network', 'pdf' -> 'PDF reports' ..."""
+        all_c = calcs()
+        if k in all_c:
+            return T(all_c[k]["short"])
+        if k.startswith("qr-") and k[3:] in qrcodes.CATEGORIES:
+            return T("QR: {0}", T(qrcodes.CATEGORIES[k[3:]][2]))
+        if k.startswith("gen-"):
+            return T("Generator: {0}", k[4:])
+        return T({"qr-download": "QR downloads", "qr-batch": "QR batches (ZIP)", "pdf": "PDF reports", "compare": "Comparisons",
+                  "api": "API calls", "scientific": "Scientific calculator"}.get(k, k))
 
     def done(text, endpoint, **kw):
         flash(T(text), "success")
@@ -79,7 +106,7 @@ def register(app, store, acc, fx, calcs):
     def admin_login():
         if request.method == "POST":
             ip = (request.headers.get("Fly-Client-IP") or request.remote_addr or "?")
-            if not store.rate_ok("staff-login:" + ip, 10, 600):
+            if not store.rate_ok("staff-login:" + ip, store.site_int("limit_login"), 600):
                 flash(T("Too many sign-in attempts from this network. Please wait 10 minutes."), "error")
                 return render_template("admin/login.html", need_code=False, email=""), 429
             email = request.form.get("email", "")
@@ -102,12 +129,67 @@ def register(app, store, acc, fx, calcs):
             keep = {k: session[k] for k in ("lang", "uid") if k in session}
             session.clear()
             session.update(keep)
-            session["staff_id"] = st["id"]
+            session["staff_id"], session["sv"] = st["id"], st.get("session_ver", 1)
+            if st.get("lang") in LANGS:
+                session["lang"] = st["lang"]
             session["csrf"] = __import__("secrets").token_hex(16)
             store.audit(st["email"], "Signed in", "", "", st["id"])
             nxt = request.args.get("next", "")
             return redirect(nxt if nxt.startswith("/admin") else url_for("admin_home"))
         return render_template("admin/login.html", need_code=False, email="")
+
+    @app.route("/admin/forgot", methods=["GET", "POST"])
+    def admin_forgot():
+        if request.method == "POST":
+            ip = (request.headers.get("Fly-Client-IP") or request.remote_addr or "?")
+            if not store.rate_ok("staff-login:" + ip, store.site_int("limit_login"), 600):
+                flash(T("Too many sign-in attempts from this network. Please wait 10 minutes."), "error")
+                return render_template("forgot.html", staff=True), 429
+            app.send_reset("staff", request.form.get("email", ""), "admin_reset")
+            flash(T("If an account uses this e-mail, a link to choose a new password was sent to it."), "success")
+            return redirect(url_for("admin_login"))
+        return render_template("forgot.html", staff=True)
+
+    @app.route("/admin/reset/<token>", methods=["GET", "POST"])
+    def admin_reset(token):
+        found = store.use_reset_token(token, consume=False)
+        if not found or found[0] != "staff":
+            flash(T("This link is not valid any more. Please ask for a new one."), "error")
+            return redirect(url_for("admin_forgot"))
+        if request.method == "POST":
+            try:
+                acc.reset_password("staff", found[1], request.form.get("new"), request.form.get("new2"))
+            except StoreError as e:
+                flash(T(str(e)), "error")
+                return render_template("reset.html", staff=True), 400
+            store.use_reset_token(token)
+            store.audit(f"staff #{found[1]}", "Password reset by e-mail link")
+            flash(T("Your new password is saved. Please sign in."), "success")
+            return redirect(url_for("admin_login"))
+        return render_template("reset.html", staff=True)
+
+    def read_photo(field="photo", size=256, square=True):
+        """An uploaded picture -> base64 PNG of size x size (or None). Checked with Pillow, never kept as a file."""
+        f = request.files.get(field)
+        if not f or not f.filename:
+            return None
+        raw = f.read(3 * 1024 * 1024 + 1)
+        if len(raw) > 3 * 1024 * 1024:
+            raise StoreError("The picture is too big (3 MB at most).")
+        from PIL import Image, ImageOps, UnidentifiedImageError
+        try:
+            img = Image.open(io.BytesIO(raw))
+            img.load()
+        except (UnidentifiedImageError, OSError, ValueError):
+            raise StoreError("Please choose a PNG, JPG, WEBP or GIF picture.")
+        img = ImageOps.exif_transpose(img).convert("RGBA")
+        if square:
+            img = ImageOps.fit(img, (size, size), Image.LANCZOS)
+        else:
+            img.thumbnail((size, size), Image.LANCZOS)
+        out = io.BytesIO()
+        img.save(out, "PNG", optimize=True)
+        return base64.b64encode(out.getvalue()).decode()
 
     @app.route("/admin/logout", methods=["POST"])
     def admin_logout():
@@ -122,7 +204,27 @@ def register(app, store, acc, fx, calcs):
         if request.method == "POST":
             try:
                 a = request.form.get("action")
-                if a == "password":
+                if a == "profile":
+                    acc.staff_profile(st["id"], request.form, who(), own=True)
+                    if request.form.get("lang") in LANGS:
+                        session["lang"] = request.form["lang"]
+                    flash(T("Your details were saved."), "success")
+                elif a == "photo":
+                    data = read_photo()
+                    if not data:
+                        raise StoreError("Please choose a picture.")
+                    acc.staff_photo(st["id"], data, who())
+                    flash(T("Your photo was saved."), "success")
+                elif a == "photo_off":
+                    acc.staff_photo(st["id"], "", who())
+                    flash(T("Your photo was removed."), "success")
+                elif a == "sign_out_all":
+                    acc.bump_session("staff", st["id"])
+                    store.audit(who(), "Signed out on every device")
+                    session.pop("staff_id", None)
+                    flash(T("You are signed out on every device. Please sign in again."), "success")
+                    return redirect(url_for("admin_login"))
+                elif a == "password":
                     acc.staff_password(st["id"], request.form.get("old"), request.form.get("new"), request.form.get("new2"))
                     flash(T("Your password was changed."), "success")
                 elif a == "totp_on":
@@ -141,6 +243,16 @@ def register(app, store, acc, fx, calcs):
             totp = totp_state({"secret": session["staff_totp"], "issuer": "CalcWise staff", "account": st["email"]})
             totp["svg"] = segno.make(totp["uri"], error="m").svg_inline(scale=4, border=2)
         return view("me.html", totp=totp)
+
+    @app.route("/admin/photo/<int:sid>.png")
+    @staff_only()
+    def admin_photo(sid):
+        st = acc.staff_member(sid)
+        if not st or not st.get("photo"):
+            abort(404)
+        resp = Response(base64.b64decode(st["photo"]), mimetype="image/png")
+        resp.headers["Cache-Control"] = "private, max-age=60"
+        return resp
 
     # ---------------------------------------------------------------- dashboard
     @app.route("/admin")
@@ -340,12 +452,16 @@ def register(app, store, acc, fx, calcs):
                 store.save_tax(country, request.form, who())
             except StoreError as e:
                 flash(T(str(e)), "error")
-                return view("tax_edit.html", t=tables[country], form=request.form, hist=store.history("tax", country)), 400
+                return view("tax_edit.html", t=tables[country], form=request.form, hist=store.history("tax", country),
+                            RULES=TAX_RULES), 400
             return done("Tax table saved. The calculator uses it now.", "admin_tax", country=country)
         t = tables[country]
-        form = {"bands": bands_text(t["bands"]), "contributions": "\n".join(f"{n}; {a}; {b}" for n, a, b in t["contributions"]),
+        form = {"bands": bands_text(t["bands"]), "contributions": contributions_text(t["contributions"]),
                 "valid_from": t["valid_from"], "source": t["source"], "notes": t["notes"], "name": t["name"]}
-        return view("tax_edit.html", t=t, form=form, hist=store.history("tax", country))
+        for k in TAX_RULES:
+            form["rule_" + k] = t["rules"].get(k, "")
+        form["rule_marginal_relief"] = "1" if t["rules"].get("marginal_relief") else ""
+        return view("tax_edit.html", t=t, form=form, hist=store.history("tax", country), RULES=TAX_RULES)
 
     @app.route("/admin/history/<int:hid>/restore", methods=["POST"])
     @staff_only()
@@ -365,12 +481,28 @@ def register(app, store, acc, fx, calcs):
     @staff_only()
     def admin_messages():
         if request.method == "POST":
+            mid = int(request.form.get("id", 0) or 0)
             try:
-                store.update_message(int(request.form.get("id", 0)), request.form.get("status"), request.form.get("note"), who())
+                a = request.form.get("action")
+                if a == "delete":
+                    store.delete_message(mid, who())
+                    flash(T("Message deleted."), "success")
+                elif a == "reply":
+                    m = next((x for x in store.messages() if x["id"] == mid), None)
+                    body = (request.form.get("reply") or "").strip()
+                    if not m:
+                        raise StoreError("Message not found.")
+                    if len(body) < 5:
+                        raise StoreError("Please write the answer.")
+                    status = mailer.send(store, m["email"], "Re: " + m["topic"] + " - " + store.site("site_name"),
+                                         body[:6000] + "\n\n> " + m["body"][:1500].replace("\n", "\n> "), "reply")
+                    store.update_message(mid, "Answered", (m.get("note") or "") + f"\n[{now()[:16]}] {T('Answer')}: {body[:300]}", who())
+                    flash(T("Answer kept in the outbox: {0}", T(status)), "success")
+                else:
+                    store.update_message(mid, request.form.get("status"), request.form.get("note"), who())
+                    flash(T("Message updated."), "success")
             except StoreError as e:
                 flash(T(str(e)), "error")
-            else:
-                flash(T("Message updated."), "success")
             return redirect(url_for("admin_messages", status=request.args.get("status", "")))
         status = request.args.get("status", "")
         return view("messages.html", items=store.messages(status if status in ("New", "Answered", "Closed") else ""), status=status)
@@ -404,7 +536,9 @@ def register(app, store, acc, fx, calcs):
             days = 30
         use = store.usage(days)
         top = max(use["by_day"].values()) if use["by_day"] else 1
-        return view("usage.html", use=use, days=days, top=top, calcs=calcs())
+        vis = store.visitors(days)
+        return view("usage.html", use=use, days=days, top=top, calcs=calcs(), visitors=vis,
+                    vtop=max(vis.values()) if vis else 1, vtotal=sum(vis.values()))
 
     # ---------------------------------------------------------------- accounts of visitors (admin)
     @app.route("/admin/users", methods=["GET", "POST"])
@@ -419,6 +553,90 @@ def register(app, store, acc, fx, calcs):
             return redirect(url_for("admin_users", q=request.args.get("q", "")))
         q = request.args.get("q", "").strip()[:60]
         return view("users.html", users=acc.users(q), q=q)
+
+    @app.route("/admin/users/<int:uid>", methods=["GET", "POST"])
+    @staff_only(admin=True)
+    def admin_user(uid):
+        u = acc.user(uid)
+        if not u:
+            abort(404)
+        owner = owner_of(uid)
+        if request.method == "POST":
+            a = request.form.get("action")
+            try:
+                if a == "details":
+                    acc.admin_update_user(uid, request.form, who())
+                    flash(T("Account updated."), "success")
+                elif a == "password":
+                    if request.form.get("password") != request.form.get("password2"):
+                        raise StoreError("The two new passwords are not the same.")
+                    acc.admin_set_password("users", uid, request.form.get("password"), who())
+                    flash(T("New password set. The person is signed out everywhere."), "success")
+                elif a == "reset_link":
+                    app.send_reset("users", u["email"], "reset_password")
+                    store.audit(who(), "Password link sent", u["email"])
+                    flash(T("A link to choose a new password was put in the outbox."), "success")
+                elif a == "no_2fa":
+                    acc.admin_reset_user_2fa(uid, who())
+                    flash(T("Two-step sign-in is off for this account."), "success")
+                elif a == "sign_out":
+                    acc.bump_session("users", uid)
+                    store.audit(who(), "Signed out everywhere", u["email"])
+                    flash(T("The person is signed out on every device."), "success")
+                elif a == "toggle":
+                    acc.set_disabled(uid, not u["disabled"], who())
+                    flash(T("Account updated."), "success")
+                elif a == "del_saved":
+                    with store.connect() as c:
+                        c.execute("DELETE FROM saved WHERE id = ? AND owner = ?", (int(request.form.get("sid", 0)), owner))
+                    store.audit(who(), "Saved calculation deleted", u["email"])
+                    flash(T("Deleted."), "success")
+                elif a == "del_alert":
+                    acc.delete_alert(uid, int(request.form.get("aid", 0)))
+                    store.audit(who(), "Rate alert deleted", u["email"])
+                    flash(T("Deleted."), "success")
+                elif a == "del_qr":
+                    store.qr_delete(owner, int(request.form.get("qid", 0)))
+                    store.audit(who(), "Saved QR code deleted", u["email"])
+                    flash(T("Deleted."), "success")
+                elif a == "delete":
+                    if request.form.get("confirm", "").strip().lower() != u["email"]:
+                        raise StoreError("Type the e-mail of the account to delete it.")
+                    acc.admin_delete_user(uid, who())
+                    return done("The account and all its data were deleted.", "admin_users")
+            except StoreError as e:
+                flash(T(str(e)), "error")
+            return redirect(url_for("admin_user", uid=uid))
+        with store.connect() as c:
+            saved = [dict(r) for r in c.execute("SELECT id, kind, name, updated_at FROM saved WHERE owner = ? ORDER BY updated_at DESC",
+                                                (owner,))]
+        from currencies import CURRENCY_LIST
+        return view("user_edit.html", u=u, saved=saved, alerts=acc.alerts(uid), qrs=store.qr_list(owner),
+                    LANGS=LANGS, CURRENCIES=[x["code"] for x in CURRENCY_LIST], calcs=calcs())
+
+    # ---------------------------------------------------------------- everything visitors saved (admin)
+    @app.route("/admin/saved", methods=["GET", "POST"])
+    @staff_only(admin=True)
+    def admin_saved():
+        if request.method == "POST":
+            table = "qr_codes" if request.form.get("what") == "qr" else "saved"
+            ids = [int(x) for x in request.form.getlist("id") if x.isdigit()][:500]
+            if ids:
+                with store.connect() as c:
+                    for i in ids:
+                        c.execute(f"DELETE FROM {table} WHERE id = ?", (i,))  # nosec B608 - fixed names
+                store.audit(who(), "Saved data deleted", table, f"{len(ids)} rows")
+            return done("{0} deleted.".replace("{0}", str(len(ids))), "admin_saved", kind=request.args.get("kind", ""))
+        kind = request.args.get("kind", "")
+        with store.connect() as c:
+            q = "SELECT id, owner, kind, name, updated_at FROM saved"
+            rows = [dict(r) for r in (c.execute(q + " WHERE kind = ? ORDER BY updated_at DESC LIMIT 500", (kind,)) if kind
+                                      else c.execute(q + " ORDER BY updated_at DESC LIMIT 500"))]
+            qrs = [dict(r) for r in c.execute("SELECT id, owner, name, category, created_at FROM qr_codes ORDER BY id DESC LIMIT 300")]
+            users = {owner_of(r["id"]): r for r in c.execute("SELECT id, name, email FROM users")}
+            per_kind = {r["kind"]: r["n"] for r in c.execute("SELECT kind, COUNT(*) AS n FROM saved GROUP BY kind")}
+        return view("saved.html", rows=rows, qrs=qrs, users=users, kind=kind, per_kind=per_kind, calcs=calcs(),
+                    QRCATS=qrcodes.CATEGORIES)
 
     # ---------------------------------------------------------------- staff (admin)
     @app.route("/admin/staff", methods=["GET", "POST"])
@@ -436,6 +654,139 @@ def register(app, store, acc, fx, calcs):
                 flash(T(str(e)), "error")
             return redirect(url_for("admin_staff"))
         return view("staff.html", staff=acc.staff())
+
+    @app.route("/admin/staff/<int:sid>", methods=["GET", "POST"])
+    @staff_only(admin=True)
+    def admin_staff_edit(sid):
+        st = acc.staff_member(sid)
+        if not st:
+            abort(404)
+        if sid == me()["id"]:
+            return redirect(url_for("admin_me"))
+        if request.method == "POST":
+            a = request.form.get("action")
+            try:
+                if a == "details":
+                    acc.staff_profile(sid, request.form, who())
+                    acc.update_staff(sid, {"role": request.form.get("role"), "active": request.form.get("active")}, me()["id"], who())
+                    flash(T("Staff member updated."), "success")
+                elif a == "password":
+                    if request.form.get("password") != request.form.get("password2"):
+                        raise StoreError("The two new passwords are not the same.")
+                    acc.admin_set_password("staff", sid, request.form.get("password"), who())
+                    flash(T("New password set. The person is signed out everywhere."), "success")
+                elif a == "reset_link":
+                    app.send_reset("staff", st["email"], "admin_reset")
+                    store.audit(who(), "Password link sent", st["email"])
+                    flash(T("A link to choose a new password was put in the outbox."), "success")
+                elif a == "no_2fa":
+                    acc.staff_reset_2fa(sid, who())
+                    flash(T("Two-step sign-in is off for this account."), "success")
+                elif a == "sign_out":
+                    acc.bump_session("staff", sid)
+                    store.audit(who(), "Signed out everywhere", st["email"])
+                    flash(T("The person is signed out on every device."), "success")
+                elif a == "photo":
+                    data = read_photo()
+                    acc.staff_photo(sid, data or "", who())
+                    flash(T("Photo saved.") if data else T("Photo removed."), "success")
+                elif a == "delete":
+                    acc.staff_delete(sid, me()["id"], who())
+                    return done("Staff member deleted.", "admin_staff")
+            except StoreError as e:
+                flash(T(str(e)), "error")
+            return redirect(url_for("admin_staff_edit", sid=sid))
+        return view("staff_edit.html", s_=st, LANGS=LANGS)
+
+    # ---------------------------------------------------------------- site settings (admin, version 3)
+    @app.route("/admin/settings", methods=["GET", "POST"])
+    @staff_only(admin=True)
+    def admin_settings():
+        if request.method == "POST":
+            try:
+                values = {}
+                for key, (_, _, typ, _, _) in SITE_SETTINGS.items():
+                    if typ == "image":
+                        continue
+                    if typ.startswith("multi:"):
+                        values[key] = ",".join(request.form.getlist(key))
+                    elif typ == "bool":
+                        values[key] = request.form.get(key, "")
+                    elif key in request.form:
+                        values[key] = request.form.get(key)
+                logo = read_photo("logo", 256, square=False)
+                if logo:
+                    values["logo"] = logo
+                elif request.form.get("logo_off"):
+                    values["logo"] = ""
+                n = store.save_site(values, who())
+                fx.ttl = store.site_int("rates_minutes") * 60
+            except StoreError as e:
+                flash(T(str(e)), "error")
+                return redirect(url_for("admin_settings"))
+            return done("{0} change(s) saved.".replace("{0}", str(n)), "admin_settings")
+        groups = {}
+        for key, row in SITE_SETTINGS.items():
+            groups.setdefault(row[0], []).append((key,) + row[1:])
+        return view("settings.html", groups=groups, CFGV=store.site(), LANGS=LANGS, QRCATS=qrcodes.CATEGORIES)
+
+    # ---------------------------------------------------------------- words of the interface (version 3)
+    @app.route("/admin/translations", methods=["GET", "POST"])
+    @staff_only()
+    def admin_translations():
+        lang = request.values.get("lang", "fr")
+        lang = lang if lang in LANGS and lang != "en" else "fr"
+        if request.method == "POST":
+            try:
+                store.save_ui_override(request.form.get("english"), lang, request.form.get("value"), who())
+                flash(T("Translation saved. Visitors see it now."), "success")
+            except StoreError as e:
+                flash(T(str(e)), "error")
+            return redirect(url_for("admin_translations", lang=lang, q=request.form.get("q", ""), only=request.form.get("only", "")))
+        q = " ".join(request.args.get("q", "").split())[:80].lower()
+        only = request.args.get("only", "")
+        catalog = i18n.catalog(lang)[0]
+        changed = store.ui_overrides(lang)
+        rows = []
+        for en, tr in catalog.items():
+            if only == "changed" and en not in changed:
+                continue
+            if q and q not in en.lower() and q not in (tr or "").lower() and q not in changed.get(en, "").lower():
+                continue
+            rows.append((en, tr, changed.get(en, "")))
+            if len(rows) >= 60:
+                break
+        return view("translations.html", lang=lang, q=q, only=only, rows=rows, total=len(catalog), n_changed=len(changed))
+
+    # ---------------------------------------------------------------- e-mails the website wrote (admin, version 3)
+    @app.route("/admin/outbox", methods=["GET", "POST"])
+    @staff_only(admin=True)
+    def admin_outbox():
+        if request.method == "POST":
+            to = (request.form.get("to") or "").strip()
+            status = mailer.send(store, to, store.site("site_name") + " - test", T("This is a test e-mail from the back office."), "test")
+            store.audit(who(), "Test e-mail", to, status)
+            return done("Test e-mail: {0}".replace("{0}", T(status)), "admin_outbox")
+        return view("outbox.html", rows=store.outbox(200), smtp=mailer.configured())
+
+    # ---------------------------------------------------------------- QR categories (version 3)
+    @app.route("/admin/qr", methods=["GET", "POST"])
+    @staff_only()
+    def admin_qr():
+        if request.method == "POST":
+            on = set(request.form.getlist("on"))
+            off = [c for c in qrcodes.CATEGORIES if c not in on]
+            if me()["role"] != "admin":
+                abort(403)
+            store.save_site({"qr_categories_off": ",".join(off), "qr_default_color": request.form.get("color", "#0f172a")}, who())
+            return done("QR settings saved.", "admin_qr")
+        off = {x.strip() for x in store.site("qr_categories_off").split(",") if x.strip()}
+        use = store.usage(90)
+        with store.connect() as c:
+            saved = {r["category"]: r["n"] for r in c.execute("SELECT category, COUNT(*) AS n FROM qr_codes GROUP BY category")}
+        made = {k[3:]: v for k, v in use.get("by_kind", {}).items() if k.startswith("qr-")}
+        return view("qr.html", GROUPS=qrcodes.GROUPS, CATS=qrcodes.CATEGORIES, off=off, saved=saved, made=made,
+                    color=store.site("qr_default_color"))
 
     # ---------------------------------------------------------------- backup (admin)
     @app.route("/admin/backup", methods=["GET", "POST"])
@@ -460,6 +811,7 @@ def register(app, store, acc, fx, calcs):
             return done("Backup restored: {0} rows.".replace("{0}", str(n)), "admin_backup")
         with store.connect() as c:
             counts = {t: c.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in BACKUP_TABLES}  # nosec B608 - fixed names
+            counts["site_settings"] = c.execute("SELECT COUNT(*) FROM settings WHERE key LIKE 'site.%'").fetchone()[0]
         return view("backup.html", counts=counts)
 
     @app.route("/admin/backup.json")
@@ -469,8 +821,9 @@ def register(app, store, acc, fx, calcs):
         with store.connect() as c:
             for t in BACKUP_TABLES:
                 tables[t] = [dict(r) for r in c.execute(f"SELECT * FROM {t}")]  # nosec B608 - fixed names
+            tables["site_settings"] = [dict(r) for r in c.execute("SELECT key, value FROM settings WHERE key LIKE 'site.%'")]
         store.audit(who(), "Backup downloaded")
-        body = json.dumps({"app": "CalcWise", "version": 2, "made": now(), "tables": tables}, ensure_ascii=False, indent=1)
+        body = json.dumps({"app": "CalcWise", "version": 3, "made": now(), "tables": tables}, ensure_ascii=False, indent=1)
         resp = Response(body, mimetype="application/json")
         resp.headers["Content-Disposition"] = f"attachment; filename=calcwise-content-{datetime.now():%Y-%m-%d}.json"
         return resp
@@ -483,7 +836,7 @@ def register(app, store, acc, fx, calcs):
                 "notices": ("title", "body", "style", "starts", "ends", "visible", "updated_at"),
                 "calc_settings": ("kind", "field", "attr", "value", "updated_at"),
                 "tax_tables": ("country", "name", "period", "currency", "bands", "contributions", "valid_from", "source",
-                               "notes", "updated_at"),
+                               "notes", "rules", "updated_at"),
                 "content_tr": ("kind", "ref", "field", "lang", "value")}
         n = 0
         with store.connect() as c:
@@ -498,6 +851,13 @@ def register(app, store, acc, fx, calcs):
                     c.execute(f"INSERT INTO {t} ({', '.join(names)}) VALUES ({', '.join('?' for _ in names)})",  # nosec B608
                               tuple(r.get(k, "") if not isinstance(r.get(k), (dict, list)) else json.dumps(r[k]) for k in names))
                     n += 1
+            site = tables.get("site_settings")
+            if isinstance(site, list):
+                c.execute("DELETE FROM settings WHERE key LIKE 'site.%'")
+                for r in site:
+                    if str(r.get("key", "")).startswith("site.") and r["key"][5:] in SITE_SETTINGS:
+                        c.execute("INSERT INTO settings (key, value) VALUES (?, ?)", (r["key"], str(r.get("value", ""))))
+                        n += 1
         return n
 
     # ---------------------------------------------------------------- audit and errors (admin)

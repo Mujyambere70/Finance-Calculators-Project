@@ -5,7 +5,7 @@
 <section class="card"><table class="list">
   <thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Active</th><th scope="col">New password</th><th scope="col"><span class="sr">Save</span></th><th scope="col">2-step</th><th scope="col">Last sign-in</th></tr></thead>
   <tbody>{% for s_ in staff %}<tr>
-    <td><b>{{ s_.name }}</b><br><span class="small muted" translate="no">{{ s_.email }}</span></td>
+    <td>{% if s_.id != STAFF.id %}<a href="{{ url_for('admin_staff_edit', sid=s_.id) }}"><b>{{ s_.name }}</b></a>{% else %}<a href="{{ url_for('admin_me') }}"><b>{{ s_.name }}</b></a> <span class="badge">you</span>{% endif %}{% if s_.job_title %}<br><span class="small">{{ s_.job_title }}</span>{% endif %}<br><span class="small muted" translate="no">{{ s_.email }}</span></td>
     <td><select form="st{{ s_.id }}" name="role" class="inp" aria-label="Role of {{ s_.name }}">{% for r, lab in ROLES.items() %}<option value="{{ r }}" {{ 'selected' if r == s_.role }}>{{ lab }}</option>{% endfor %}</select></td>
     <td><input form="st{{ s_.id }}" type="checkbox" name="active" value="1" {{ 'checked' if s_.active }} aria-label="{{ s_.name }} is active"></td>
     <td><input form="st{{ s_.id }}" name="password" type="password" class="inp" placeholder="optional" autocomplete="new-password" aria-label="New password for {{ s_.name }}"></td>

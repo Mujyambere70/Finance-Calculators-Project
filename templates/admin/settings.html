@@ -1,0 +1,29 @@
+{% extends "admin/base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h1>Settings of the website</h1><p class="lead">Name, logo, colour, languages, accounts, limits, maintenance, reports, e-mails and QR codes. Changes work at once and are written in the audit log.</p>
+<form method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {% for group, rows in groups.items() %}<section class="card set-group"><h2>{{ group }}</h2>
+    {% for key, label, typ, default, help in rows %}{% set v = CFGV[key] %}<div class="set-row">
+      <div><label class="t" for="s_{{ key }}">{{ label }}</label>{% if help %}<span class="small muted help">{{ help }}</span>{% endif %}</div>
+      <div>
+      {% if typ == 'bool' %}<label class="check"><input type="checkbox" id="s_{{ key }}" name="{{ key }}" value="1" {{ 'checked' if v }}> On</label>
+      {% elif typ == 'color' %}<input type="color" id="s_{{ key }}" name="{{ key }}" value="{{ v }}">
+      {% elif typ.startswith('int:') %}<input class="inp" type="number" id="s_{{ key }}" name="{{ key }}" value="{{ v }}" min="{{ typ.split(':')[1] }}" max="{{ typ.split(':')[2] }}" style="max-width:180px">
+      {% elif typ.startswith('choice:') %}<select class="inp" id="s_{{ key }}" name="{{ key }}" style="max-width:240px">{% for c in typ[7:].split(',') %}<option value="{{ c }}" {{ 'selected' if c == v }}>{{ LANGS.get(c, c) }}</option>{% endfor %}</select>
+      {% elif typ.startswith('multi:') %}<div class="choices" id="s_{{ key }}">{% for c in typ[6:].split(',') %}<label class="check"><input type="checkbox" name="{{ key }}" value="{{ c }}" {{ 'checked' if c in v.split(',') }} {{ 'disabled checked' if c == 'en' }}> {{ LANGS.get(c, c) }}</label>{% endfor %}<input type="hidden" name="{{ key }}" value="en"></div>
+      {% elif typ == 'lines' %}<textarea class="inp mono" id="s_{{ key }}" name="{{ key }}" rows="3">{{ v }}</textarea>
+      {% elif typ == 'image' %}{% if v %}<p><img src="{{ url_for('brand_logo') }}" alt="Present logo" width="64" height="64"></p><label class="check small"><input type="checkbox" name="logo_off" value="1"> Remove (use the CalcWise logo)</label>{% endif %}
+        <input type="file" id="s_{{ key }}" name="logo" accept="image/png,image/jpeg,image/webp">
+      {% else %}<input class="inp" id="s_{{ key }}" name="{{ key }}" value="{{ v }}" maxlength="300">{% endif %}
+      {% if key == 'qr_categories_off' %}<span class="small muted help"><a href="{{ url_for('admin_qr') }}">Easier on the QR codes page.</a></span>{% endif %}
+      </div></div>{% endfor %}
+  </section>{% endfor %}
+  <p><button class="btn btn-primary btn-lg">Save the settings</button></p>
+</form>
+<section class="card"><h2>Set on the server, not here</h2>
+  <p class="small muted">The database address, the secret key, the first administrator and the mail server are Fly.io secrets:</p>
+  <p class="small" translate="no"><code>DATABASE_URL</code> <code>SECRET_KEY</code> <code>ADMIN_EMAIL</code> <code>ADMIN_PASSWORD</code> <code>SMTP_HOST</code> <code>SMTP_PORT</code> <code>SMTP_USER</code> <code>SMTP_PASSWORD</code> <code>MAIL_FROM</code></p>
+  <p class="small muted">Keys and passwords are never shown on a web page.</p></section>
+{% endblock %}

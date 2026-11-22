@@ -24,6 +24,9 @@
   const siteDefault = document.body.dataset.currency || 'RWF';
   let currency = store.get('cw_currency', siteDefault);
   if (!LOCALES[currency]) currency = LOCALES[siteDefault] ? siteDefault : 'RWF';
+  // version 3: a tax calculator always works in the currency of its tax table (KES for Kenya, INR for India ...)
+  const fixedCur = document.querySelector('#calcForm')?.dataset.fixedCurrency;
+  if (fixedCur && LOCALES[fixedCur]) currency = fixedCur;
   // shillings, francs etc. have no cents: use the currency's own number of decimals
   const decimals = () => { try { return new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits; } catch (e) { return 2; } };
   const fmtMoney = (v, digits = 2) => {
@@ -55,6 +58,7 @@
 
   const curSelect = $('#currency');
   curSelect.value = currency;
+  if (fixedCur && LOCALES[fixedCur]) { curSelect.disabled = true; curSelect.title = T('The tax table is in {0}.', fixedCur); }
   curSelect.addEventListener('change', () => {
     currency = curSelect.value;
     store.set('cw_currency', currency);
@@ -279,6 +283,12 @@
     kpis: s => [
       ['Gross salary', fmtMoney(s.gross)], ['Income tax', fmtMoney(s.tax), 'bad', T('{0} a year', fmtMoney(s.tax_year))],
       s.employee_contributions ? ['Your contributions', fmtMoney(s.employee_contributions), 'warn'] : null,
+      s.before_tax ? ['Taken off before tax', fmtMoney(s.before_tax), '', T('contributions that lower the taxable income')] : null,
+      s.deduction ? ['Standard deduction', fmtMoney(s.deduction)] : null,
+      s.taxable != null ? ['Taxable income', fmtMoney(s.taxable)] : null,
+      s.relief ? ['Personal relief', fmtMoney(s.relief), 'good', T('taken off the tax')] : null,
+      s.rebate ? ['Rebate (87A)', fmtMoney(s.rebate), 'good'] : null,
+      s.cess ? ['Cess', fmtMoney(s.cess), '', T('included in the income tax')] : null,
       ['Average tax rate', pct(s.effective_rate)], ['Top band (marginal rate)', pct(s.marginal_rate), '', T('of the next {0} you earn', fmtMoney(100, 0))],
       ['Net a year', fmtMoney(s.net_year), 'good'],
       s.employer_contributions ? ['Cost for the employer', fmtMoney(s.employer_cost), '', T('incl. {0} employer contributions', fmtMoney(s.employer_contributions))] : null,
@@ -291,7 +301,7 @@
     table: d => ({ title: d.table.period === 'year' ? 'Tax bands (yearly income)' : 'Tax bands (monthly income)',
       cols: [['from', 'Band from', 'm'], ['to', 'Band to', 'm'], ['rate', 'Rate', '%'], ['taxed', 'Income in the band', 'm'], ['tax', 'Tax', 'm']], rows: d.schedule }),
   };
-  CONFIG['tax-rw'] = TAX; CONFIG['tax-ru'] = TAX;
+  if (kind && kind.startsWith('tax-')) CONFIG[kind] = TAX;
 
   let tableMode = 'year';
   function loanTable(d) {

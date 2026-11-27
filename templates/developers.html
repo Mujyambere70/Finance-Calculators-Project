@@ -15,7 +15,8 @@
         <tr><td>GET</td><td><a href="{{ url_for('openapi') }}"><code>/api/openapi.json</code></a></td><td>The description (OpenAPI 3.0) for tools like Swagger or Postman</td></tr>
       </tbody>
     </table>
-    <p class="small muted">Calculators: <span translate="no">{{ kinds|join(', ') }}</span>. Limit: 120 calls a minute per network (answer 429 after that). The API keeps nothing.</p>
+    <p class="small muted">Calculators: <span translate="no">{{ kinds|join(', ') }}</span>. Limit: {{ CFG.limit_api }} calls a minute per network (answer 429 after that). The API keeps nothing.</p>
+    <p class="small muted">Need more? Make a free developer key in <a href="{{ url_for('account') }}#api-keys">My account</a> and send it in the header <code translate="no">X-API-Key</code>: {{ CFG.limit_api_key }} calls a minute.</p>
   </div>
   <div class="card">
     <h2>Example</h2>

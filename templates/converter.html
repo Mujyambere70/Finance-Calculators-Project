@@ -64,7 +64,8 @@
   <p class="small muted attribution" id="attribution">
     Mid-market rates for information - banks and exchange offices add their own margin.
     Rates by <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Exchange Rate API</a> and
-    <a href="https://github.com/fawazahmed0/exchange-api" target="_blank" rel="noopener">currency-api</a>.
+    <a href="https://github.com/fawazahmed0/exchange-api" target="_blank" rel="noopener">currency-api</a>{% if CFG.live_rates %},
+    near-live rates by <a href="https://docs.cdp.coinbase.com/coinbase-app/track-apis/exchange-rates" target="_blank" rel="noopener">Coinbase</a>{% endif %}.
   </p>
 </div>
 <div class="toast" id="toast"></div>

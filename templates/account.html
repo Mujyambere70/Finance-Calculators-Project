@@ -9,7 +9,7 @@
   <div class="acct-grid">
     <section class="card" id="alerts">
       <h2>Exchange-rate alerts</h2>
-      <p class="muted small">CalcWise checks your alerts every time new rates arrive (about once an hour) and shows here when a rate crossed your target.</p>
+      <p class="muted small">CalcWise checks your alerts every time new rates arrive (every few minutes, also when nobody has the site open) and shows here when a rate crossed your target.</p>
       {% if alerts %}<table class="list"><thead><tr><th scope="col">Pair</th><th scope="col">Alert when</th><th scope="col">Last rate</th><th scope="col">Status</th><th scope="col"><span class="sr">Delete</span></th></tr></thead><tbody>
         {% for a in alerts %}<tr><td translate="no">{{ a.src }} → {{ a.dst }}</td><td>{{ 'above' if a.direction == 'above' else 'below' }} {{ '{:,.4f}'.format(a.target) }}</td>
           <td>{{ '{:,.4f}'.format(a.last_rate) if a.last_rate else '—' }}</td>
@@ -28,6 +28,24 @@
         </div>
         <button class="btn btn-primary">Add the alert</button>
       </form>
+      {% if tg.on %}<div class="tg-box">
+        <h3>Telegram</h3>
+        {% if user.telegram_chat %}
+          <p class="small"><span class="badge good">Connected</span> Alerts can come to your Telegram.</p>
+          <form method="post" class="row-inline"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="alert_channel">
+            <label for="aCh">Send my alerts by</label>
+            <select id="aCh" name="channel">{% for v, lab in [('email', 'E-mail'), ('telegram', 'Telegram'), ('both', 'E-mail and Telegram')] %}<option value="{{ v }}" {{ 'selected' if user.alert_channel == v }}>{{ lab }}</option>{% endfor %}</select>
+            <button class="btn btn-light sm">Save</button></form>
+          <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="telegram_unlink"><button class="linkbtn small">Disconnect Telegram</button></form>
+        {% elif tg.code %}
+          <p class="small">1. Open <a href="https://t.me/{{ tg.bot }}?start={{ tg.code }}" target="_blank" rel="noopener">t.me/{{ tg.bot }}</a> and press <b>Start</b>.<br>
+            2. Or send this message to the bot: <code translate="no">/start {{ tg.code }}</code><br>3. Reload this page.</p>
+        {% else %}
+          <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="telegram_code">
+            <p class="small muted">Get your rate alerts in Telegram, a few seconds after the rate crosses your target.</p>
+            <button class="btn btn-light sm">Connect Telegram</button></form>
+        {% endif %}
+      </div>{% endif %}
       <form method="post" class="stack">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="email_alerts">
         <input type="hidden" name="on" value="{{ '0' if USER.email_alerts else '1' }}">
@@ -71,6 +89,18 @@
           <button class="btn btn-primary">Switch on</button></form>
       {% endif %}
     </section>
+    {% if CFG.max_api_keys|int > 0 %}<section class="card" id="api-keys">
+      <h2>Developer API keys</h2>
+      <p class="muted small">A key lets your own program use the <a href="{{ url_for('developers') }}">CalcWise API</a> with a higher limit
+        ({{ CFG.limit_api_key }} calls a minute instead of {{ CFG.limit_api }}). Send it in the header <code translate="no">X-API-Key</code>. Keep it secret.</p>
+      {% if new_key %}<div class="flash success" role="status"><b>Your new key - copy it now, it is shown only once:</b><br><code class="mono" translate="no">{{ new_key }}</code></div>{% endif %}
+      {% if keys %}<table class="list"><thead><tr><th scope="col">Name</th><th scope="col">Key</th><th scope="col">Calls</th><th scope="col">Last used</th><th scope="col"><span class="sr">Revoke</span></th></tr></thead><tbody>
+        {% for k in keys %}<tr class="{{ 'muted' if k.revoked }}"><td>{{ k.name }}</td><td translate="no"><code>{{ k.prefix }}…</code></td><td>{{ k.calls }}</td><td class="small">{{ k.last_used[:16] or '—' }}</td>
+          <td>{% if k.revoked %}<span class="badge">Revoked</span>{% else %}<form method="post" class="mini-form" data-confirm="Revoke this key? Programs that use it stop working."><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="api_key_revoke"><input type="hidden" name="id" value="{{ k.id }}"><button class="linkbtn">Revoke</button></form>{% endif %}</td></tr>{% endfor %}
+      </tbody></table>{% endif %}
+      <form method="post" class="row-inline"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="api_key_new">
+        <label for="kName" class="sr">Name of the key</label><input id="kName" name="name" maxlength="40" placeholder="e.g. My budget app"><button class="btn btn-light sm">Make a key</button></form>
+    </section>{% endif %}
     <section class="card">
       <h2>My data</h2>
       <p class="muted small">Download everything CalcWise keeps about you, or delete your account with all its calculations and alerts.</p>

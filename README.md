@@ -1,14 +1,18 @@
-# CalcWise 3 — Finance Calculators (Python + Flask)
+# CalcWise 4 — Finance Calculators (Python + Flask)
 
 A real-life finance calculator website: **investment, home loan (bond), personal/car loan (EMI), savings goal,
-retirement and inflation** calculators, **salary tax for Rwanda, Russia, Kenya, Uganda and India**, a
-**comparison of two plans**, a **What if?** page, a **QR code maker with 37 kinds of codes**, a **live currency
-converter** for every currency in the world, a **scientific calculator** and **generators** (authenticator OTP,
-passwords, emails, phone and passport numbers).
+retirement, inflation, debt payoff, rent or buy, budget (50/30/20) and VAT / GST** calculators, **salary tax for
+Rwanda, Russia, Kenya, Uganda, India (new and old regime), Tanzania and Nigeria**, a **comparison of two plans**, a
+**What if?** page, a **QR code maker with 37 kinds of codes and dynamic codes**, a **live currency converter** for
+every currency in the world, a **scientific calculator** and **generators** (authenticator OTP, passwords, emails,
+phone and passport numbers).
 
-**Version 3** lets the administrator **manage everything** from the back office — the site settings, every staff
-member, every visitor account and **his own personal information** — and adds e-mail (password reset links, rate
-alerts, answers), maintenance mode, three more tax countries, the QR code maker and a translated back office.
+**Version 4** solves every limitation written for version 3 — e-mails no longer make anyone wait, rate alerts also
+go to **Telegram**, India has its **old regime and surcharge**, Kenya and Uganda have **allowances and benefits in
+kind**, the investment calculator can replay **real past returns (S&P 500 1928-2025)**, rates are **near-live for
+free** — and adds what a "super" finance site needs: four new calculators, two more tax countries, dynamic QR codes,
+notes, tags and share links, calculators other websites can embed, developer API keys, translation review, dark mode,
+an offline page, a weekly report, gzip and browser caching.
 
 > This project started as the **Finance Calculator** capstone of the HyperionDev Software Engineering Bootcamp —
 > a console program with an investment calculator and a bond repayment calculator. The original formulas are
@@ -16,6 +20,53 @@ alerts, answers), maintenance mode, three more tax countries, the QR code maker 
 >
 > Designed and developed by **Jean Michel Mujyambere** · [github.com/Mujyambere70](https://github.com/Mujyambere70)
 > · live: **https://calcwise.fly.dev**
+
+## What is new in version 4
+
+### The limitations of version 3, solved
+
+| Limitation written for version 3 | Version 4 |
+|---|---|
+| E-mails were sent while the visitor waited (up to 15 s) | `mailer.send()` only **queues** the e-mail; a **background worker** (`jobs.py`, one thread per server process) sends it a moment later. A message is "claimed" in the database first, so two processes never send it twice |
+| A failed e-mail was simply "failed" | **retries with back-off** after 1, 5, 15, 60, 240 … minutes (how many times is a setting); then "failed", and the administrator can press **Try again now**; a message stuck in "sending" is released after 5 minutes |
+| Rate alerts by e-mail only | **Telegram**: My account → Connect Telegram gives a one-time code; `/start CODE` to the bot links the chat (webhook protected by a secret). The visitor chooses e-mail, Telegram or both; Telegram messages go through the same outbox with retries |
+| Rate alerts were checked only when somebody opened the converter | the worker downloads rates every few minutes, so **alerts fire even when nobody visits the site** |
+| India: no surcharge, no old regime | **surcharge** 10 / 15 / 25 % (old regime also 37 %) with **marginal relief** on every limit; **old regime** (2.5 L / 5 L / 10 L slabs, standard deduction 50,000, 87A rebate up to 12,500, the person's own 80C / 80D / HRA deductions); the page always works out **both regimes** and says which one leaves more money |
+| Kenya and Uganda: no allowances or benefits in kind | **cash allowances** (taxed, no pension on them) and **benefits in kind** (Kenya: the first KES 5,000 a month is free, Tax Laws (Amendment) Act 2024); every rule can be changed in the tax editor |
+| Fat tails had fixed parameters; no real index history | the **degrees of freedom are a field** (3 = many crashes … 30 = almost a bell curve), and a new model **"Real past years"**: a bootstrap of real yearly returns (S&P 500, US 10-year bonds or a 60/40 mix, 1928-2025, Damodaran / NYU Stern) plus a replay of **every real period** of the same length — worst, best and how many ended below the money put in. The administrator edits the data sets and can add new markets |
+| Staff-changed translations needed a meaning check | **translation review**: translations by editors, and translations whose English text changed, wait for an administrator; until then visitors see English (a setting) |
+| Hourly rates needed a paid key | **Coinbase** exchange rates (free, no key, every few minutes) on top of the daily sources, each checked against the daily rate (more than 15 % away = ignored); **Frankfurter (ECB)** when both daily sources are down |
+| Future scope: Tanzania and Nigeria | **Tanzania** PAYE (NSSF before tax, SDL and WCF for the employer) and **Nigeria** (Nigeria Tax Act 2025: 0 % to 800,000, then 15-25 %, pension before tax, **rent relief** 20 % up to 500,000) |
+| Future scope: a mobile app on the public API | the website **is the app**: install button, app shortcuts, an **offline page**, a new service worker; and **developer API keys** (600 calls a minute instead of 120, calls counted per key, revoke at any time) |
+| Future scope: dynamic QR codes | a saved link QR can become **dynamic**: a short `/q/xxxxxxx` address in the code, the **target can be changed later**, **scans counted per day** (nothing about the person) |
+
+### Not in any list, added because a finance website needs them
+
+| Area | Version 4 |
+|---|---|
+| New calculators | **Debt payoff** (avalanche or snowball, roll-over of paid minimums, payoff month of every debt, interest saved by the extra money, both orders compared) · **Rent or buy** (net worth of owner vs renter who invests the difference, break-even year) · **Budget 50/30/20** · **VAT / GST** (add or take out, quantity, the same price at other rates) — all with charts, tables, CSV, PDF, saving; rent-or-buy can be compared and both are on What if? |
+| Saved calculations | **notes and tags**, a search box and tag filter, and a **read-only share link** that can be switched off again |
+| Other websites | **embed** any calculator with an `<iframe>` (only `/embed/...` may be framed; it uses the public API, so no cookies are needed) |
+| Look | **dark mode** (the setting of the phone or a button; checked with axe for contrast) |
+| Back office | dashboard **chart of the last 30 days** (calculations and visitors), e-mails waiting / failed, translations to check; **weekly report** e-mail to administrators on Monday; 10 new settings |
+| Speed | **gzip** for pages, CSS, JS and JSON (about 4 × smaller), static files cached for a week with a version in their address, new database **indexes** |
+| Database | **26 tables** (+ `return_sets`, `api_keys`, `qr_scans`) and 14 new columns; an older database is upgraded on start, also the rules of its tax tables (never overwriting what an editor changed) |
+| Checks | **235 tests** (64 new) on SQLite and PostgreSQL, release check **1,488 pages**, axe **86 pages** + 6 pages in dark mode, 0 problems; bandit: no medium or high issue |
+
+## Screenshots (version 4)
+
+| | |
+|---|---|
+| ![Debt payoff planner](screenshots/v4/debt_payoff.jpg) | ![Rent or buy](screenshots/v4/rent_vs_buy.jpg) |
+| ![Budget 50/30/20](screenshots/v4/budget.jpg) | ![VAT calculator](screenshots/v4/vat.jpg) |
+| ![India old and new regime](screenshots/v4/tax_in_old.jpg) | ![Nigeria tax](screenshots/v4/tax_ng.jpg) |
+| ![Real past years](screenshots/v4/invest_history.jpg) | ![Dark mode, Kenya with benefits in kind](screenshots/v4/dark_tax_ke.jpg) |
+| ![Saved calculations with notes and tags](screenshots/v4/saved_notes.jpg) | ![Dynamic QR code](screenshots/v4/qr_dynamic.jpg) |
+| ![Telegram and API keys](screenshots/v4/account_tg_keys.jpg) | ![Embedded on another website](screenshots/v4/embed.jpg) |
+| ![Back office dashboard](screenshots/v4/admin_dashboard.jpg) | ![Translation review](screenshots/v4/admin_review.jpg) |
+| ![Past returns editor](screenshots/v4/admin_returns.jpg) | ![E-mails and Telegram outbox](screenshots/v4/admin_outbox.jpg) |
+
+All people, shops and e-mails in the screenshots are fictional.
 
 ## What is new in version 3
 
@@ -87,7 +138,14 @@ Console version (no Flask needed): `python console_version/finance_calculators.p
    on your computer).
 3. Open https://calcwise.fly.dev/status - every check should be green. Sign in at /admin with your admin e-mail,
    open **My profile** to add your name and photo, and **Settings** to set the site.
-4. Optional: `fly secrets set OXR_APP_ID="..."` for hourly exchange rates.
+4. Optional: `fly secrets set OXR_APP_ID="..."` for hourly exchange rates (version 4 already gets near-live free
+   rates from Coinbase; switch it off on the Settings page if you prefer only the daily sources).
+   Optional, **Telegram alerts** (version 4): make a bot with @BotFather, then
+   ```bash
+   fly secrets set TELEGRAM_BOT_TOKEN="..." TELEGRAM_BOT_NAME="YourBotName" TELEGRAM_WEBHOOK_SECRET="a-long-random-word" --app calcwise
+   # tell Telegram where to send the messages (once; run it in your own terminal):
+   curl "https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://calcwise.fly.dev/telegram/<SECRET>&secret_token=<SECRET>"
+   ```
 5. Optional, automatic deploys: in GitHub → Settings → Secrets → Actions add `FLY_API_TOKEN`
    (made with `fly tokens create deploy -x 999999h`). Every push to `main` runs the tests and then deploys.
 
@@ -131,6 +189,12 @@ The last administrator can never be deleted, demoted or switched off.
 | **Tax Rwanda / Russia** (v2) | salary, gross or net, per month or year | net, tax, contributions, average and marginal rate, employer cost, bands |
 | **Tax Kenya · Uganda · India** (v3) | salary, gross or net, per month or year | the same, plus taxable income, before-tax contributions, relief, deduction, rebate and cess where the country uses them |
 | **What if?** (v3) | calculator, value to change, from, to | 13 results on a chart and in a table |
+| **Debt payoff** (v4) | debts (name, balance, rate, minimum), extra money, avalanche or snowball, first payment | debt-free date, interest, order and month of every debt, the other order, interest saved |
+| **Rent or buy** (v4) | price, deposit, loan rate and period, rent, growth of rent / home value / investments, owner, buying and selling costs, years | net worth both ways each year, break-even year, monthly repayment |
+| **Budget 50/30/20** (v4) | take-home pay, needs, wants, savings | shares against the guide, money not planned, advice |
+| **VAT / GST** (v4) | amount, rate (presets), add or take out, quantity | net, VAT, gross, totals, the price at other rates |
+| **Tax Tanzania · Nigeria** (v4) | salary (+ allowances / rent) | as the other tax pages, with rent relief for Nigeria |
+| Investment (v4) | + **real past years** (data set) and **how fat the tails are** | + worst / best real period, real periods below the deposits |
 
 Every calculator: results while you type, errors next to the field, 157 currencies, the answer in a second currency,
 save, share link, CSV, PDF report, print, compare two plans.
@@ -143,7 +207,11 @@ save, share link, CSV, PDF report, print, compare two plans.
 | Russia (yearly NDFL, 2025) | 13 % to 2.4 M · 15 % to 5 M · 18 % to 20 M · 20 % to 50 M · 22 % above | — | 6 M → 882,000 | Federal Tax Service |
 | Kenya (monthly PAYE) | 10 % to 24,000 · 25 % to 32,333 · 30 % to 500,000 · 32.5 % to 800,000 · 35 % above | NSSF 6 % + 6 % (max 6,480 each, from Feb 2026), SHIF 2.75 %, housing levy 1.5 % + 1.5 % — all before PAYE; personal relief 2,400 | 100,000 → PAYE 19,308.35, net 70,441.65 | KRA; RSM (NSSF) |
 | Uganda (monthly PAYE, 1 July 2026) | 0 to 335,000 · 20 % to 410,000 · 25 % to 485,000 · 30 % above · + 10 % above 10 M | NSSF 5 % + 10 % (not before tax) | 1,000,000 → 188,250 | Income Tax (Amendment) Act 2026 / URA; PwC (NSSF) |
-| India (yearly, new regime FY 2025-26, unchanged by Budget 2026) | 0 to 4 L · 5 % · 10 % · 15 % · 20 % · 25 % (to 24 L) · 30 % above | standard deduction 75,000; 87A rebate to 12 L taxable with marginal relief; cess 4 % (surcharge not included) | 15 L → 97,500; 12.75 L → 0; 13 L → 26,000 | Income Tax Department |
+| India (yearly, new regime FY 2025-26, unchanged by Budget 2026) | 0 to 4 L · 5 % · 10 % · 15 % · 20 % · 25 % (to 24 L) · 30 % above | standard deduction 75,000; 87A rebate to 12 L taxable with marginal relief; **surcharge (v4)** 10 % > 50 L, 15 % > 1 Cr, 25 % > 2 Cr with marginal relief; cess 4 % | 15 L → 97,500; 12.75 L → 0; 13 L → 26,000; 50.85 L → 11,33,600 (surcharge 7,000 after relief) | Income Tax Department |
+| India old regime (v4, below 60) | 0 to 2.5 L · 5 % to 5 L · 20 % to 10 L · 30 % above | standard deduction 50,000; 87A rebate up to 12,500 (taxable ≤ 5 L); own deductions (80C …); surcharge 10 / 15 / 25 / 37 %; cess 4 % | 15 L − 1.5 L deductions → 2,10,600 | incometaxindia.gov.in (tax rates) |
+| Kenya (v4 additions) | — | allowances taxed; benefits in kind free up to KES 5,000 a month | 100,000 + 10,000 allowance + 8,000 benefits → taxable 102,750 | KPMG on the Tax Laws (Amendment) Act 2024 |
+| Tanzania (monthly PAYE, v4) | 0 to 270,000 · 8 % to 520,000 · 20 % to 760,000 · 25 % to 1 M · 30 % above | NSSF 10 % + 10 % (employee part before PAYE); SDL 3.5 % and WCF 0.5 % employer only | 1,500,000 → PAYE 233,000 | PwC Worldwide Tax Summaries |
+| Nigeria (yearly, from 1 Jan 2026, v4) | 0 % to 800,000 · 15 % to 3 M · 18 % to 12 M · 21 % to 25 M · 23 % to 50 M · 25 % above | pension 8 % + 10 % (before tax); rent relief 20 % of rent, max 500,000 | 6 M, rent 1.2 M → 740,400 | Nigeria Tax Act 2025; PwC |
 
 ## QR code maker (/qr, version 3)
 
@@ -235,6 +303,12 @@ one by one, copied all at once or downloaded as CSV. All randomness comes from P
 | Tax rules (v3) | contribution = `min(G × rate, cap)`; taxable = `G − before-tax contributions − deduction`; rebate: 0 tax up to the limit, marginal relief `tax ≤ taxable − limit`; then − relief, + cess |
 | Range of outcomes (v2/v3) | Monte Carlo, 1,000 futures, fixed seed; monthly return normal `N(r, σ/√12)` or Student-t with 4 degrees of freedom scaled to the same σ |
 | IBAN / GTIN checks (v3) | IBAN: moved digits mod 97 = 1; GTIN: `(10 − Σ dᵢ·(3 or 1) mod 10) mod 10` |
+| Surcharge with marginal relief (v4) | `tax + surcharge ≤ (tax + surcharge at the limit) + (income − limit)` |
+| Real past years (v4) | bootstrap: every simulated year is a real year picked at random, monthly rate `(1 + R)^(1/12) − 1`; plus every real window of *n* years |
+| Debt payoff (v4) | each month: interest `B·r/12` on every debt, the minimums, then the rest of the budget to the first debt by rate (avalanche) or balance (snowball) |
+| Rent or buy (v4) | owner = `value·(1 − selling) − loan left + invested savings`; renter = `(deposit + buying costs) grown + monthly difference invested` |
+| VAT (v4) | add: `gross = net·(1 + v)`; take out: `net = gross ÷ (1 + v)` |
+| E-mail retries (v4) | wait 1, 5, 15, 60, 240, 720, 1440 … minutes |
 
 ## Public API
 
@@ -242,19 +316,22 @@ one by one, copied all at once or downloaded as CSV. All randomness comes from P
 |---|---|---|
 | GET | `/api/v1/calculators` | every calculator and its fields |
 | POST | `/api/v1/calc/<kind>` | run a calculator; send the fields as JSON |
-| GET | `/api/v1/tax/KE?amount=100000` | salary tax for RW, RU, KE, UG or IN (`amount_type`, `period` optional) |
+| GET | `/api/v1/tax/KE?amount=100000` | salary tax for RW, RU, KE, UG, IN, TZ or NG (`amount_type`, `period`, `allowances`, `benefits`, `rent`, `regime`, `own_deductions` optional) |
 | GET | `/api/v1/rates` | exchange rates of today (base USD) |
 | GET | `/api/openapi.json` | OpenAPI 3.0 description |
 
-No key; the calls per minute per network are set on the Settings page (120 by default, then `429`).
+No key is needed: the calls per minute per network are set on the Settings page (120 by default, then `429`).
+Version 4: with a free **developer key** from My account (header `X-API-Key: cw_…`) a program may make 600 calls a
+minute; only a SHA-256 of the key is kept, the calls are counted and the key can be revoked.
 
 ## Languages
 
 The pages are written in English; `i18n.py` translates every page — **also the back office** since version 3 —
-into Russian or French with `translations/ru.json` and `fr.json` (1,636 texts each; exact texts and patterns such as
+into Russian or French with `translations/ru.json` and `fr.json` (2,032 texts each since version 4; exact texts and patterns such as
 `{0} months`, patterns may contain patterns). Names of countries and currencies come from CLDR through Babel.
 Content written by the editor is translated in the back office, and the staff can change any interface word on the
-Translations page (kept in the database, used at once).
+Translations page (kept in the database). Version 4: what an editor translates waits on the **Translation review**
+page until an administrator approves it, and a translation whose English text changed goes back there too.
 
 ```bash
 python tools/collect_strings.py --lang=ru     # texts that still have no translation (public site and back office)
@@ -264,7 +341,7 @@ python tools/build_catalogs.py                # add tools/tr/*.tsv (English, Rus
 ## Tests and checks
 
 ```bash
-python -m unittest discover -s tests          # 171 tests (SQLite)
+python -m unittest discover -s tests          # 235 tests (SQLite)
 TEST_DATABASE_URL=postgresql://user@host/testdb python -m unittest discover -s tests   # the same on PostgreSQL
 python tools/release_check.py                 # opens every page as 4 kinds of user, also in Russian and French
 python tools/a11y_check.py path/to/axe.min.js # accessibility audit (axe-core, WCAG 2.1 AA)
@@ -278,10 +355,11 @@ python tools/a11y_check.py path/to/axe.min.js # accessibility audit (axe-core, W
 | test_rates.py | 13 | both sources, one down, mirror, cache, offline, history |
 | test_scientific.py | 14 | the scientific parser |
 | test_v2.py | 55 | Rwanda / Russia tax, inflation, Monte Carlo, compare, back office, translations, accounts, PDF, API, limits, backups |
+| test_v4.py | 64 | outbox with retries, back-off, claims, weekly report; Telegram link, webhook secret, alerts; Tanzania, Nigeria, India surcharge and old regime, allowances and benefits; real past years and data sets; debt payoff, rent or buy, budget, VAT; dynamic QR codes; notes, tags and share links; embed and CSP; API keys; Coinbase and Frankfurter; translation review; gzip, caching, PWA, dark mode, dashboard, indexes |
 | test_v3.py | 41 | Kenya / Uganda / India examples, caps and rules, fat tails, 37 QR kinds, payloads, formats, logo, batch, saving, settings, logo upload, maintenance, limits, backup, e-mail rules, reset links, replies, own profile and photo, sign out everywhere, staff and account pages, saved data, translations, What if?, visitors, upgrade of a v2 database |
 
-Results of version 3: **171 tests pass on SQLite and on PostgreSQL**, release check **1,293 pages, 0 problems**,
-accessibility **71 pages, 0 problems**, bandit **no medium or high issue**.
+Results of version 4: **235 tests pass on SQLite and on PostgreSQL**, release check **1,488 pages, 0 problems**,
+accessibility **86 pages, 0 problems** (and 6 pages in dark mode), bandit **no medium or high issue**.
 
 ## Project structure
 
@@ -293,7 +371,11 @@ calcwise/
 ├── store.py            everything in the database: content, history, translations, settings, outbox, reset links, visitors, QR; migrate()
 ├── accounts.py         visitor and staff accounts, profiles, photos, passwords, sessions, two-step sign-in, rate alerts
 ├── qrcodes.py          (v3) 37 kinds of QR codes, checks, styles, logo, PNG / SVG / PDF / EPS, ZIP
-├── mailer.py           (v3) outbox + SMTP; never sends to test addresses
+├── mailer.py           (v3) outbox + SMTP; never sends to test addresses; (v4) only queues
+├── jobs.py             (v4) background worker: outbox with retries, Telegram, weekly report, rate alerts
+├── telegram.py         (v4) Telegram bot: link code, webhook, messages
+├── v4.py               (v4) dynamic QR codes, notes / share links, embed, Telegram webhook, offline page
+├── return_data.py      (v4) real yearly returns 1928-2025 (S&P 500, bills, bonds)
 ├── db.py               one database layer for SQLite and PostgreSQL (Neon), connection pool
 ├── calculators.py      finance maths (investment + Monte Carlo normal / fat tails, bond, loan, goal, retirement, inflation, compare)
 ├── taxes.py            tax engine: bands, caps, before-tax contributions, relief, deduction, rebate, cess, net → gross
@@ -304,7 +386,7 @@ calcwise/
 ├── static/             style.css, app.js, qr.js, whatif.js, compare.js, conv.js, sci.js, gen.js, admin.js, pwa.js, sw.js, fonts, img
 ├── translations/       ru.json, fr.json
 ├── tools/              release_check, a11y_check, collect_strings, build_catalogs, tr/*.tsv
-├── tests/              171 tests
+├── tests/              235 tests
 ├── Dockerfile, fly.toml, .dockerignore, .github/workflows/fly-deploy.yml
 └── console_version/    improved console program + original capstone
 ```
@@ -318,13 +400,22 @@ everywhere" ends all old sessions** · uploaded pictures are opened and saved ag
 last administrator cannot be removed · e-mail never goes to test or demo addresses · the same answer for known and
 unknown e-mails on the forgotten-password page · rate limits (set on the Settings page) on sign-in, sign-up, contact,
 PDF and the API · parameterised SQL · auto-escaped HTML · keys and passwords only in environment variables or Fly
-secrets, never shown on a page.
+secrets, never shown on a page. Version 4: API keys and dynamic-QR codes are random, keys are kept only as SHA-256
+and shown once · the Telegram webhook needs a secret in its address and header · a dynamic QR code only sends to
+`http(s)://` addresses (never `javascript:` or `localhost`) · only `/embed/...` may be shown in a frame on another
+site (`frame-ancestors *`), every other page sends `X-Frame-Options: DENY` · a live rate more than 15 % from the
+daily rate is not trusted.
 
-## Limitations of version 3
+## Limitations of version 4
 
-- Alerts go by e-mail only (no Telegram or SMS), and e-mails are sent while the visitor waits (up to 15 s).
-- India: no surcharge and no old regime; Kenya and Uganda: no allowances or benefits in kind.
-- The fat-tail model uses fixed parameters, not real index history.
-- Hourly exchange rates still need a paid key.
+- SMS alerts need a paid provider (Africa's Talking, Twilio); Telegram and e-mail are free.
+- The background worker runs inside the web processes; when Fly.io stops idle machines, waiting e-mails are sent
+  when the next visitor wakes the site (a separate always-on worker machine would cost money).
+- Real past returns exist only for US markets in US dollars; the Nairobi, Kigali or Indian index can be added by the
+  administrator when a free, reliable yearly series is found.
+- Tax: India's surcharge on capital gains and the new-regime deductions for employers' NPS, Kenya's mortgage-interest
+  and insurance reliefs, and Nigeria's NHF / NHIS (optional for private staff) are not modelled.
+- Dynamic QR codes count scans per day only (no country or device, on purpose for privacy).
+- The calculators need the internet; the offline page explains this but cannot calculate.
 
 *CalcWise gives estimates for planning and learning — it is not financial advice.*

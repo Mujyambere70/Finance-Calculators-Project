@@ -1,17 +1,27 @@
 {% extends "admin/base.html" %}
 {% block title %}E-mails{% endblock %}
 {% block content %}
-<h1>E-mails of the website</h1>
-<p class="lead">Password links, rate alerts and answers to messages. Test addresses (.example, .test …) are never sent to.</p>
+<h1>E-mails and Telegram messages</h1>
+<p class="lead">Password links, rate alerts, answers to messages and the weekly report. They are sent in the background a few seconds after
+  they are written; when the server does not answer they are tried again later. Test addresses (.example, .test …) are never sent to.</p>
 <p>{% if smtp %}<span class="badge good">Mail server is set</span>{% else %}<span class="badge warn">No mail server</span> <span class="small">E-mails are kept here only. To send them, set these Fly.io secrets:</span>
-  <span class="small" translate="no"><code>SMTP_HOST</code> <code>SMTP_PORT</code> <code>SMTP_USER</code> <code>SMTP_PASSWORD</code> <code>MAIL_FROM</code></span>{% endif %}</p>
-<section class="card" style="max-width:640px"><h2>Send a test e-mail</h2>
-  <form method="post" class="row-inline"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <span class="small" translate="no"><code>SMTP_HOST</code> <code>SMTP_PORT</code> <code>SMTP_USER</code> <code>SMTP_PASSWORD</code> <code>MAIL_FROM</code></span>{% endif %}
+  {% if telegram %}<span class="badge good">Telegram bot is set</span>{% else %}<span class="badge">No Telegram bot</span> <span class="small" translate="no"><code>TELEGRAM_BOT_TOKEN</code> <code>TELEGRAM_BOT_NAME</code> <code>TELEGRAM_WEBHOOK_SECRET</code></span>{% endif %}</p>
+<div class="adm-cards">{% for st, n in stats.items() %}<div class="kpi {{ 'good' if st == 'sent' else ('bad' if st == 'failed' else ('warn' if st in ('retry', 'queued', 'sending') else '')) }}"><small>{{ st }}</small><b>{{ n }}</b></div>{% else %}<div class="kpi"><small>Messages</small><b>0</b></div>{% endfor %}</div>
+<div class="adm-grid">
+<section class="card"><h2>Send a test e-mail</h2>
+  <form method="post" class="row-inline"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="test">
     <label for="ot" class="sr">To</label><input id="ot" name="to" type="email" class="inp" required placeholder="you@your-company.com"><button class="btn btn-light sm">Send</button></form></section>
+<section class="card"><h2>Background work</h2>
+  <form method="post" class="row-inline"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="process"><button class="btn btn-light sm">Send what is waiting now</button></form>
+  <form method="post" class="row-inline"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="weekly"><button class="btn btn-light sm">Send the weekly report now</button></form>
+  <p class="small muted">A failed message is tried {{ CFG.mail_retries }} more times (after 1, 5, 15, 60, 240 … minutes). Change it on the Settings page.</p></section>
+</div>
 <section class="card"><table class="list">
-  <thead><tr><th scope="col">When</th><th scope="col">To</th><th scope="col">Subject</th><th scope="col">Kind</th><th scope="col">Status</th></tr></thead>
-  <tbody>{% for m in rows %}<tr><td class="small">{{ m.created_at[:16] }}</td><td translate="no">{{ m.to_addr }}</td>
-    <td><details><summary>{{ m.subject }}</summary><pre class="small mono" style="white-space:pre-wrap">{{ m.body }}</pre></details></td><td class="small">{{ m.kind }}</td>
-    <td><span class="badge {{ 'good' if m.status == 'sent' else ('bad' if m.status == 'failed' else '') }}">{{ m.status or 'waiting' }}</span>{% if m.error %}<br><span class="small muted">{{ m.error }}</span>{% endif %}</td></tr>
-  {% else %}<tr><td colspan="5" class="muted">No e-mails yet.</td></tr>{% endfor %}</tbody></table></section>
+  <thead><tr><th scope="col">When</th><th scope="col">To</th><th scope="col">Subject</th><th scope="col">Kind</th><th scope="col">Tries</th><th scope="col">Status</th></tr></thead>
+  <tbody>{% for m in rows %}<tr><td class="small">{{ m.created_at[:16] }}</td><td translate="no">{% if m.channel == 'telegram' %}✈ Telegram{% else %}{{ m.to_addr }}{% endif %}</td>
+    <td><details><summary>{{ m.subject }}</summary><pre class="small mono" style="white-space:pre-wrap">{{ m.body }}</pre></details></td><td class="small">{{ m.kind }}</td><td class="small">{{ m.attempts }}</td>
+    <td><span class="badge {{ 'good' if m.status == 'sent' else ('bad' if m.status == 'failed' else ('warn' if m.status in ('retry', 'queued') else '')) }}">{{ m.status or 'waiting' }}</span>{% if m.error %}<br><span class="small muted">{{ m.error }}</span>{% endif %}
+      {% if m.status in ('failed', 'retry') %}<form method="post" class="mini-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="retry"><input type="hidden" name="id" value="{{ m.id }}"><button class="linkbtn small">Try again now</button></form>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="6" class="muted">No e-mails yet.</td></tr>{% endfor %}</tbody></table></section>
 {% endblock %}

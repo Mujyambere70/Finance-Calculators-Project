@@ -33,6 +33,13 @@ SCHEDULE_COLS = {
     "retirement": [("age", "Age", "n"), ("phase", "Phase", "t"), ("balance", "Savings at year end", "m")],
     "inflation": [("year", "Year", "n"), ("price", "Price", "m"), ("buys", "What the money buys", "m")],
     "tax": [("from", "Band from", "m"), ("to", "Band to", "m"), ("rate", "Rate %", "n"), ("taxed", "Taxed", "m"), ("tax", "Tax", "m")],
+    # version 4
+    "debt-payoff": [("year", "Year", "n"), ("paid", "Paid", "m"), ("interest", "Interest", "m"), ("balance", "Debt left", "m")],
+    "rent-vs-buy": [("year", "Year", "n"), ("home_value", "Home value", "m"), ("loan_left", "Loan left", "m"),
+                    ("buy_worth", "If you buy", "m"), ("rent_worth", "If you rent", "m")],
+    "budget": [("part", "Part", "t"), ("amount", "You", "m"), ("share", "Share %", "n"), ("target", "Guide %", "n"),
+               ("ideal", "Guide amount", "m")],
+    "vat": [("rate", "Rate %", "n"), ("net", "Without VAT", "m"), ("vat", "VAT", "m"), ("gross", "With VAT", "m")],
 }
 
 
@@ -115,6 +122,15 @@ def calc_pdf(kind, calc, inputs, result, currency, lang="en", site="CalcWise", f
             v = f"{v} %"
         elif f.get("options"):
             v = T(dict(f["options"]).get(v, v))
+        elif f.get("type") == "textarea":                     # version 4: the debts, one line each
+            pdf.setFillColor(colors.HexColor("#475569"))
+            pdf.drawString(18 * mm, y, T(f["label"]))
+            pdf.setFillColor(colors.HexColor("#0f172a"))
+            for line in [l for l in str(v).splitlines() if l.strip()][:15]:
+                y -= 5.2 * mm
+                pdf.drawString(24 * mm, y, line[:90])
+            y -= 5.2 * mm
+            continue
         pdf.setFillColor(colors.HexColor("#475569"))
         pdf.drawString(18 * mm, y, T(f["label"]))
         pdf.setFillColor(colors.HexColor("#0f172a"))
@@ -153,6 +169,8 @@ def calc_pdf(kind, calc, inputs, result, currency, lang="en", site="CalcWise", f
         cols, rows = SCHEDULE_COLS["tax"], result.get("schedule", [])
     else:
         cols, rows = SCHEDULE_COLS.get(kind, []), result.get("schedule", [])
+        if kind == "debt-payoff":
+            rows = rows[1:]                                   # the start row is only for the chart
     if cols and rows:
         y -= 6 * mm
         pdf.setFont("DejaVu-Bold", 12)

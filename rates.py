@@ -14,6 +14,13 @@ Version 2 - an optional paid source: when the environment variable OXR_APP_ID ho
   3. Open Exchange Rates  https://openexchangerates.org/api/latest.json   (updated every hour)
 its rates win over the free ones, so the converter can show hourly rates. Without the key nothing changes.
 
+Version 4 - two more free sources, no key needed:
+  4. Coinbase exchange rates  https://api.coinbase.com/v2/exchange-rates?currency=USD   (near-live, every few minutes)
+     Used on top of the daily sources when the administrator switches "live rates" on. A Coinbase rate that is more
+     than 15 % away from the daily rate is ignored (protection against a wrong number).
+  5. Frankfurter (European Central Bank)  https://api.frankfurter.dev/v1/latest?base=USD  (about 30 currencies, daily)
+     Used only when sources 1 and 2 are both down, so the converter still works.
+
 All rates are stored with USD as the base. Every result is cached in the database (SQLite or PostgreSQL):
   - the latest rates are downloaded again when they are older than TTL (1 hour by default),
   - if the internet is down, the last saved rates are used and marked "stale",
@@ -37,12 +44,17 @@ TIMEOUT = 8
 
 ER_API = "https://open.er-api.com/v6/latest/USD"
 OXR = "https://openexchangerates.org/api/latest.json?app_id={key}"
+COINBASE = "https://api.coinbase.com/v2/exchange-rates?currency=USD"
+FRANKFURTER = "https://api.frankfurter.dev/v1/latest?base=USD"
+MAX_GAP = 0.15                                      # a live rate more than 15 % from the daily rate is not trusted
 FAWAZ = ["https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@{tag}/v1/currencies/usd.json",
          "https://{tag}.currency-api.pages.dev/v1/currencies/usd.json"]
 SOURCES_INFO = [
     {"name": "ExchangeRate-API", "url": "https://www.exchangerate-api.com", "text": "Rates By Exchange Rate API"},
     {"name": "currency-api (Fawaz Ahmed)", "url": "https://github.com/fawazahmed0/exchange-api", "text": "currency-api"},
     {"name": "Open Exchange Rates", "url": "https://openexchangerates.org", "text": "Open Exchange Rates (hourly)"},
+    {"name": "Coinbase (near-live)", "url": "https://docs.cdp.coinbase.com/coinbase-app/track-apis/exchange-rates", "text": "Coinbase exchange rates"},
+    {"name": "Frankfurter (ECB)", "url": "https://frankfurter.dev", "text": "Frankfurter - European Central Bank rates"},
 ]
 
 
@@ -56,7 +68,7 @@ class RatesUnavailable(Exception):
 
 
 def http_json(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "CalcWise/2.0 (finance calculator)",
+    req = urllib.request.Request(url, headers={"User-Agent": "CalcWise/4.0 (finance calculator)",
                                                "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=TIMEOUT) as r:  # nosec B310 - fixed https:// addresses only
         return json.loads(r.read().decode("utf-8"))
@@ -72,6 +84,7 @@ class RateService:
         self.fetch, self.ttl = fetch, ttl
         self.paid_key = paid_key if paid_key is not None else os.environ.get("OXR_APP_ID", "")
         self.on_new_rates = None                     # called with the new rates (rate alerts, version 2)
+        self.live = False                            # version 4: near-live Coinbase rates on top of the daily ones
         self.lock = threading.Lock()
         with self.db.connect() as con:
             con.execute("CREATE TABLE IF NOT EXISTS fx_cache (key TEXT PRIMARY KEY, data TEXT NOT NULL, fetched_at REAL NOT NULL)")
@@ -113,6 +126,26 @@ class RateService:
             raise ValueError(d.get("description") or "Open Exchange Rates answered without rates")
         return {k: float(v) for k, v in d["rates"].items()}, d.get("timestamp")
 
+    def _from_coinbase(self):
+        d = self.fetch(COINBASE)
+        rates = {}
+        for k, v in ((d.get("data") or {}).get("rates") or {}).items():
+            try:
+                f = float(v)
+            except (TypeError, ValueError):
+                continue
+            if f > 0:
+                rates[k.upper()] = f
+        if not rates:
+            raise ValueError("Coinbase answered without rates")
+        return rates
+
+    def _from_frankfurter(self):
+        d = self.fetch(FRANKFURTER)
+        if not d.get("rates"):
+            raise ValueError("Frankfurter answered without rates")
+        return {k: float(v) for k, v in d["rates"].items()}, d.get("date")
+
     def _download(self):
         rates, sources, updated, next_update, errors = {}, [], None, None, []
         try:
@@ -129,6 +162,28 @@ class RateService:
             updated, next_update = er_time, er_next
         except Exception as e:
             errors.append(f"ExchangeRate-API: {e}")
+        if not rates:                               # version 4: both daily sources are down - try the ECB rates
+            try:
+                ff, ff_date = self._from_frankfurter()
+                rates.update(ff)
+                sources.append(SOURCES_INFO[4])
+                updated = datetime.strptime(ff_date, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp() if ff_date else time.time()
+            except Exception as e:
+                errors.append(f"Frankfurter: {e}")
+        if self.live and rates:                     # version 4: near-live rates, checked against the daily ones
+            try:
+                cb = self._from_coinbase()
+                used = 0
+                for k, v in cb.items():
+                    base = rates.get(k)
+                    if k in KNOWN and base and abs(v / base - 1) <= MAX_GAP:
+                        rates[k] = v
+                        used += 1
+                if used:
+                    sources.insert(0, SOURCES_INFO[3])
+                    updated, next_update = time.time(), time.time() + self.ttl
+            except Exception as e:
+                errors.append(f"Coinbase: {e}")
         if self.paid_key:
             try:
                 ox, ox_time = self._from_oxr()

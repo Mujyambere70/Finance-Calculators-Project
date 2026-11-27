@@ -30,15 +30,18 @@ PAGES = [("guest", u) for u in ("/", "/calculator/investment", "/calculator/bond
                                 "/saved", "/about", "/faq", "/contact", "/status", "/developers", "/page/privacy",
                                 "/login", "/register", "/calculator/tax-ke", "/calculator/tax-ug", "/calculator/tax-in",
                                 "/qr", "/qr/vcard", "/qr/wifi", "/qr/event", "/qr/epc", "/what-if/loan", "/what-if/investment",
-                                "/forgot", "/admin/forgot")] + \
+                                "/forgot", "/admin/forgot", "/calculator/debt-payoff", "/calculator/rent-vs-buy",
+                                "/calculator/budget", "/calculator/vat", "/calculator/tax-tz", "/calculator/tax-ng",
+                                "/embed/loan", "/offline", "/what-if/rent-vs-buy")] + \
         [("user", u) for u in ("/account", "/saved")] + \
         [("admin", u) for u in ("/admin", "/admin/texts", "/admin/pages", "/admin/pages/privacy", "/admin/faq",
                                 "/admin/faq/1", "/admin/notices", "/admin/calculators", "/admin/calculators/bond",
                                 "/admin/taxes", "/admin/taxes/RW", "/admin/messages", "/admin/rates", "/admin/usage",
                                 "/admin/users", "/admin/staff", "/admin/backup", "/admin/audit", "/admin/me",
                                 "/admin/settings", "/admin/translations", "/admin/outbox", "/admin/qr", "/admin/saved",
-                                "/admin/users/1", "/admin/staff/2", "/admin/taxes/IN")] + \
-        [("guest-ru", u) for u in ("/", "/calculator/tax-ru")] + [("guest-fr", u) for u in ("/", "/faq", "/qr/whatsapp")]
+                                "/admin/users/1", "/admin/staff/2", "/admin/taxes/IN", "/admin/returns",
+                                "/admin/returns/sp500", "/admin/returns/new", "/admin/review", "/admin/taxes/NG")] + \
+        [("guest-ru", u) for u in ("/", "/calculator/tax-ru")] + [("guest-fr", u) for u in ("/", "/faq", "/qr/whatsapp", "/calculator/debt-payoff")]
 USERS = {"user": ("/login", "demo@calcwise.example", "demo2026"), "admin": ("/admin/login", "admin@calcwise.example", "admin2026")}
 
 

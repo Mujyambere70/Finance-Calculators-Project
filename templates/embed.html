@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="{{ LANG }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="">
+<meta name="robots" content="noindex">
+<title>{{ calc.title }} · {{ CFG.site_name }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="embed" style="--accent:{{ calc.color }}" data-currency="{{ DEFAULT_CURRENCY }}">
+<main id="main" class="wrap">
+  <div class="embed-head">
+    <span class="ch-icon sm">{{ calc.icon }}</span><h1>{{ calc.title }}</h1>
+    <label class="currency"><span class="sr">Currency</span>
+      <select id="currency" translate="no" data-locales='{{ CURRENCY_LOCALES|tojson }}'>
+        {% for group, items in CURRENCY_GROUPS.items() %}<optgroup label="{{ group }}">{% for c in items %}<option value="{{ c.code }}">{{ c.flag }} {{ c.code }}</option>{% endfor %}</optgroup>{% endfor %}
+      </select></label>
+  </div>
+  {% include "_calc_body.html" %}
+  <p class="embed-foot small muted">Made with <a href="{{ url_for('index', _external=True) }}" target="_blank" rel="noopener" translate="no">{{ CFG.site_name }}</a> · {{ SITE.result_note }}</p>
+</main>
+<div class="toast" id="toast"></div>
+<script src="{{ url_for('i18n_js', lang=LANG) }}"></script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

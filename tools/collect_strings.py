@@ -98,7 +98,18 @@ def code_messages():
     return out
 
 
+def _owner(app):
+    with app.store.connect() as c:
+        return c.execute("SELECT owner FROM saved ORDER BY id DESC LIMIT 1").fetchone()[0]
+
+
+def _first_saved(app):
+    with app.store.connect() as c:
+        return c.execute("SELECT id FROM saved ORDER BY id DESC LIMIT 1").fetchone()[0]
+
+
 def crawl():
+    os.environ.update(TELEGRAM_BOT_TOKEN="1:x", TELEGRAM_BOT_NAME="CalcWiseBot", CALCWISE_WORKER="0")
     from app import create_app
     tmp = tempfile.mkdtemp()
     app = create_app(os.path.join(tmp, "c.db"), rate_fetch=lambda *a, **k: {})
@@ -128,17 +139,27 @@ def crawl():
     walk(c, ["/", "/faq", "/contact", "/status", "/developers", "/login", "/register", "/compare/bond", "/compare/investment",
              "/compare/savings-goal", "/compare/retirement", "/generators/qr", "/error-page-404", "/forgot", "/admin/forgot",
              "/admin/login"] + [f"/qr/{k}" for k in qrcodes.CATEGORIES] + ["/what-if/" + k for k in
-             ("investment", "bond", "loan", "savings-goal", "retirement", "inflation")], "/", 220)
+             ("investment", "bond", "loan", "savings-goal", "retirement", "inflation", "rent-vs-buy", "debt-payoff")]
+         + ["/offline", "/embed/loan", "/embed/tax-in", "/compare/rent-vs-buy"], "/", 260)
     t = tok(c)
     c.post("/login", data={"csrf_token": t, "email": "demo@calcwise.example", "password": "demo2026"})
     seen.discard("/saved")
-    walk(c, ["/account", "/saved"], "/account", 10)
+    t = tok(c)                                                         # version 4: notes, share links, dynamic QR codes
+    h = {"X-CSRF-Token": t}
+    c.post("/api/saved", json={"kind": "loan", "name": "Car", "inputs": {"amount": "5000000", "rate": "16", "months": "36"}}, headers=h)
+    sid = app.store.saved_by_token(app.store.saved_share(app.accounts.users()[0] and _owner(app), _first_saved(app), True))
+    qid = c.post("/api/qr/save", json={"category": "url", "name": "Menu", "data": {"url": "https://cafe.example"}}, headers=h).get_json()["id"]
+    c.post(f"/qr/saved/{qid}/dynamic", data={"csrf_token": t, "target": "https://cafe.example"})
+    c.post("/account", data={"csrf_token": t, "action": "telegram_code"})
+    c.post("/account", data={"csrf_token": t, "action": "api_key_new", "name": "App"})
+    walk(c, ["/account", "/saved", f"/qr/saved/{qid}/dynamic", f"/s/{sid['share_token']}" if sid else "/saved"], "/account", 12)
     a = app.test_client()                                              # version 3: the back office is translated too
     t = tok(a)
     a.post("/admin/login", data={"csrf_token": t, "email": "admin@calcwise.example", "password": "admin2026"})
     uid = app.accounts.users()[0]["id"]
     walk(a, ["/admin", "/admin/me", "/admin/settings", "/admin/translations", "/admin/outbox", "/admin/qr", "/admin/saved",
-             f"/admin/users/{uid}", "/admin/staff/2", "/admin/taxes/KE", "/admin/taxes/IN"], "/admin", 160)
+             f"/admin/users/{uid}", "/admin/staff/2", "/admin/taxes/KE", "/admin/taxes/IN", "/admin/taxes/NG",
+             "/admin/taxes/IN-OLD", "/admin/returns", "/admin/returns/sp500", "/admin/returns/new", "/admin/review"], "/admin", 200)
     return found
 
 

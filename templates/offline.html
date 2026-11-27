@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}No internet{% endblock %}
+{% block content %}
+<div class="wrap"><div class="card empty" style="max-width:640px;margin:40px auto">
+  <h1>📡 No internet connection</h1>
+  <p class="muted" style="margin:10px 0">The calculators need the internet to work out the results. Pages you opened before are kept in the app and open again;
+    your saved calculations are safe. Try again when you are back online.</p>
+  <p><a class="btn btn-primary" href="{{ url_for('index') }}">Try again</a></p>
+</div></div>
+{% endblock %}

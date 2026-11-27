@@ -1,7 +1,11 @@
-/* CalcWise service worker: static files from the cache, pages from the network (cache as fallback). */
-const CACHE = 'calcwise-v3';
-const SHELL = ['/', '/static/style.css', '/static/app.js', '/static/conv.js', '/static/sci.js', '/static/gen.js',
-  '/static/compare.js', '/static/img/logo.png', '/static/img/favicon.png'];
+/* CalcWise service worker (version 4).
+   Static files: from the cache first. Pages: from the network, the cache when offline, and the /offline page when a
+   page was never opened before. The cache name changes with every version, so old files are removed. */
+const CACHE = 'calcwise-v4';
+const V = '?v=4.0';
+const SHELL = ['/', '/offline', '/static/style.css' + V, '/static/app.js' + V, '/static/theme.js' + V, '/static/pwa.js' + V,
+  '/static/conv.js' + V, '/static/sci.js' + V, '/static/gen.js' + V, '/static/compare.js' + V,
+  '/static/img/logo.png' + V, '/static/img/favicon.png' + V];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -13,10 +17,12 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/')
-      || url.pathname.startsWith('/admin') || url.pathname.startsWith('/account')) return;
+      || url.pathname.startsWith('/admin') || url.pathname.startsWith('/account') || url.pathname.startsWith('/q/')
+      || url.pathname.startsWith('/embed/')) return;
   if (url.pathname.startsWith('/static/')) {
     e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(r => {
-      const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r;
+      if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
+      return r;
     })));
     return;
   }
@@ -25,5 +31,5 @@ self.addEventListener('fetch', e => {
       const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy));
     }
     return r;
-  }).catch(() => caches.match(e.request).then(hit => hit || caches.match('/'))));
+  }).catch(() => caches.match(e.request).then(hit => hit || caches.match('/offline'))));
 });

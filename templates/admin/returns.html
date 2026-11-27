@@ -1,0 +1,14 @@
+{% extends "admin/base.html" %}
+{% block title %}Past returns{% endblock %}
+{% block content %}
+<h1>Past returns</h1>
+<p class="lead">Real yearly returns used by the "Real past years" choice of the investment calculator. Add a new year every January,
+  or add a data set of another market (for example the Nairobi or Indian share index).</p>
+<p><a class="btn btn-primary" href="{{ url_for('admin_return') }}">+ New data set</a></p>
+<div class="adm-grid">{% for r in sets %}<section class="card">
+  <div class="card-head"><h2>{{ r.name }}</h2><a class="btn btn-primary sm" href="{{ url_for('admin_return', code=r.code) }}">Edit</a></div>
+  <p class="small muted"><code translate="no">{{ r.code }}</code> · <span>{{ r.returns|length }} years ({{ r.returns|min }}-{{ r.returns|max }})</span> · {% if r.visible %}<span class="badge good">shown</span>{% else %}<span class="badge">hidden</span>{% endif %}</p>
+  <p class="small">{{ r.notes }}</p>
+  {% if r.source %}<p class="small"><a href="{{ r.source }}" target="_blank" rel="noopener">Source ↗</a></p>{% endif %}
+</section>{% endfor %}</div>
+{% endblock %}

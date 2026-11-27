@@ -423,6 +423,9 @@ class TestBackOffice(Base):
         self.assertIn('data-from="KES"', self.c.get("/converter").get_data(as_text=True))
         ru = self.client()
         ru.get("/lang/ru?next=/")
+        self.assertNotIn("Деньги - это просто", ru.get("/").get_data(as_text=True))   # version 4: waits for a check
+        self.post("/admin/review", {"item": [r["kind"] + "\x1f" + r["ref"] + "\x1f" + r["field"] + "\x1f" + r["lang"]
+                                             for r in self.store.review_list()], "action": "approve"}, self.staff())
         self.assertIn("Деньги - это просто", ru.get("/").get_data(as_text=True))
         self.post("/admin/texts", {"quick_pairs": "USDRWF"}, ed)
         self.assertEqual(self.store.texts()["quick_pairs"], "USD-KES, KES-UGX")
@@ -442,6 +445,9 @@ class TestBackOffice(Base):
         self.post("/admin/pages/school-fees", {"action": "translate", "lang": "fr", "title": "Frais scolaires", "body": "Bonjour"}, ed)
         fr = self.client()
         fr.get("/lang/fr?next=/")
+        self.assertEqual(len(self.store.review_list()), 2)                               # version 4: title and text wait
+        for r in self.store.review_list():
+            self.store.review_decide(r["kind"], r["ref"], r["field"], r["lang"], True, "admin@calcwise.example")
         self.assertIn("Frais scolaires", fr.get("/page/school-fees").get_data(as_text=True))
         self.post("/admin/pages/school-fees", {"title": "School fees", "body": "x", "visible": ""}, ed)
         self.assertEqual(self.c.get("/page/school-fees").status_code, 404)              # hidden

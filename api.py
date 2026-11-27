@@ -5,11 +5,13 @@ Other programs (a bank website, a spreadsheet, a mobile app) can use the same ma
 
     GET  /api/v1/calculators            every calculator and its fields
     POST /api/v1/calc/<kind>            JSON body with the fields  ->  the full result
-    GET  /api/v1/tax/<RW|RU|KE|UG|IN>?amount=    income tax in one line
+    GET  /api/v1/tax/<RW|RU|KE|UG|IN|TZ|NG>?amount=    income tax in one line
     GET  /api/v1/rates                  today's exchange rates (base USD)
     GET  /api/openapi.json              the description of all this (OpenAPI 3.0) - see /developers
 
 No key is needed. Every network may make 120 calls a minute; after that the answer is 429.
+Version 4 (CalcWise 4): with a free developer key from "My account" (header X-API-Key: cw_...) a program may make
+600 calls a minute (the administrator can change both numbers); the calls of each key are counted.
 The API keeps nothing: calculations sent here are not saved.
 """
 
@@ -18,14 +20,14 @@ from flask import jsonify, request
 from i18n import T
 from rates import RatesUnavailable
 
-VERSION = "1.0"
+VERSION = "1.1"
 
 
 def register(app, store, calcs, run, fx):
 
     def cors(resp):
         resp.headers["Access-Control-Allow-Origin"] = "*"
-        resp.headers["Access-Control-Allow-Headers"] = "Content-Type"
+        resp.headers["Access-Control-Allow-Headers"] = "Content-Type, X-API-Key"
         resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
         return resp
 
@@ -61,7 +63,8 @@ def register(app, store, calcs, run, fx):
         kind = "tax-" + country.lower()
         if kind not in calcs() or calcs()[kind]["hidden"]:
             return cors(jsonify(error=T("Unknown tax table."))), 404
-        result, errors = run(kind, {k: request.args[k] for k in ("amount", "amount_type", "period") if request.args.get(k)})
+        result, errors = run(kind, {k: request.args[k] for k in ("amount", "amount_type", "period", "allowances", "benefits",
+                                                                  "rent", "own_deductions", "regime") if request.args.get(k)})
         if errors:
             return cors(jsonify(errors=errors)), 400
         store.count_use("api")
@@ -84,7 +87,8 @@ def register(app, store, calcs, run, fx):
         spec = {
             "openapi": "3.0.3",
             "info": {"title": "CalcWise API", "version": VERSION,
-                     "description": "The maths of CalcWise for other programs. No key; 120 calls a minute per network. "
+                     "description": "The maths of CalcWise for other programs. Without a key: 120 calls a minute per network. "
+                                    "With a free developer key (header X-API-Key, from My account): 600 calls a minute. "
                                     "Results are estimates for planning - not financial advice."},
             "servers": [{"url": request.host_url.rstrip("/")}],
             "paths": {
@@ -99,17 +103,24 @@ def register(app, store, calcs, run, fx):
                     "responses": {"200": {"description": "summary, sentence, schedule and chart data"}, "400": err,
                                   "429": {"description": "Too many requests"}}}},
                 "/api/v1/tax/{country}": {"get": {
-                    "summary": "Income tax for Rwanda (RW), Russia (RU), Kenya (KE), Uganda (UG) or India (IN)",
+                    "summary": "Income tax for Rwanda (RW), Russia (RU), Kenya (KE), Uganda (UG), India (IN), Tanzania (TZ) or Nigeria (NG)",
                     "parameters": [
                         {"name": "country", "in": "path", "required": True, "schema": {"type": "string", "enum": sorted(k[4:].upper() for k in kinds if k.startswith("tax-"))}},
                         {"name": "amount", "in": "query", "required": True, "schema": {"type": "number"}},
                         {"name": "amount_type", "in": "query", "schema": {"type": "string", "enum": ["gross", "net"]}},
-                        {"name": "period", "in": "query", "schema": {"type": "string", "enum": ["month", "year"]}}],
+                        {"name": "period", "in": "query", "schema": {"type": "string", "enum": ["month", "year"]}},
+                        {"name": "allowances", "in": "query", "schema": {"type": "number"}},
+                        {"name": "benefits", "in": "query", "schema": {"type": "number"}},
+                        {"name": "rent", "in": "query", "schema": {"type": "number"}, "description": "Nigeria: rent paid"},
+                        {"name": "regime", "in": "query", "schema": {"type": "string", "enum": ["new", "old"]}, "description": "India"},
+                        {"name": "own_deductions", "in": "query", "schema": {"type": "number"}, "description": "India old regime"}],
                     "responses": {"200": {"description": "Tax, net salary and the band schedule"}, "400": err}}},
                 "/api/v1/rates": {"get": {"summary": "Exchange rates of today, base USD",
                                           "responses": {"200": {"description": "rates"}, "503": {"description": "No source answered"}}}},
             },
             "components": {"schemas": {"Errors": {"type": "object", "properties": {
-                "errors": {"type": "object", "additionalProperties": {"type": "string"}}}}}},
+                "errors": {"type": "object", "additionalProperties": {"type": "string"}}}}},
+                "securitySchemes": {"ApiKey": {"type": "apiKey", "in": "header", "name": "X-API-Key"}}},
+            "security": [{}, {"ApiKey": []}],
         }
         return cors(jsonify(spec))

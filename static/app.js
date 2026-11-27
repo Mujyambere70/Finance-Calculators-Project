@@ -90,6 +90,31 @@
 
   applyCurrency();
   window.CW = { $, $$, T, csrf, fmtMoney, fmtShort, fmtDate, raw, prettify, toast, cur: () => currency };
+
+  // ------------------------------------------------------------------ version 4: dark mode, embed code, saved search
+  const themeBtn = $('#themeBtn');
+  const showTheme = () => { if (themeBtn) themeBtn.textContent = document.documentElement.dataset.theme === 'dark' ? '☀' : '🌙'; };
+  themeBtn?.addEventListener('click', () => {
+    const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = t; store.set('cw_theme', t); showTheme();
+  });
+  showTheme();
+  $$('textarea[data-select]').forEach(t => t.addEventListener('focus', () => t.select()));
+  const search = $('#savedSearch');
+  if (search) {
+    let tag = '';
+    const filter = () => {
+      const q = search.value.trim().toLowerCase();
+      $$('.saved-item[data-search]').forEach(card => {
+        const tags = (card.dataset.tags || '').split(',').map(x => x.trim());
+        card.hidden = (q && !card.dataset.search.includes(q)) || (tag && !tags.includes(tag));
+      });
+    };
+    search.addEventListener('input', filter);
+    $$('.tag-row .tag').forEach(b => b.addEventListener('click', () => {
+      tag = b.dataset.tag; $$('.tag-row .tag').forEach(x => x.classList.toggle('on', x === b)); filter();
+    }));
+  }
   const form = $('#calcForm');
   if (!form) return;                        // pages without a calculator stop here
 
@@ -154,7 +179,9 @@
     $$('.field').forEach(f => f.classList.remove('bad'));
     let r;
     try {
-      r = await fetch(`/api/calc/${kind}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf, 'X-Count': my === 1 ? '1' : '0' }, body: JSON.stringify(readForm()) });
+      // version 4: an embedded calculator (on another website) uses the public API - it has no CalcWise session there
+      const url = form.dataset.api === 'v1' ? `/api/v1/calc/${kind}` : `/api/calc/${kind}`;
+      r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf, 'X-Count': my === 1 ? '1' : '0' }, body: JSON.stringify(readForm()) });
     } catch (e) { toast(T('No connection to the server.')); return; }
     if (my !== seq) return;                         // an older answer came late - ignore it
     const data = await r.json();
@@ -188,7 +215,12 @@
           T('{0} difference', (s.final_value - s.other_type.final_value >= 0 ? '+' : '') + fmtMoney(s.final_value - s.other_type.final_value))] : null,
         s.range ? ['Bad case (1 in 10)', fmtMoney(s.range.low), 'warn', T('{0} % chance to end below your deposits', s.range.loss_chance)] : null,
         s.range ? ['Good case (1 in 10)', fmtMoney(s.range.high), 'good', T('middle case {0}', fmtMoney(s.range.mid))] : null,
+        s.history && s.history.periods ? ['Worst real period', fmtMoney(s.history.worst), 'warn', T('starting in {0}', s.history.worst_start)] : null,
+        s.history && s.history.periods ? ['Best real period', fmtMoney(s.history.best), 'good', T('starting in {0}', s.history.best_start)] : null,
+        s.history && s.history.periods ? ['Real periods below the deposits', pct(s.history.below_deposits), '', T('{0} periods of {1}-{2}', s.history.periods, s.history.first, s.history.last)] : null,
       ],
+      alert: s => s.history ? ['info', T('Real past years of {0}: on average the money grew {1} % a year ({2}-{3}). The past does not promise the future.',
+        s.history.name, s.history.geo_mean, s.history.first, s.history.last)] : null,
       chart: d => ({
         title: 'Growth year by year', labels: d.schedule.map(r => T('Y') + r.year),
         series: [{ name: 'Deposits', color: C1, values: d.schedule.map(r => r.deposited) },
@@ -277,6 +309,68 @@
       }),
       table: d => ({ title: 'Year by year', cols: [['year', 'Year'], ['price', 'Price', 'm'], ['buys', 'What the money buys', 'm']], rows: d.schedule }),
     },
+    // ---------------------------------------------------------------- version 4
+    'debt-payoff': {
+      big: 'payoff_months', label: 'Debt-free in', fmt: s => T('{0} months', s.payoff_months),
+      kpis: s => [
+        ['Debt-free date', fmtDate(s.payoff_date), 'good'], ['Total interest', fmtMoney(s.total_interest), 'bad'],
+        ['Total you repay', fmtMoney(s.total_paid)], ['Paid every month', fmtMoney(s.monthly_budget), '', T('minimums + extra')],
+        [T('With the {0} order', T(s.other_method.method)), T('{0} months', s.other_method.months), s.other_method.total_interest < s.total_interest ? 'warn' : '',
+          T('{0} interest', fmtMoney(s.other_method.total_interest))],
+        s.interest_saved ? ['Saved by the extra money', fmtMoney(s.interest_saved), 'good', T('{0} months earlier', s.months_saved)] : null,
+      ],
+      alert: (s, d) => ['good', T('Pay in this order: {0}.', d.order.map(o => `${o.name} (${fmtDate(o.date)})`).join(' → '))],
+      chart: d => {
+        const names = d.order.map(o => o.name), colors = [C1, C2, '#6366f1', '#0ea5e9', '#f43f5e', '#84cc16', C3, '#a855f7'];
+        return { title: 'Debt left at the end of each year', labels: d.schedule.map(r => r.year ? T('Y') + r.year : T('Today')),
+          series: names.map((n, i) => ({ name: n, color: colors[i % colors.length], values: d.schedule.map(r => r.debts[n] || 0) })) };
+      },
+      table: d => ({ title: 'Year by year', cols: [['year', 'Year'], ['paid', 'Paid', 'm'], ['interest', 'Interest', 'm'], ['balance', 'Debt left', 'm']], rows: d.schedule.slice(1) }),
+    },
+    'rent-vs-buy': {
+      big: 'difference', label: s => s.better === 'buy' ? 'Buying leaves you more by' : 'Renting leaves you more by',
+      kpis: s => [
+        ['Net worth if you buy', fmtMoney(s.buy_worth), s.better === 'buy' ? 'good' : ''], ['Net worth if you rent', fmtMoney(s.rent_worth), s.better === 'rent' ? 'good' : ''],
+        ['Monthly loan repayment', fmtMoney(s.monthly_payment), '', T('loan {0}', fmtMoney(s.loan_amount))],
+        ['Owner costs in year 1', fmtMoney(s.first_year_cost), '', T('rent in year 1: {0}', fmtMoney(s.first_year_rent))],
+        ['Buying wins from year', s.breakeven_year ? s.breakeven_year : T('not in {0} years', s.horizon), s.breakeven_year ? 'good' : 'warn'],
+        ['Home value at the end', fmtMoney(s.home_value)],
+      ],
+      alert: s => s.better === 'buy' ? ['good', T('If you stay {0} years, buying makes you {1} richer than renting and investing the difference.', s.horizon, fmtMoney(s.difference))]
+        : ['warn', T('If you stay {0} years, renting and investing the difference makes you {1} richer than buying.', s.horizon, fmtMoney(s.difference))],
+      chart: d => ({ title: 'Net worth year by year', labels: d.schedule.map(r => T('Y') + r.year),
+        series: [{ name: 'Net worth if you buy', color: C1, values: d.schedule.map(r => Math.max(0, r.buy_worth)) }],
+        line: { name: 'Net worth if you rent', color: C4, values: d.schedule.map(r => r.rent_worth) } }),
+      table: d => ({ title: 'Year by year', cols: [['year', 'Year'], ['home_value', 'Home value', 'm'], ['loan_left', 'Loan left', 'm'], ['buy_worth', 'If you buy', 'm'], ['rent_worth', 'If you rent', 'm'], ['rent', 'Rent a month', 'm']], rows: d.schedule }),
+    },
+    budget: {
+      big: 'savings_pct', label: 'You save', fmt: s => pct(s.savings_pct),
+      kpis: s => [
+        ['Needs', pct(s.needs_pct), s.needs_pct > 50 ? 'warn' : 'good', T('50 % = {0}', fmtMoney(s.ideal_needs))],
+        ['Wants', pct(s.wants_pct), s.wants_pct > 30 ? 'warn' : 'good', T('30 % = {0}', fmtMoney(s.ideal_wants))],
+        ['Savings and debt', pct(s.savings_pct), s.savings_pct < 20 ? 'warn' : 'good', T('20 % = {0}', fmtMoney(s.ideal_savings))],
+        ['Not planned', fmtMoney(s.left_over), s.left_over < 0 ? 'bad' : ''], ['Saved in a year', fmtMoney(s.savings_year), 'good'],
+      ],
+      alert: s => ({ over: ['bad', T('You plan {0} more than you earn. Lower the wants first.', fmtMoney(-s.left_over))],
+        needs_high: ['warn', T('Needs take {0} % (the guide is 50 %). Look at rent, transport and phone plans.', s.needs_pct)],
+        save_more: ['warn', T('You save {0} %. Try to reach 20 %: {1} a month.', s.savings_pct, fmtMoney(s.ideal_savings))],
+        good: ['good', T('Well done: your budget fits the 50/30/20 rule.')] })[s.verdict],
+      chart: d => ({ title: 'Where the money goes', center: 'take-home pay', donut: [
+        { name: 'Needs', color: C1, value: d.schedule[0].amount }, { name: 'Wants', color: C2, value: d.schedule[1].amount },
+        { name: 'Savings and debt', color: '#6366f1', value: d.schedule[2].amount },
+        ...(d.summary.left_over > 0 ? [{ name: 'Not planned', color: C3, value: d.summary.left_over }] : [])] }),
+      table: d => ({ title: 'You and the 50/30/20 rule', cols: [['part', 'Part', 't'], ['amount', 'You', 'm'], ['share', 'Share', '%'], ['target', 'Guide', '%'], ['ideal', 'Guide amount', 'm'], ['difference', 'Difference', 'm']], rows: d.schedule }),
+    },
+    vat: {
+      big: 'gross_price', label: s => s.mode === 'add' ? 'Price with VAT' : 'Price without VAT', fmt: s => fmtMoney(s.mode === 'add' ? s.gross_price : s.net_price),
+      kpis: s => [
+        ['VAT', fmtMoney(s.vat), 'warn', pct(s.rate)], ['Price without VAT', fmtMoney(s.net_price)], ['Price with VAT', fmtMoney(s.gross_price)],
+        s.quantity > 1 ? [T('Total for {0}', s.quantity), fmtMoney(s.gross_total), 'good', T('of which VAT {0}', fmtMoney(s.vat_total))] : null,
+      ],
+      chart: d => ({ title: 'Price and VAT', center: 'price with VAT', donut: [
+        { name: 'Price without VAT', color: C1, value: d.summary.net_price }, { name: 'VAT', color: C2, value: d.summary.vat }] }),
+      table: d => ({ title: 'The same price at other VAT rates', cols: [['rate', 'Rate', '%'], ['net', 'Without VAT', 'm'], ['vat', 'VAT', 'm'], ['gross', 'With VAT', 'm']], rows: d.schedule }),
+    },
   };
   const TAX = {
     big: 'net', label: 'Net salary',
@@ -289,11 +383,18 @@
       s.relief ? ['Personal relief', fmtMoney(s.relief), 'good', T('taken off the tax')] : null,
       s.rebate ? ['Rebate (87A)', fmtMoney(s.rebate), 'good'] : null,
       s.cess ? ['Cess', fmtMoney(s.cess), '', T('included in the income tax')] : null,
+      s.surcharge ? ['Surcharge', fmtMoney(s.surcharge), 'warn', T('included in the income tax')] : null,
+      s.allowances ? ['Cash allowances', fmtMoney(s.allowances), '', T('taxed, no pension on them')] : null,
+      s.benefits_taxed != null ? ['Taxed benefits in kind', fmtMoney(s.benefits_taxed)] : null,
+      s.rent_relief ? ['Rent relief', fmtMoney(s.rent_relief), 'good', T('not taxed')] : null,
+      s.own_deductions ? ['Your deductions', fmtMoney(s.own_deductions), 'good'] : null,
       ['Average tax rate', pct(s.effective_rate)], ['Top band (marginal rate)', pct(s.marginal_rate), '', T('of the next {0} you earn', fmtMoney(100, 0))],
       ['Net a year', fmtMoney(s.net_year), 'good'],
       s.employer_contributions ? ['Cost for the employer', fmtMoney(s.employer_cost), '', T('incl. {0} employer contributions', fmtMoney(s.employer_contributions))] : null,
     ],
-    alert: s => s.period === 'month' ? null : null,
+    alert: s => s.other_regime ? (s.other_regime.better === 'this'
+      ? ['good', T('The {0} regime is better for you: {1} more net than the {2} regime.', T(s.regime), fmtMoney(s.net - s.other_regime.net), T(s.other_regime.regime))]
+      : ['warn', T('The {0} regime would leave you {1} more: net {2}, tax {3}.', T(s.other_regime.regime), fmtMoney(s.other_regime.net - s.net), fmtMoney(s.other_regime.net), fmtMoney(s.other_regime.tax))]) : null,
     chart: d => ({ title: 'Where the gross salary goes', donut: [
       { name: 'Net salary', color: C1, value: d.summary.net },
       { name: 'Income tax', color: C2, value: d.summary.tax },
@@ -320,18 +421,18 @@
   let currentTable;
   function render(d) {
     const cfg = CONFIG[kind], s = d.summary, inputs = readForm();
-    $('#answerLabel').textContent = T(cfg.label);
-    $('#answerBig').textContent = fmtMoney(s[cfg.big]);
-    showFx(s[cfg.big]);
+    $('#answerLabel').textContent = T(typeof cfg.label === 'function' ? cfg.label(s) : cfg.label);
+    $('#answerBig').textContent = cfg.fmt ? cfg.fmt(s) : fmtMoney(s[cfg.big]);
+    if (cfg.fmt && !['vat'].includes(kind)) $('#fxLine').hidden = true; else showFx(cfg.fmt ? (s.mode === 'add' ? s.gross_price : s.net_price) : s[cfg.big]);
     const isMoneyInput = k => form.elements[k]?.classList?.contains('money-input');
     $('#answerText').textContent = d.sentence.replace(/\{(\w+)\}/g, (_, k) =>
-      k in s ? (typeof s[k] === 'number' && !/rate|apr|age|years|months/.test(k) ? fmtMoney(s[k]) : k === 'apr' ? s[k] + ' %' : s[k])
+      k in s ? (typeof s[k] === 'number' && !/rate|apr|age|years|months|horizon|pct|quantity|count|year/.test(k) ? fmtMoney(s[k]) : k === 'apr' ? s[k] + ' %' : typeof s[k] === 'string' ? T(s[k]) : s[k])
         : k === 'extra' ? fmtMoney(d.extra) : isMoneyInput(k) ? fmtMoney(+inputs[k]) : T(inputs[k] ?? ''));
     const kp = cfg.kpis(s).filter(Boolean);
     const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     $('#kpis').innerHTML = kp.map(([label, value, tone = '', note = '']) =>
       `<div class="kpi ${tone}"><small>${esc(T(label))}</small><b>${esc(value)}</b>${note ? `<em>${esc(note)}</em>` : ''}</div>`).join('');
-    const al = cfg.alert ? cfg.alert(s) : null, box = $('#alertBox');
+    const al = cfg.alert ? cfg.alert(s, d) : null, box = $('#alertBox');
     box.className = 'alert' + (al ? ' ' + al[0] : ' hidden'); box.textContent = al ? al[1] : '';
     if (d.table && $('#taxInfo')) {
       $('#taxInfo').innerHTML = `${esc(T('Tax table'))}: <b>${esc(d.table.name)}</b> · ${esc(T('valid from {0}', d.table.valid_from))}` +
@@ -340,7 +441,7 @@
 
     const ch = cfg.chart(d);
     $('#chartTitle').textContent = T(ch.title);
-    if (ch.donut) donut($('#chart'), ch.donut, T(ch.title)); else bars($('#chart'), { ...ch, title: T(ch.title) });
+    if (ch.donut) donut($('#chart'), ch.donut, T(ch.title), ch.center); else bars($('#chart'), { ...ch, title: T(ch.title) });
     const legendItems = ch.donut || [...ch.series, ...(ch.line ? [{ ...ch.line, isLine: true }] : [])];
     $('#legend').innerHTML = legendItems.map(x => `<span><i class="${x.isLine ? 'ln' : ''}" style="background:${x.color}"></i>${esc(T(x.name))}</span>`).join('');
     rangeCard(d);
@@ -459,7 +560,7 @@
       });
     }
   }
-  function donut(box, parts, title) {
+  function donut(box, parts, title, center) {
     box.innerHTML = '';
     const total = parts.reduce((a, p) => a + p.value, 0) || 1;
     const svg = svgEl('svg', { viewBox: '0 0 720 300', role: 'img', 'aria-label': title }, box);
@@ -474,7 +575,7 @@
       a0 = a1 + 0.0001;
     });
     svgEl('text', { x: cx, y: cy - 4, class: 'donut-big', 'text-anchor': 'middle' }, svg).textContent = fmtShort(total);
-    svgEl('text', { x: cx, y: cy + 20, class: 'axis', 'text-anchor': 'middle' }, svg).textContent = T(kind.startsWith('tax-') ? 'gross salary' : 'total repaid');
+    svgEl('text', { x: cx, y: cy + 20, class: 'axis', 'text-anchor': 'middle' }, svg).textContent = T(center || (kind.startsWith('tax-') ? 'gross salary' : 'total repaid'));
     parts.forEach((p, i) => {
       const yy = 80 + i * 62;
       svgEl('rect', { x: 380, y: yy - 14, width: 16, height: 16, rx: 4, fill: p.color }, svg);
@@ -494,18 +595,18 @@
     a.download = `calcwise_${kind}_${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
   });
-  $('#shareBtn').addEventListener('click', async () => {
+  $('#shareBtn')?.addEventListener('click', async () => {
     const url = location.origin + location.pathname + '?' + new URLSearchParams(readForm());
     try { await navigator.clipboard.writeText(url); toast(T('Share link copied.')); }
     catch (e) { prompt(T('Copy this link:'), url); }
   });
   const dlg = $('#saveDialog'), savedId = form.dataset.savedId;
-  $('#saveBtn').addEventListener('click', () => {
+  $('#saveBtn')?.addEventListener('click', () => {
     $('#saveName').value = form.dataset.savedName || '';
     $('#saveAsNewWrap').hidden = !savedId;
     dlg.showModal(); $('#saveName').focus();
   });
-  dlg.addEventListener('close', async () => {
+  dlg?.addEventListener('close', async () => {
     if (dlg.returnValue !== 'ok') return;
     const body = { kind, name: $('#saveName').value, inputs: readForm(), currency };
     if (savedId && !$('#saveAsNew').checked) body.id = savedId;

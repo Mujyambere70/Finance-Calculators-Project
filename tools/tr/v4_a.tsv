@@ -1,0 +1,152 @@
+# CalcWise version 4 - calculators, taxes and the page parts (English <TAB> Russian <TAB> French)
+Debt payoff planner (snowball or avalanche)	Планировщик погашения долгов (снежный ком или лавина)	Planificateur de remboursement des dettes (boule de neige ou avalanche)
+Rent or buy a home?	Снимать или покупать жильё?	Louer ou acheter un logement ?
+Budget planner (50/30/20 rule)	Планировщик бюджета (правило 50/30/20)	Planificateur de budget (règle 50/30/20)
+VAT / GST calculator	Калькулятор НДС / GST	Calculateur de TVA / GST
+India income tax calculator (new and old regime)	Калькулятор подоходного налога Индии (новый и старый режим)	Calculateur d'impôt sur le revenu en Inde (nouveau et ancien régime)
+Tanzania salary tax (PAYE) calculator	Калькулятор налога на зарплату в Танзании (PAYE)	Calculateur d'impôt sur le salaire en Tanzanie (PAYE)
+Nigeria income tax (PAYE) calculator	Калькулятор подоходного налога Нигерии (PAYE)	Calculateur d'impôt sur le revenu au Nigeria (PAYE)
+Dark or light mode	Тёмная или светлая тема	Mode sombre ou clair
+In which order should I pay my debts, and when am I debt-free?	В каком порядке гасить долги и когда я буду без долгов?	Dans quel ordre rembourser mes dettes, et quand serai-je libre de dettes ?
+Will I be richer if I buy a home or if I rent and invest the difference?	Я буду богаче, если куплю жильё или если буду снимать и вкладывать разницу?	Serai-je plus riche si j'achète un logement ou si je loue et investis la différence ?
+Do my needs, wants and savings fit the 50/30/20 rule?	Соответствуют ли мои нужды, желания и сбережения правилу 50/30/20?	Mes besoins, envies et économies respectent-ils la règle 50/30/20 ?
+Add VAT to a price, or find the price without VAT.	Добавьте НДС к цене или найдите цену без НДС.	Ajoutez la TVA à un prix ou trouvez le prix hors TVA.
+How much income tax, surcharge and cess do I pay, and which regime leaves me more?	Сколько я плачу налога, надбавки и сбора и какой режим оставляет мне больше?	Combien d'impôt, de surtaxe et de cess je paie, et quel régime me laisse le plus ?
+How much PAYE and NSSF do I pay, and what does my salary cost the employer?	Сколько я плачу PAYE и NSSF и сколько моя зарплата стоит работодателю?	Combien de PAYE et de NSSF je paie, et combien mon salaire coûte-t-il à l'employeur ?
+How much tax do I pay under the Nigeria Tax Act 2025, with pension and rent relief?	Сколько налога я плачу по Налоговому закону Нигерии 2025 с пенсией и льготой на аренду?	Combien d'impôt je paie selon la loi fiscale nigériane de 2025, avec la pension et l'abattement sur le loyer ?
+Install the app	Установить приложение	Installer l'application
+Rent or buy	Снимать или покупать	Louer ou acheter
+Real past years (historical returns)	Реальные прошлые годы (историческая доходность)	Vraies années passées (rendements historiques)
+How fat are the tails	Насколько «толстые» хвосты	Épaisseur des queues
+Past returns of	Прошлая доходность	Rendements passés de
+S&P 500 shares (USA, 1928-2025)	Акции S&P 500 (США, 1928-2025)	Actions du S&P 500 (États-Unis, 1928-2025)
+60 % shares / 40 % bonds (1928-2025)	60 % акций / 40 % облигаций (1928-2025)	60 % d'actions / 40 % d'obligations (1928-2025)
+US 10-year Treasury bonds (1928-2025)	10-летние облигации Казначейства США (1928-2025)	Obligations du Trésor américain à 10 ans (1928-2025)
+Loan interest rate (per year)	Ставка по кредиту (в год)	Taux du prêt (par an)
+Years you plan to stay	Сколько лет вы собираетесь жить там	Années que vous comptez y rester
+Home value growth per year	Рост стоимости жилья в год	Hausse de la valeur du logement par an
+Return on investments per year	Доходность вложений в год	Rendement des placements par an
+Rent for a similar home (per month)	Аренда похожего жилья (в месяц)	Loyer d'un logement semblable (par mois)
+Extra money per month	Дополнительные деньги в месяц	Argent en plus par mois
+No internet	Нет интернета	Pas d'internet
+📡 No internet connection	📡 Нет подключения к интернету	📡 Pas de connexion internet
+The calculators need the internet to work out the results. Pages you opened before are kept in the app and open again; your saved calculations are safe. Try again when you are back online.	Калькуляторам нужен интернет, чтобы посчитать результат. Страницы, которые вы открывали раньше, сохранены в приложении и откроются снова; ваши сохранённые расчёты в безопасности. Попробуйте ещё раз, когда интернет вернётся.	Les calculateurs ont besoin d'internet pour faire les calculs. Les pages déjà ouvertes sont gardées dans l'application et s'ouvrent à nouveau ; vos calculs enregistrés sont en sécurité. Réessayez quand vous serez de nouveau en ligne.
+Try again	Попробовать снова	Réessayer
+Open on CalcWise ↗	Открыть на CalcWise ↗	Ouvrir sur CalcWise ↗
+Open on {0} ↗	Открыть на {0} ↗	Ouvrir sur {0} ↗
+Made with	Сделано с помощью	Réalisé avec
+Tax regime	Налоговый режим	Régime fiscal
+New regime	Новый режим	Nouveau régime
+Old regime	Старый режим	Ancien régime
+new	новый	nouveau
+old	старый	ancien
+CalcWise always works out the other regime too and shows which one leaves you more.	CalcWise всегда считает и другой режим и показывает, какой оставляет вам больше.	CalcWise calcule toujours aussi l'autre régime et montre lequel vous laisse le plus.
+Your deductions (old regime)	Ваши вычеты (старый режим)	Vos déductions (ancien régime)
+80C (PF, PPF, ELSS - at most 1.5 lakh), 80D health insurance, HRA exemption, home-loan interest ... in the same period as the salary.	80C (PF, PPF, ELSS - не более 1,5 лакха), 80D медицинская страховка, освобождение HRA, проценты по ипотеке ... за тот же период, что и зарплата.	80C (PF, PPF, ELSS - au plus 1,5 lakh), 80D assurance santé, exonération HRA, intérêts du prêt immobilier ... sur la même période que le salaire.
+Standard deduction	Стандартный вычет	Déduction standard
+INR 75,000 of a salary is not taxed in the new regime, INR 50,000 in the old regime.	В новом режиме 75 000 INR зарплаты не облагаются налогом, в старом - 50 000 INR.	75 000 INR du salaire ne sont pas imposés dans le nouveau régime, 50 000 INR dans l'ancien.
+If the taxable income is INR 12 lakh or less, the section 87A rebate removes the tax. Just above it, marginal relief keeps the tax below the extra income. In the old regime the rebate is at most INR 12,500 (taxable income up to 5 lakh).	Если облагаемый доход 12 лакхов INR или меньше, скидка по разделу 87A убирает налог. Чуть выше этой границы маргинальная льгота держит налог ниже дополнительного дохода. В старом режиме скидка не более 12 500 INR (облагаемый доход до 5 лакхов).	Si le revenu imposable est de 12 lakh INR ou moins, la réduction de la section 87A supprime l'impôt. Juste au-dessus, l'allègement marginal garde l'impôt sous le revenu en plus. Dans l'ancien régime, la réduction est d'au plus 12 500 INR (revenu imposable jusqu'à 5 lakh).
+Surcharge	Надбавка (surcharge)	Surtaxe
+Above INR 50 lakh an extra 10 % of the tax, 15 % above 1 crore, 25 % above 2 crore (old regime: 37 % above 5 crore). Marginal relief: crossing a limit never costs more than the income above it.	Выше 50 лакхов INR - ещё 10 % от налога, 15 % выше 1 крора, 25 % выше 2 кроров (старый режим: 37 % выше 5 кроров). Маргинальная льгота: переход границы никогда не стоит больше дохода сверх неё.	Au-dessus de 50 lakh INR, 10 % de l'impôt en plus, 15 % au-dessus de 1 crore, 25 % au-dessus de 2 crores (ancien régime : 37 % au-dessus de 5 crores). Allègement marginal : franchir une limite ne coûte jamais plus que le revenu au-dessus.
+4 % health and education cess is added to the tax and surcharge.	К налогу и надбавке добавляется сбор 4 % на здравоохранение и образование.	Une cess de 4 % pour la santé et l'éducation s'ajoute à l'impôt et à la surtaxe.
+Cess	Сбор (cess)	Cess
+Home price	Цена жилья	Prix du logement
+Rent increase per year	Рост аренды в год	Hausse du loyer par an
+Owner costs per year (% of the value)	Расходы владельца в год (% стоимости)	Frais du propriétaire par an (% de la valeur)
+Buying costs (% of the price)	Расходы на покупку (% цены)	Frais d'achat (% du prix)
+Selling costs (% of the value)	Расходы на продажу (% стоимости)	Frais de vente (% de la valeur)
+Real markets have more big falls than a bell curve. 'Fat tails' plays them more often; 'Real past years' replays real yearly returns.	На реальных рынках больших падений больше, чем у колоколообразной кривой. «Толстые хвосты» показывают их чаще; «Реальные прошлые годы» повторяют настоящую годовую доходность.	Les vrais marchés ont plus de grosses chutes qu'une courbe en cloche. « Queues épaisses » les joue plus souvent ; « Vraies années passées » rejoue les vrais rendements annuels.
+Degrees of freedom of the Student t curve: 3 = many crashes, 30 = almost a bell curve.	Степени свободы кривой Стьюдента: 3 = много обвалов, 30 = почти колокол.	Degrés de liberté de la courbe de Student : 3 = beaucoup de krachs, 30 = presque une courbe en cloche.
+Each simulated year is a real past year picked at random. The rate above is used only for the plain line.	Каждый смоделированный год - настоящий прошлый год, выбранный случайно. Ставка выше используется только для простой линии.	Chaque année simulée est une vraie année passée tirée au hasard. Le taux ci-dessus sert seulement pour la ligne simple.
+Real past years	Реальные прошлые годы	Vraies années passées
+With 'Real past years' each of the 1,000 futures is built from real yearly returns picked at random (a bootstrap). CalcWise also replays every real period of the same length, e.g. 1929-1938, and shows the worst and the best.	С «Реальными прошлыми годами» каждое из 1 000 будущих строится из настоящих годовых доходностей, выбранных случайно (бутстрэп). CalcWise также повторяет каждый реальный период той же длины, например 1929-1938, и показывает худший и лучший.	Avec « Vraies années passées », chacun des 1 000 futurs est fait de vrais rendements annuels tirés au hasard (un bootstrap). CalcWise rejoue aussi chaque vraie période de même durée, par ex. 1929-1938, et montre la pire et la meilleure.
+Put this calculator on your website	Разместите этот калькулятор на своём сайте	Mettez ce calculateur sur votre site
+Copy this code into your page. The calculator works there with your numbers; nothing is saved.	Скопируйте этот код на свою страницу. Калькулятор будет работать там с вашими числами; ничего не сохраняется.	Copiez ce code dans votre page. Le calculateur y fonctionne avec vos chiffres ; rien n'est enregistré.
+Embed code	Код для вставки	Code à intégrer
+Your debts - one per line	Ваши долги - по одному в строке	Vos dettes - une par ligne
+name, balance, interest rate % a year, minimum monthly payment	название, остаток, ставка % в год, минимальный платёж в месяц	nom, solde, taux % par an, paiement mensuel minimum
+Paid on top of all the minimums. 0 = minimums only.	Платится сверх всех минимальных платежей. 0 = только минимальные.	Payé en plus de tous les minimums. 0 = minimums seulement.
+Order	Порядок	Ordre
+Avalanche (highest rate first)	Лавина (сначала самая высокая ставка)	Avalanche (le taux le plus élevé d'abord)
+Snowball (smallest balance first)	Снежный ком (сначала самый маленький долг)	Boule de neige (le plus petit solde d'abord)
+First payment	Первый платёж	Premier paiement
+Avalanche	Лавина	Avalanche
+avalanche	лавина	avalanche
+snowball	снежный ком	boule de neige
+The extra money goes to the debt with the highest interest rate. It always costs the least interest.	Дополнительные деньги идут на долг с самой высокой ставкой. Так всегда платится меньше всего процентов.	L'argent en plus va à la dette au taux le plus élevé. C'est toujours ce qui coûte le moins d'intérêts.
+Snowball	Снежный ком	Boule de neige
+The extra money goes to the smallest debt. You see a debt disappear sooner, which keeps many people motivated.	Дополнительные деньги идут на самый маленький долг. Долг исчезает быстрее, и это помогает многим не сдаваться.	L'argent en plus va à la plus petite dette. Une dette disparaît plus vite, ce qui motive beaucoup de gens.
+Roll-over	Перенос платежа	Report
+When a debt is paid off, its minimum payment is added to the extra money for the next debt, so the monthly budget stays the same.	Когда долг погашен, его минимальный платёж добавляется к дополнительным деньгам на следующий долг, поэтому месячный бюджет не меняется.	Quand une dette est remboursée, son paiement minimum s'ajoute à l'argent en plus pour la dette suivante, donc le budget mensuel reste le même.
+Deposit	Первоначальный взнос	Apport
+Part of the price you pay yourself.	Часть цены, которую вы платите сами.	Part du prix que vous payez vous-même.
+What the renter earns on the money not spent on the home.	Что арендатор зарабатывает на деньгах, не потраченных на жильё.	Ce que le locataire gagne sur l'argent non dépensé pour le logement.
+Repairs, property tax and insurance.	Ремонт, налог на имущество и страховка.	Réparations, taxe foncière et assurance.
+Notary, transfer tax, valuation - paid once.	Нотариус, налог на передачу, оценка - платится один раз.	Notaire, droits de mutation, expertise - payés une fois.
+Agent and fees when you sell.	Агент и сборы при продаже.	Agent et frais à la vente.
+Fair comparison	Честное сравнение	Comparaison équitable
+Both people spend the same money. The renter invests the deposit and buying costs on day one, and every month invests what the owner pays more than the rent. When renting costs more, the owner invests the difference.	Оба человека тратят одинаковые деньги. Арендатор в первый день вкладывает взнос и расходы на покупку, а каждый месяц вкладывает то, что владелец платит сверх аренды. Когда аренда дороже, разницу вкладывает владелец.	Les deux personnes dépensent le même argent. Le locataire investit l'apport et les frais d'achat le premier jour, puis chaque mois ce que le propriétaire paie de plus que le loyer. Quand louer coûte plus, le propriétaire investit la différence.
+Net worth	Чистые активы	Patrimoine net
+Owner: home value minus selling costs minus the loan left, plus investments. Renter: investments.	Владелец: стоимость жилья минус расходы на продажу минус остаток кредита плюс вложения. Арендатор: вложения.	Propriétaire : valeur du logement moins frais de vente moins prêt restant, plus placements. Locataire : placements.
+Break-even	Точка безубыточности	Seuil de rentabilité
+The first year in which buying leaves you at least as rich as renting.	Первый год, в котором покупка делает вас не беднее, чем аренда.	La première année où acheter vous laisse au moins aussi riche que louer.
+Monthly take-home pay	Доход на руки в месяц	Salaire net mensuel
+Salary after tax and contributions.	Зарплата после налогов и взносов.	Salaire après impôts et cotisations.
+Needs	Нужды	Besoins
+Rent, food, transport, school, electricity, insurance, minimum loan payments.	Аренда, еда, транспорт, школа, электричество, страховка, минимальные платежи по кредитам.	Loyer, nourriture, transport, école, électricité, assurance, paiements minimums des prêts.
+Wants	Желания	Envies
+Eating out, holidays, entertainment, new clothes and phones.	Кафе, отпуск, развлечения, новая одежда и телефоны.	Restaurants, vacances, loisirs, nouveaux vêtements et téléphones.
+Savings and extra debt payments	Сбережения и дополнительные платежи по долгам	Épargne et remboursements de dettes en plus
+Savings, investments and payments above the minimum.	Сбережения, вложения и платежи сверх минимума.	Épargne, placements et paiements au-delà du minimum.
+50 / 30 / 20	50 / 30 / 20	50 / 30 / 20
+A simple guide: at most 50 % of the take-home pay for needs, 30 % for wants and at least 20 % for savings.	Простое правило: не более 50 % дохода на руки на нужды, 30 % на желания и не менее 20 % на сбережения.	Un guide simple : au plus 50 % du salaire net pour les besoins, 30 % pour les envies et au moins 20 % pour l'épargne.
+Not a law	Это не закон	Pas une loi
+With a low income needs often take more than 50 %. Then try to keep savings at 10 % or more and lower the wants.	При низком доходе нужды часто занимают больше 50 %. Тогда старайтесь сберегать 10 % или больше и сократите желания.	Avec un petit revenu, les besoins prennent souvent plus de 50 %. Essayez alors d'épargner 10 % ou plus et de réduire les envies.
+VAT rate	Ставка НДС	Taux de TVA
+The amount is	Эта сумма	Le montant est
+Without VAT (add VAT)	Без НДС (добавить НДС)	Hors TVA (ajouter la TVA)
+With VAT (take VAT out)	С НДС (выделить НДС)	TTC (retirer la TVA)
+Quantity	Количество	Quantité
+Add VAT	Добавить НДС	Ajouter la TVA
+Gross = net × (1 + rate). 100,000 at 18 % = 118,000.	Брутто = нетто × (1 + ставка). 100 000 при 18 % = 118 000.	TTC = HT × (1 + taux). 100 000 à 18 % = 118 000.
+Take VAT out	Выделить НДС	Retirer la TVA
+Net = gross ÷ (1 + rate). 118,000 at 18 % = 100,000 + 18,000 VAT.	Нетто = брутто ÷ (1 + ставка). 118 000 при 18 % = 100 000 + 18 000 НДС.	HT = TTC ÷ (1 + taux). 118 000 à 18 % = 100 000 + 18 000 de TVA.
+Standard rates (November 2026)	Основные ставки (ноябрь 2026)	Taux normaux (novembre 2026)
+Rwanda 18 %, Kenya 16 %, Uganda 18 %, Tanzania 18 %, Nigeria 7.5 %, India GST 18 % (5 % for many daily goods), Russia 22 % (from 2026), France 20 %.	Руанда 18 %, Кения 16 %, Уганда 18 %, Танзания 18 %, Нигерия 7,5 %, Индия GST 18 % (5 % для многих повседневных товаров), Россия 22 % (с 2026), Франция 20 %.	Rwanda 18 %, Kenya 16 %, Ouganda 18 %, Tanzanie 18 %, Nigeria 7,5 %, Inde GST 18 % (5 % pour beaucoup de produits courants), Russie 22 % (depuis 2026), France 20 %.
+Basic pay before tax, or the net pay you want (choose below).	Базовая зарплата до налога или нужная вам зарплата на руки (выберите ниже).	Salaire de base avant impôt, ou le salaire net voulu (choisissez ci-dessous).
+Cash allowances (optional)	Денежные надбавки (необязательно)	Indemnités en espèces (facultatif)
+Transport, housing or other cash allowances in KES. They are taxed, but no pension is paid on them.	Транспортные, жилищные или другие денежные надбавки в KES. Они облагаются налогом, но пенсионные взносы с них не платятся.	Indemnités de transport, de logement ou autres en KES. Elles sont imposées, mais aucune pension n'est payée dessus.
+Transport, housing or other cash allowances in UGX. They are taxed, but no pension is paid on them.	Транспортные, жилищные или другие денежные надбавки в UGX. Они облагаются налогом, но пенсионные взносы с них не платятся.	Indemnités de transport, de logement ou autres en UGX. Elles sont imposées, mais aucune pension n'est payée dessus.
+Transport, housing or other cash allowances in TZS. They are taxed, but no pension is paid on them.	Транспортные, жилищные или другие денежные надбавки в TZS. Они облагаются налогом, но пенсионные взносы с них не платятся.	Indemnités de transport, de logement ou autres en TZS. Elles sont imposées, mais aucune pension n'est payée dessus.
+Benefits in kind (optional)	Натуральные льготы (необязательно)	Avantages en nature (facultatif)
+Value of a car, housing, school fees ... paid by the employer. The first KES 5,000 a month is not taxed.	Стоимость машины, жилья, платы за школу ... которые оплачивает работодатель. Первые 5 000 KES в месяц не облагаются налогом.	Valeur d'une voiture, d'un logement, des frais de scolarité ... payés par l'employeur. Les premiers 5 000 KES par mois ne sont pas imposés.
+Value of a car, housing or other benefits paid by the employer. In Uganda they are taxed like salary.	Стоимость машины, жилья или других льгот от работодателя. В Уганде они облагаются как зарплата.	Valeur d'une voiture, d'un logement ou d'autres avantages payés par l'employeur. En Ouganda, ils sont imposés comme le salaire.
+Allowances and benefits	Надбавки и льготы	Indemnités et avantages
+Cash allowances are taxed in full. Benefits in kind are taxed above KES 5,000 a month (Tax Laws (Amendment) Act 2024). NSSF, SHIF and the levy are worked out on the basic pay.	Денежные надбавки облагаются полностью. Натуральные льготы облагаются сверх 5 000 KES в месяц (Закон о поправках к налоговым законам 2024). NSSF, SHIF и сбор считаются от базовой зарплаты.	Les indemnités en espèces sont imposées en entier. Les avantages en nature sont imposés au-delà de 5 000 KES par mois (loi fiscale modificative de 2024). NSSF, SHIF et la taxe sont calculés sur le salaire de base.
+Both are added to the taxable pay. NSSF is worked out on the basic pay only.	Оба добавляются к облагаемой зарплате. NSSF считается только от базовой зарплаты.	Les deux s'ajoutent au salaire imposable. La NSSF est calculée seulement sur le salaire de base.
+Monthly bands	Месячные ступени	Tranches mensuelles
+No tax up to TZS 270,000 a month, then 8 %, 20 %, 25 % and 30 % above TZS 1,000,000.	Нет налога до 270 000 TZS в месяц, затем 8 %, 20 %, 25 % и 30 % выше 1 000 000 TZS.	Pas d'impôt jusqu'à 270 000 TZS par mois, puis 8 %, 20 %, 25 % et 30 % au-dessus de 1 000 000 TZS.
+10 % from you (taken off before PAYE) and 10 % from the employer. SDL 3.5 % and WCF 0.5 % are paid only by the employer.	10 % с вас (вычитаются до PAYE) и 10 % с работодателя. SDL 3,5 % и WCF 0,5 % платит только работодатель.	10 % de votre part (déduits avant le PAYE) et 10 % de l'employeur. La SDL de 3,5 % et le WCF de 0,5 % sont payés seulement par l'employeur.
+TZS 1,500,000 basic pay: NSSF 150,000; taxable 1,350,000 → 128,000 + 30 % × 350,000 = 233,000 PAYE.	Базовая зарплата 1 500 000 TZS: NSSF 150 000; облагается 1 350 000 → 128 000 + 30 % × 350 000 = 233 000 PAYE.	Salaire de base de 1 500 000 TZS : NSSF 150 000 ; imposable 1 350 000 → 128 000 + 30 % × 350 000 = 233 000 de PAYE.
+Rent you pay (optional)	Аренда, которую вы платите (необязательно)	Loyer que vous payez (facultatif)
+In the same period as the salary. 20 % of it is not taxed, at most NGN 500,000 a year.	За тот же период, что и зарплата. 20 % от неё не облагается налогом, не более 500 000 NGN в год.	Sur la même période que le salaire. 20 % ne sont pas imposés, au plus 500 000 NGN par an.
+New bands from 2026	Новые ступени с 2026 года	Nouvelles tranches depuis 2026
+The first NGN 800,000 a year is not taxed; then 15 %, 18 %, 21 %, 23 % and 25 % above NGN 50 million.	Первые 800 000 NGN в год не облагаются; затем 15 %, 18 %, 21 %, 23 % и 25 % выше 50 миллионов NGN.	Les premiers 800 000 NGN par an ne sont pas imposés ; puis 15 %, 18 %, 21 %, 23 % et 25 % au-dessus de 50 millions de NGN.
+Pension	Пенсия	Pension
+8 % from you and 10 % from the employer; your part is taken off before tax.	8 % с вас и 10 % с работодателя; ваша часть вычитается до налога.	8 % de votre part et 10 % de l'employeur ; votre part est déduite avant l'impôt.
+Rent relief	Льгота на аренду	Abattement sur le loyer
+20 % of the rent you pay, at most NGN 500,000 a year, replaces the old consolidated relief allowance.	20 % от вашей аренды, не более 500 000 NGN в год, заменяет старую сводную льготу.	20 % du loyer payé, au plus 500 000 NGN par an, remplace l'ancien abattement consolidé.
+NGN 6,000,000, rent 1,200,000: pension 480,000, rent relief 240,000, taxable 5,280,000 → 330,000 + 18 % × 2,280,000 = 740,400.	6 000 000 NGN, аренда 1 200 000: пенсия 480 000, льгота на аренду 240 000, облагается 5 280 000 → 330 000 + 18 % × 2 280 000 = 740 400.	6 000 000 NGN, loyer 1 200 000 : pension 480 000, abattement 240 000, imposable 5 280 000 → 330 000 + 18 % × 2 280 000 = 740 400.
+Debt payoff	Погашение долгов	Remboursement des dettes
+Budget	Бюджет	Budget
+VAT	НДС	TVA
+Tax Tanzania	Налог Танзания	Impôt Tanzanie
+Tax Nigeria	Налог Нигерия	Impôt Nigeria
+Tanzania - PAYE, residents	Танзания - PAYE, резиденты	Tanzanie - PAYE, résidents
+Nigeria - personal income tax (Nigeria Tax Act 2025)	Нигерия - подоходный налог (Налоговый закон Нигерии 2025)	Nigeria - impôt sur le revenu (loi fiscale nigériane 2025)
+India - income tax, old regime (salaried, below 60)	Индия - подоходный налог, старый режим (наёмные работники до 60 лет)	Inde - impôt sur le revenu, ancien régime (salariés de moins de 60 ans)
+Home loan calculator	Калькулятор ипотеки	Calculateur de prêt immobilier
+Debt payoff planner	Планировщик погашения долгов	Planificateur de remboursement des dettes
+near-live rates by	почти мгновенные курсы -	des taux presque en direct par
+Coinbase exchange rates: near-live rates every few minutes, checked against the daily sources (a rate more than 15 % away is not used).	Курсы Coinbase: почти мгновенные курсы каждые несколько минут, сверяются с ежедневными источниками (курс, отличающийся больше чем на 15 %, не используется).	Taux de Coinbase : des taux presque en direct toutes les quelques minutes, vérifiés avec les sources quotidiennes (un taux à plus de 15 % d'écart n'est pas utilisé).
+Frankfurter (European Central Bank): about 30 currencies, used only when the daily sources are down.	Frankfurter (Европейский центральный банк): около 30 валют, используется только когда ежедневные источники недоступны.	Frankfurter (Banque centrale européenne) : environ 30 monnaies, utilisé seulement quand les sources quotidiennes sont en panne.

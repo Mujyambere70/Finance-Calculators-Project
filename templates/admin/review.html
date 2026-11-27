@@ -1,0 +1,21 @@
+{% extends "admin/base.html" %}
+{% block title %}Translation review{% endblock %}
+{% block content %}
+<h1>Translation review</h1>
+<p class="lead">Translations written by editors, and translations whose English text changed, wait here. Until you approve them,
+  visitors see the English text. You can switch this off on the Settings page.</p>
+{% if rows %}
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<section class="card"><table class="list">
+  <thead><tr><th scope="col"><span class="sr">Choose</span></th><th scope="col">Where</th><th scope="col">English</th><th scope="col">Translation</th><th scope="col">Why</th></tr></thead>
+  <tbody>{% for r in rows %}<tr>
+    <td><input type="checkbox" name="item" value="{{ r.key }}" aria-label="Choose" checked></td>
+    <td class="small">{{ r.kind }} <span class="muted">{{ r.ref[:40] }}</span><br><b translate="no">{{ r.lang|upper }}</b> · {{ r.field }}</td>
+    <td class="small">{{ r.english[:300] }}</td>
+    <td class="small" lang="{{ r.lang }}" translate="no">{{ r.value[:300] }}</td>
+    <td class="small muted">{{ r.by_who }}</td></tr>{% endfor %}</tbody></table>
+  <div class="row-inline" style="margin-top:12px"><button class="btn btn-primary" name="action" value="approve">Approve the chosen</button>
+    <button class="btn btn-danger-ghost" name="action" value="reject" data-confirm="Delete the chosen translations?">Reject (delete) the chosen</button></div>
+</section></form>
+{% else %}<section class="card"><p class="muted">Nothing waits for a check. 🎉</p></section>{% endif %}
+{% endblock %}

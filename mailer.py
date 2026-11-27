@@ -1,8 +1,13 @@
 """
-mailer.py - e-mails of CalcWise (version 3): password-reset links, rate alerts and answers to messages.
+mailer.py - e-mails of CalcWise: password-reset links, rate alerts, answers to messages and (version 4) the weekly
+report for the administrators.
 
-Every e-mail is first written to the table `outbox`, so the staff can see it in the back office. It is sent
-only when a mail server is set with secrets (never in the code):
+Version 4: nobody waits for the mail server any more. send() only writes the e-mail to the table `outbox` with the
+status "queued" and returns at once; the background worker in jobs.py sends it a moment later and, if the mail
+server does not answer, tries again later (1, 5, 15, 60, 240 minutes ...). Only after the last try is the e-mail
+marked "failed". The staff can see every e-mail in the back office and send it again.
+
+The mail server is set with secrets (never in the code):
 
     SMTP_HOST, SMTP_PORT (587), SMTP_USER, SMTP_PASSWORD, MAIL_FROM
 
@@ -28,7 +33,8 @@ def configured():
 
 
 def send(store, to, subject, body, kind=""):
-    """Write the e-mail to the outbox and send it when possible. Returns the outbox status."""
+    """Put the e-mail in the outbox. Returns the outbox status: 'queued' (the worker sends it),
+    'not sent (test address)' or 'kept (no mail server)'."""
     site = store.site()
     body = f"{body}\n\n--\n{site.get('mail_signature', '')}\n{site.get('site_name', 'CalcWise')}"
     mid = store.queue_mail(to, subject, body, kind)
@@ -38,19 +44,20 @@ def send(store, to, subject, body, kind=""):
     if not configured():
         store.mail_done(mid, "kept (no mail server)")
         return "kept (no mail server)"
+    return "queued"
+
+
+def deliver(store, row, smtp_class=None):
+    """Send one e-mail of the outbox now. Raises OSError / SMTPException when the server does not take it."""
+    site = store.site()
     msg = EmailMessage()
     msg["From"] = f"{site.get('mail_from_name', 'CalcWise')} <{os.environ['MAIL_FROM']}>"
-    msg["To"] = to
-    msg["Subject"] = subject
-    msg.set_content(body)
-    try:
-        with smtplib.SMTP(os.environ["SMTP_HOST"], int(os.environ.get("SMTP_PORT", "587")), timeout=15) as s:
-            s.starttls(context=ssl.create_default_context())
-            if os.environ.get("SMTP_USER"):
-                s.login(os.environ["SMTP_USER"], os.environ.get("SMTP_PASSWORD", ""))
-            s.send_message(msg)
-    except (OSError, smtplib.SMTPException) as e:
-        store.mail_done(mid, "failed", str(e))
-        return "failed"
-    store.mail_done(mid, "sent")
-    return "sent"
+    msg["To"] = row["to_addr"]
+    msg["Subject"] = row["subject"]
+    msg.set_content(row["body"])
+    smtp_class = smtp_class or smtplib.SMTP
+    with smtp_class(os.environ["SMTP_HOST"], int(os.environ.get("SMTP_PORT", "587")), timeout=15) as s:
+        s.starttls(context=ssl.create_default_context())
+        if os.environ.get("SMTP_USER"):
+            s.login(os.environ["SMTP_USER"], os.environ.get("SMTP_PASSWORD", ""))
+        s.send_message(msg)

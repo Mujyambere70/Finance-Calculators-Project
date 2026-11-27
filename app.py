@@ -1,5 +1,5 @@
 """
-CalcWise - finance calculators web app (Flask), version 3.
+CalcWise - finance calculators web app (Flask), version 4.
 
 Run:  pip install -r requirements.txt
       python app.py      ->  http://127.0.0.1:5000        back office: /admin
@@ -12,6 +12,11 @@ server, rate alerts, English / Russian / French, a public API with limits, a sta
 Version 3 adds: site settings, maintenance mode, forgotten-password links, e-mail (mailer.py), the QR code maker
 with 37 kinds (qrcodes.py), What if?, tax for Kenya, Uganda and India, unique visitors, and a back office where the
 administrator manages everything, also his own profile.
+Version 4 adds: a background worker (jobs.py) that sends e-mails and Telegram alerts with retries, Tanzania and
+Nigeria tax, India's old regime and surcharge, allowances and benefits in kind, real past returns for investments,
+debt payoff, rent-or-buy, budget and VAT calculators, dynamic QR codes, notes, tags and share links, embeddable
+calculators, developer API keys, near-live free exchange rates, translation review, dark mode, an offline page,
+gzip compression and browser caching (v4.py).
 """
 
 import base64
@@ -28,6 +33,8 @@ from werkzeug.security import check_password_hash
 from flask import (Flask, Response, abort, flash, g, jsonify, redirect, render_template, request, session,
                    url_for)
 
+import gzip
+
 import i18n
 from accounts import Accounts, new_totp_secret, owner_of
 from calculators import COMPARABLE, CalcError, calculate, compare
@@ -43,14 +50,21 @@ from rates import RatesUnavailable, RateService
 from scientific import SciError, convert, evaluate
 from store import LANGS, Store, StoreError, now
 from taxes import income_tax
+import jobs
+import telegram
+import v4
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 OWNER_COOKIE = "cw_owner"
-VERSION = "3.0"
-LIMITS = {"api": (120, 60), "login": (10, 600), "register": (5, 3600), "contact": (5, 3600), "pdf": (20, 60)}
+VERSION = "4.0"
+LIMITS = {"api": (120, 60), "login": (10, 600), "register": (5, 3600), "contact": (5, 3600), "pdf": (20, 60),
+          "api_key": (600, 60)}
+GZIP_TYPES = ("text/html", "text/css", "application/javascript", "application/json", "image/svg+xml", "text/csv",
+              "application/manifest+json", "text/plain")
 CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
        "font-src 'self' https://fonts.gstatic.com; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; "
        "base-uri 'self'; form-action 'self'")
+CSP_EMBED = CSP.replace("frame-ancestors 'none'", "frame-ancestors *")       # version 4: /embed/... may sit in an iframe
 
 
 def create_app(db_path=None, rate_fetch=None, demo=None):
@@ -75,14 +89,21 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
         """New rates arrived: mark the alerts that crossed their target and e-mail their owners (version 3)."""
         for a in acc.check_alerts(rates):
             u = acc.user(a["user_id"])
-            if u and u.get("email_alerts", 1) and not u["disabled"]:
+            if u and not u["disabled"]:
                 body = i18n.translate_text("Your rate alert was reached: 1 {0} = {1} {2} ({3} {4}).", u["lang"])
                 body = body.replace("{0}", a["src"]).replace("{1}", f"{a['last_rate']:,.4f}").replace("{2}", a["dst"]) \
                     .replace("{3}", i18n.translate_text(a["direction"], u["lang"])).replace("{4}", f"{a['target']:,.4f}")
-                mailer.send(store, u["email"], i18n.translate_text("Rate alert", u["lang"]) + f": {a['src']} → {a['dst']}", body, "alert")
+                subject = i18n.translate_text("Rate alert", u["lang"]) + f": {a['src']} → {a['dst']}"
+                channel = u.get("alert_channel") or "email"
+                to_tg = channel in ("telegram", "both") and u.get("telegram_chat") and store.site("telegram_alerts")
+                if to_tg:                                      # version 4: Telegram, through the same outbox
+                    telegram.queue(store, u["telegram_chat"], subject, body)
+                if u.get("email_alerts", 1) and (channel in ("email", "both") or not to_tg):
+                    mailer.send(store, u["email"], subject, body, "alert")
         return True
 
     fx.on_new_rates = alerts_fired
+    fx.live = lambda: bool(store.site("live_rates"))          # version 4: near-live free rates (Coinbase)
     app.store, app.accounts, app.fx = store, acc, fx
 
     demo = (os.environ.get("CALCWISE_DEMO", "1") != "0") if demo is None else demo
@@ -104,6 +125,12 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
     def calcs():
         if "calcs" not in g:
             g.calcs = calcs_with(store.calc_settings())
+            sets = store.return_sets(True)                   # version 4: the data sets the administrator keeps
+            for f in g.calcs["investment"]["fields"]:
+                if f["name"] == "returns_set" and sets:
+                    f["options"] = [(r["code"], r["name"]) for r in sets]
+                    if f["default"] not in {r["code"] for r in sets}:
+                        f["default"] = sets[0]["code"]
         return g.calcs
 
     def visible_calcs():
@@ -112,11 +139,29 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
     def run(kind, data):
         try:
             if kind.startswith("tax-"):
-                table = store.tax_tables().get(calcs()[kind]["tax"])
-                return income_tax(data, table), None
+                return tax_result(kind, data), None
+            if kind == "investment" and data.get("model") == "history":     # version 4: real past returns
+                data = dict(data, _history=store.return_set(data.get("returns_set") or "sp500"))
             return calculate(kind, data), None
         except CalcError as e:
             return None, {e.field: T(e.message)}
+
+    def tax_result(kind, data):
+        """One tax calculator. India (version 4) has two regimes: the chosen one is worked out, and the other one
+        for the same gross salary, so the page can say which regime leaves more money."""
+        calc, tables = calcs()[kind], store.tax_tables()
+        regimes = {k: v for k, v in (calc.get("regimes") or {}).items() if v in tables}
+        if not regimes:
+            return income_tax(data, tables.get(calc["tax"]))
+        regime = data.get("regime") if data.get("regime") in regimes else next(iter(regimes))
+        res = income_tax(data, tables[regimes[regime]])
+        res["summary"]["regime"] = regime
+        for name, code in regimes.items():
+            if name != regime:
+                other = income_tax(dict(data, amount=res["summary"]["gross"], amount_type="gross"), tables[code])["summary"]
+                res["summary"]["other_regime"] = {"regime": name, "tax": other["tax"], "net": other["net"],
+                                                  "better": "this" if res["summary"]["net"] >= other["net"] else name}
+        return res
 
     def current_user():
         if "user" not in g:
@@ -144,13 +189,20 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
         g.staff_here = bool(session.get("staff_id"))
         if "csrf" not in session:
             session["csrf"] = secrets.token_hex(16)
-        if request.method == "POST" and not request.path.startswith("/api/v1/"):
+        if request.method == "POST" and not request.path.startswith(("/api/v1/", "/telegram/")):   # Telegram: checked by its secret
             token = request.headers.get("X-CSRF-Token") or request.form.get("csrf_token")
             if not token or not secrets.compare_digest(token, session["csrf"]):
                 if request.path.startswith("/api/"):
                     return jsonify(error=T("Page expired - please reload.")), 400
                 abort(400)
-        if request.path.startswith("/api/") and request.path not in ("/api/rates", "/api/openapi.json") and limited("api"):
+        g.api_key = None
+        if request.path.startswith("/api/v1/") and request.headers.get("X-API-Key"):     # version 4: developer keys
+            g.api_key = store.check_api_key(request.headers["X-API-Key"].strip())
+            if not g.api_key:
+                return jsonify(error=T("This API key is not valid or was revoked.")), 401
+            if not store.rate_ok(f"key:{g.api_key['id']}", store.site_int("limit_api_key"), 60):
+                return jsonify(error=T("Too many requests. Please wait a minute.")), 429
+        elif request.path.startswith("/api/") and request.path not in ("/api/rates", "/api/openapi.json") and limited("api"):
             return jsonify(error=T("Too many requests. Please wait a minute.")), 429
         free = request.path.startswith(("/admin", "/static", "/health", "/brand", "/i18n", "/lang"))
         if store.site("maintenance") and not free and not g.staff_here:          # maintenance mode (version 3)
@@ -167,14 +219,38 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
                             secure=app.config["SESSION_COOKIE_SECURE"])
         resp.headers["X-Content-Type-Options"] = "nosniff"
         resp.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-        resp.headers["Content-Security-Policy"] = CSP
+        embed = request.path.startswith("/embed/")
+        resp.headers["Content-Security-Policy"] = CSP_EMBED if embed else CSP
+        if not embed:
+            resp.headers["X-Frame-Options"] = "DENY"
         resp.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
         if app.config["SESSION_COOKIE_SECURE"]:
             resp.headers["Strict-Transport-Security"] = "max-age=31536000"
         if resp.mimetype == "text/html" and g.get("lang", "en") != "en" and not resp.direct_passthrough:
             # version 3: the back office is translated too
             resp.set_data(i18n.translate_html(resp.get_data(as_text=True), g.lang))
+        return speed_up(resp)
+
+    def speed_up(resp):
+        """Version 4: static files are cached for a week (the ?v= in their address changes with every version),
+        and text answers over 1 KB are compressed with gzip when the browser accepts it (about 4 times smaller)."""
+        if request.path.startswith("/static/") and resp.status_code == 200:
+            resp.headers["Cache-Control"] = "public, max-age=604800" if request.args.get("v") else "public, max-age=3600"
+        if (resp.status_code == 200 and not resp.direct_passthrough and resp.mimetype in GZIP_TYPES
+                and "gzip" in request.headers.get("Accept-Encoding", "") and "Content-Encoding" not in resp.headers):
+            data = resp.get_data()
+            if len(data) > 1024:
+                resp.set_data(gzip.compress(data, compresslevel=6))
+                resp.headers["Content-Encoding"] = "gzip"
+                resp.headers["Content-Length"] = str(len(resp.get_data()))
+                resp.vary.add("Accept-Encoding")
         return resp
+
+    @app.url_defaults
+    def static_version(endpoint, values):
+        """/static/app.js?v=4.0 - a new version gets new addresses, so the week-long browser cache is safe."""
+        if endpoint == "static" and "v" not in values:
+            values["v"] = VERSION
 
     @app.context_processor
     def globals_():
@@ -191,7 +267,8 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
                 "SITE": texts, "LANG": g.lang, "LANGS": LANGS, "USER": current_user(),
                 "NOTICES": store.notices(g.lang), "FOOTER_PAGES": [p for p in store.pages(True) if p["in_footer"]],
                 "DEFAULT_CURRENCY": (current_user() or {}).get("currency") or texts.get("default_currency", "RWF"),
-                "COMPARABLE": COMPARABLE, "VERSION": VERSION, "T": T,
+                "COMPARABLE": COMPARABLE, "VERSION": VERSION, "T": T, "EMBED": g.get("embed", False),
+                "TG_ON": telegram.configured() and bool(cfg.get("telegram_alerts")),
                 "TAX_KINDS": [k for k in calcs() if k.startswith("tax-")]}
 
     # ---------------------------------------------------------------- pages
@@ -372,9 +449,18 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
 
     @app.route("/manifest.webmanifest")
     def manifest():
-        data = {"name": "CalcWise", "short_name": "CalcWise", "start_url": "/", "display": "standalone",
-                "background_color": "#f6f8fb", "theme_color": "#0f172a",
-                "icons": [{"src": url_for("static", filename="img/logo.png"), "sizes": "512x512", "type": "image/png"}]}
+        name = store.site("site_name") or "CalcWise"
+        icon = [{"src": url_for("static", filename="img/logo.png"), "sizes": "512x512", "type": "image/png"}]
+        data = {"name": name, "short_name": name[:12], "start_url": "/?source=app", "scope": "/", "display": "standalone",
+                "background_color": "#f6f8fb", "theme_color": "#0f172a", "id": "/", "lang": "en",
+                "description": store.site("meta_description"),
+                "icons": icon + [{"src": url_for("static", filename="img/logo.png"), "sizes": "512x512", "type": "image/png",
+                                  "purpose": "maskable"}],
+                # version 4: long-press the app icon to open these at once
+                "shortcuts": [{"name": T("Currency converter"), "url": "/converter", "icons": icon},
+                              {"name": T("Home loan calculator"), "url": "/calculator/bond", "icons": icon},
+                              {"name": T("Debt payoff planner"), "url": "/calculator/debt-payoff", "icons": icon},
+                              {"name": T("My calculations"), "url": "/saved", "icons": icon}]}
         return Response(json.dumps(data), mimetype="application/manifest+json")
 
     @app.route("/sw.js")
@@ -488,6 +574,19 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
                 elif action == "email_alerts":
                     acc.set_email_alerts(user["id"], request.form.get("on") == "1")
                     flash(T("Your e-mail choice was saved."), "success")
+                elif action == "telegram_code":                         # version 4
+                    session["tg_code"] = store.telegram_code(user["id"])
+                elif action == "telegram_unlink":
+                    store.unlink_telegram(user["id"])
+                    flash(T("Telegram is disconnected."), "success")
+                elif action == "alert_channel":
+                    store.set_alert_channel(user["id"], request.form.get("channel"))
+                    flash(T("Your choice was saved."), "success")
+                elif action == "api_key_new":
+                    session["new_api_key"] = store.create_api_key(user["id"], request.form.get("name"))
+                elif action == "api_key_revoke":
+                    store.revoke_api_key(user["id"], int(request.form.get("id", 0) or 0))
+                    flash(T("The API key was revoked. Programs that use it stop working."), "success")
                 elif action == "sign_out_all":
                     acc.bump_session("users", user["id"])
                     session.clear()
@@ -512,7 +611,10 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
             totp["svg"] = segno.make(totp["uri"], error="m").svg_inline(scale=4, border=2)
         with store.connect() as c:
             n_saved = c.execute("SELECT COUNT(*) FROM saved WHERE owner = ?", (owner_of(user["id"]),)).fetchone()[0]
+        tg = {"on": telegram.configured() and bool(store.site("telegram_alerts")), "bot": telegram.bot_name(),
+              "code": session.pop("tg_code", None)}
         return render_template("account.html", user=user, alerts=acc.alerts(user["id"]), totp=totp, n_saved=n_saved,
+                               tg=tg, keys=store.api_keys(user["id"]), new_key=session.pop("new_api_key", None),
                                INFO=CURRENCY_INFO)
 
     @app.route("/account/my-data.json")
@@ -682,7 +784,8 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
     WHATIF = {"investment": ["rate", "years", "monthly_deposit", "principal", "inflation"],
               "bond": ["rate", "term", "deposit", "extra"], "loan": ["rate", "months", "amount", "fee"],
               "savings-goal": ["rate", "years", "target"], "retirement": ["return_before", "retire_age", "monthly"],
-              "inflation": ["rate", "years"]}
+              "inflation": ["rate", "years"], "rent-vs-buy": ["rate", "horizon", "price_growth", "invest_return", "rent"],
+              "debt-payoff": ["extra"]}
 
     @app.route("/what-if")
     @app.route("/what-if/<kind>")
@@ -695,7 +798,7 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
         by_name = {f["name"]: f for f in calc["fields"]}
         fields = [by_name[n] for n in WHATIF[kind] if n in by_name]          # the most useful value first
         main = {"investment": "final_value", "bond": "monthly_payment", "loan": "monthly_payment", "savings-goal": "monthly_saving",
-                "retirement": "at_retirement", "inflation": "future_price"}
+                "retirement": "at_retirement", "inflation": "future_price", "rent-vs-buy": "buy_worth", "debt-payoff": "total_interest"}
         return render_template("whatif.html", kind=kind, calc=calc, values=values, fields=fields, KINDS=WHATIF, SUMMARY=SUMMARY, MAIN=main)
 
     @app.route("/api/whatif/<kind>", methods=["POST"])
@@ -717,11 +820,12 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
         points = []
         for i in range(steps + 1):
             v = lo + (hi - lo) * i / steps
-            if field in ("years", "term", "months", "retire_age"):
+            if field in ("years", "term", "months", "retire_age", "horizon"):
                 v = round(v)
             data = dict(inputs, **{field: v})
             if kind == "investment":
                 data["volatility"] = 0                       # the plain line: fast and comparable
+                data["model"] = "normal"
             result, errors = run(kind, data)
             if errors:
                 continue
@@ -765,7 +869,7 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
         if limited("pdf"):
             return jsonify(error=T("Too many requests. Please wait a minute.")), 429
         names = {f["name"] for f in all_c[kind]["fields"]}
-        inputs = {k: str(v)[:40] for k, v in request.form.items() if k in names}
+        inputs = clean_inputs(kind, request.form.to_dict())
         currency = request.form.get("currency") if request.form.get("currency") in CURRENCY_INFO else "RWF"
         result, errors = run(kind, inputs)
         if errors:
@@ -862,8 +966,8 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
                 "characters": len(data)}
 
     def clean_inputs(kind, data):
-        names = {f["name"] for f in calcs()[kind]["fields"]}
-        return {k: str(v)[:40] for k, v in (data or {}).items() if k in names}
+        sizes = {f["name"]: 2000 if f["type"] == "textarea" else 40 for f in calcs()[kind]["fields"]}   # version 4: the debts list
+        return {k: str(v)[:sizes[k]] for k, v in (data or {}).items() if k in sizes}
 
     @app.route("/api/saved", methods=["POST"])
     def api_save():
@@ -928,6 +1032,9 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
 
     import admin
     admin.register(app, store, acc, fx, calcs)
+
+    v4.register(app, store, acc, calcs, run, visible_calcs)                # version 4 pages
+    app.worker = jobs.start(store, fx)                                     # e-mails, Telegram, weekly report
 
     # ---------------------------------------------------------------- errors
     @app.errorhandler(404)

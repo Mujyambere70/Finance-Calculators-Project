@@ -20,28 +20,31 @@ old version can be restored with one click.
 import base64
 import io
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 from functools import wraps
 
 import segno
 from flask import Response, abort, flash, g, redirect, render_template, request, session, url_for
 
 import i18n
+import jobs
 import mailer
+import telegram
 import qrcodes
 from accounts import new_totp_secret, owner_of
 from forms import CALC_ATTRS, CURRENCY_INFO, EDITABLE_ATTRS
 from generators import totp_state
 from i18n import T
 from rates import RatesUnavailable, source_names
-from store import LANGS, NOTICE_STYLES, SITE_SETTINGS, STAFF_ROLES, TAX_RULES, TEXTS, StoreError, contributions_text, now
+from store import LANGS, NOTICE_STYLES, SITE_SETTINGS, STAFF_ROLES, TAX_RULES, TEXTS, StoreError, contributions_text, surcharge_text, now
 
 BACKUP_TABLES = ("site_texts", "pages", "faqs", "notices", "calc_settings", "tax_tables", "content_tr")
 PHOTO_TYPES = ("image/png", "image/jpeg", "image/webp", "image/gif")
 MENU = [  # (endpoint, label, admin only)
     ("admin_home", "Dashboard", False), ("admin_texts", "Website texts", False), ("admin_pages", "Pages", False),
     ("admin_faq", "FAQ", False), ("admin_notices", "Notices", False), ("admin_calcs", "Calculators", False),
-    ("admin_taxes", "Tax tables", False), ("admin_translations", "Translations", False), ("admin_qr", "QR codes", False),
+    ("admin_taxes", "Tax tables", False), ("admin_returns", "Past returns", False), ("admin_translations", "Translations", False),
+    ("admin_review", "Translation review", True), ("admin_qr", "QR codes", False),
     ("admin_messages", "Messages", False), ("admin_rates", "Exchange rates", False), ("admin_usage", "Usage", False),
     ("admin_users", "Accounts", True), ("admin_saved", "Saved data", True), ("admin_staff", "Staff", True),
     ("admin_settings", "Settings", True), ("admin_outbox", "E-mails", True), ("admin_backup", "Backup", True),
@@ -63,6 +66,10 @@ def register(app, store, acc, fx, calcs):
     def who():
         return me()["email"]
 
+    def editor():
+        """Version 4: translations written by an editor (not an administrator) wait for a check."""
+        return (me() or {}).get("role") != "admin"
+
     def staff_only(admin=False):
         def deco(fn):
             @wraps(fn)
@@ -81,8 +88,10 @@ def register(app, store, acc, fx, calcs):
         menu = [(e, label) for e, label, only in MENU if not only or st["role"] == "admin"]
         new_msgs = sum(1 for m in store.messages("New"))
         alias = {"admin_page": "admin_pages", "admin_faq_edit": "admin_faq", "admin_calc": "admin_calcs", "admin_tax": "admin_taxes",
+                 "admin_return": "admin_returns",
                  "admin_user": "admin_users", "admin_staff_edit": "admin_staff"}
         return render_template("admin/" + template, STAFF=st, MENU=menu, KIND=kind_label, ACTIVE=alias.get(request.endpoint, request.endpoint), ROLES=STAFF_ROLES, NEW_MSGS=new_msgs,
+                               REVIEW=store.review_count() if st["role"] == "admin" else 0,
                                ALANGS={k: v for k, v in LANGS.items() if k != "en"}, **kw)
 
     def kind_label(k):
@@ -268,9 +277,12 @@ def register(app, store, acc, fx, calcs):
         cached, fetched = fx._load("latest")
         rates = {"ok": bool(cached), "age": (datetime.now().timestamp() - fetched) / 3600 if cached else None,
                  "source": source_names(cached)}
+        days = [(datetime.now().date() - timedelta(days=29 - i)).isoformat() for i in range(30)]
+        vis = store.visitors(30)
+        chart = {"days": days, "calcs": [use["by_day"].get(d, 0) for d in days], "visitors": [vis.get(d, 0) for d in days]}
         return view("home.html", use=use, counts=counts, rates=rates, messages=store.messages("New")[:5],
                     audit=store.audit_log(8), errors=store.errors(5) if me()["role"] == "admin" else [],
-                    calcs=calcs())
+                    calcs=calcs(), chart=chart, mail=store.outbox_stats(), week=store.week_report())
 
     # ---------------------------------------------------------------- short texts
     @app.route("/admin/texts", methods=["GET", "POST"])
@@ -287,7 +299,7 @@ def register(app, store, acc, fx, calcs):
                     for k in TEXTS:
                         name = f"tr_{lang}_{k}"
                         if name in request.form and request.form[name].strip() != (store.translations("text", k).get(lang, {}).get("value", "")):
-                            store.save_translation("text", k, lang, {"value": request.form[name]}, who())
+                            store.save_translation("text", k, lang, {"value": request.form[name]}, who(), review=editor())
                             n += 1
             except StoreError as e:
                 flash(T(str(e)), "error")
@@ -320,7 +332,7 @@ def register(app, store, acc, fx, calcs):
                     return done("Page deleted.", "admin_pages")
                 if action == "translate" and not new:
                     store.save_translation("page", slug, request.form.get("lang"),
-                                           {"title": request.form.get("title", ""), "body": request.form.get("body", "")}, who())
+                                           {"title": request.form.get("title", ""), "body": request.form.get("body", "")}, who(), review=editor())
                     return done("Translation saved.", "admin_page", slug=slug)
                 saved = store.save_page(request.form.get("slug") if new else slug, request.form, who(), new=new)
                 return done("Page saved.", "admin_page", slug=saved)
@@ -354,7 +366,7 @@ def register(app, store, acc, fx, calcs):
                     return done("Question deleted.", "admin_faq")
                 if action == "translate" and fid:
                     store.save_translation("faq", fid, request.form.get("lang"),
-                                           {"question": request.form.get("question", ""), "answer": request.form.get("answer", "")}, who())
+                                           {"question": request.form.get("question", ""), "answer": request.form.get("answer", "")}, who(), review=editor())
                     return done("Translation saved.", "admin_faq_edit", fid=fid)
                 new_id = store.save_faq(fid, request.form, who())
                 return done("Question saved.", "admin_faq_edit", fid=new_id or fid)
@@ -380,7 +392,7 @@ def register(app, store, acc, fx, calcs):
                     return done("Notice deleted.", "admin_notices")
                 if action == "translate" and nid:
                     store.save_translation("notice", nid, request.form.get("lang"),
-                                           {"title": request.form.get("title", ""), "body": request.form.get("body", "")}, who())
+                                           {"title": request.form.get("title", ""), "body": request.form.get("body", "")}, who(), review=editor())
                     return done("Translation saved.", "admin_notices")
                 store.save_notice(nid, request.form, who())
                 return done("Notice saved.", "admin_notices")
@@ -459,7 +471,7 @@ def register(app, store, acc, fx, calcs):
         form = {"bands": bands_text(t["bands"]), "contributions": contributions_text(t["contributions"]),
                 "valid_from": t["valid_from"], "source": t["source"], "notes": t["notes"], "name": t["name"]}
         for k in TAX_RULES:
-            form["rule_" + k] = t["rules"].get(k, "")
+            form["rule_" + k] = surcharge_text(t["rules"].get(k)) if k == "surcharge" else t["rules"].get(k, "")
         form["rule_marginal_relief"] = "1" if t["rules"].get("marginal_relief") else ""
         return view("tax_edit.html", t=t, form=form, hist=store.history("tax", country), RULES=TAX_RULES)
 
@@ -738,8 +750,9 @@ def register(app, store, acc, fx, calcs):
         lang = lang if lang in LANGS and lang != "en" else "fr"
         if request.method == "POST":
             try:
-                store.save_ui_override(request.form.get("english"), lang, request.form.get("value"), who())
-                flash(T("Translation saved. Visitors see it now."), "success")
+                store.save_ui_override(request.form.get("english"), lang, request.form.get("value"), who(), review=editor())
+                flash(T("Translation saved. It waits for an administrator to check it.") if editor() and store.site("review_translations")
+                      else T("Translation saved. Visitors see it now."), "success")
             except StoreError as e:
                 flash(T(str(e)), "error")
             return redirect(url_for("admin_translations", lang=lang, q=request.form.get("q", ""), only=request.form.get("only", "")))
@@ -763,11 +776,24 @@ def register(app, store, acc, fx, calcs):
     @staff_only(admin=True)
     def admin_outbox():
         if request.method == "POST":
+            action = request.form.get("action", "test")
+            if action == "retry" and request.form.get("id", "").isdigit():       # version 4
+                store.retry_now(int(request.form["id"]), who())
+                jobs.process_outbox(store)
+                return done("The e-mail was queued again.", "admin_outbox")
+            if action == "process":
+                n = jobs.process_outbox(store)
+                return done("{0} message(s) handled.".replace("{0}", str(n)), "admin_outbox")
+            if action == "weekly":
+                n = jobs.send_weekly_report(store, force=True)
+                return done("Weekly report queued for {0} administrator(s).".replace("{0}", str(n)), "admin_outbox")
             to = (request.form.get("to") or "").strip()
             status = mailer.send(store, to, store.site("site_name") + " - test", T("This is a test e-mail from the back office."), "test")
+            jobs.process_outbox(store)
             store.audit(who(), "Test e-mail", to, status)
             return done("Test e-mail: {0}".replace("{0}", T(status)), "admin_outbox")
-        return view("outbox.html", rows=store.outbox(200), smtp=mailer.configured())
+        return view("outbox.html", rows=store.outbox(200), smtp=mailer.configured(), stats=store.outbox_stats(),
+                    telegram=telegram.configured())
 
     # ---------------------------------------------------------------- QR categories (version 3)
     @app.route("/admin/qr", methods=["GET", "POST"])
@@ -865,6 +891,82 @@ def register(app, store, acc, fx, calcs):
     @staff_only(admin=True)
     def admin_audit():
         return view("audit.html", rows=store.audit_log(300), errors=store.errors(50))
+
+
+    # ---------------------------------------------------------------- past returns for the investment calculator (version 4)
+    @app.route("/admin/returns")
+    @staff_only()
+    def admin_returns():
+        return view("returns.html", sets=store.return_sets())
+
+    @app.route("/admin/returns/new", methods=["GET", "POST"])
+    @app.route("/admin/returns/<code>", methods=["GET", "POST"])
+    @staff_only()
+    def admin_return(code=None):
+        current = next((r for r in store.return_sets() if r["code"] == code), None) if code else None
+        if code and not current:
+            abort(404)
+        if request.method == "POST":
+            try:
+                if request.form.get("action") == "delete" and current:
+                    store.delete_return_set(code, who())
+                    return done("Data set deleted.", "admin_returns")
+                saved = store.save_return_set(code, request.form, who(), new=code is None)
+            except StoreError as e:
+                flash(T(str(e)), "error")
+                return view("return_edit.html", r=current, form=request.form), 400
+            return done("Data set saved. The investment calculator uses it now.", "admin_return", code=saved)
+        form = {"code": "", "name": "", "source": "", "notes": "", "visible": "1", "returns": ""} if not current else \
+            {"code": current["code"], "name": current["name"], "source": current["source"], "notes": current["notes"],
+             "visible": "1" if current["visible"] else "", "returns": "\n".join(f"{y} {v:g}" for y, v in current["returns"].items())}
+        stats = None
+        if current:
+            vals = list(current["returns"].values())
+            import math
+            stats = {"years": len(vals), "first": min(current["returns"]), "last": max(current["returns"]),
+                     "mean": sum(vals) / len(vals), "geo": (math.prod(1 + v / 100 for v in vals) ** (1 / len(vals)) - 1) * 100,
+                     "worst": min(current["returns"].items(), key=lambda x: x[1]), "best": max(current["returns"].items(), key=lambda x: x[1]),
+                     "down": sum(1 for v in vals if v < 0)}
+        return view("return_edit.html", r=current, form=form, stats=stats)
+
+    # ---------------------------------------------------------------- translation review (version 4)
+    @app.route("/admin/review", methods=["GET", "POST"])
+    @staff_only(admin=True)
+    def admin_review():
+        if request.method == "POST":
+            f = request.form
+            keys = f.getlist("item") or [f.get("one", "")]
+            n = 0
+            for key in keys:
+                parts = key.split("\x1f")
+                if len(parts) == 4:
+                    n += store.review_decide(*parts, approve=f.get("action") != "reject", who=who())
+            return done("{0} translation(s) checked.".replace("{0}", str(n)), "admin_review")
+        rows = store.review_list()
+        for r in rows:
+            r["english"] = english_of(r)
+            r["key"] = "\x1f".join((r["kind"], r["ref"], r["field"], r["lang"]))
+        return view("review.html", rows=rows)
+
+    def english_of(r):
+        """The English text a translation belongs to (for the reviewer)."""
+        kind, ref, field = r["kind"], r["ref"], r["field"]
+        if kind == "ui":
+            return ref
+        if kind == "text":
+            return store.texts().get(ref, "")
+        if kind == "page":
+            p = store.page(ref) if hasattr(store, "page") else None
+            return (p or {}).get(field, "")
+        with store.connect() as c:
+            if kind == "faq" and ref.isdigit():
+                row = c.execute("SELECT * FROM faqs WHERE id = ?", (int(ref),)).fetchone()
+                return row[field] if row and field in row.keys() else ""
+            if kind == "notice" and ref.isdigit():
+                row = c.execute("SELECT * FROM notices WHERE id = ?", (int(ref),)).fetchone()
+                return row[field] if row and field in row.keys() else ""
+        return ""
+
 
 
 def bands_text(bands):

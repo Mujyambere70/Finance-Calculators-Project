@@ -22,6 +22,15 @@ def money(name, label, default, help="", required=True):
     return {"name": name, "label": label, "type": "money", "default": default, "help": help, "required": required}
 
 
+def allowances_field(currency):
+    return money("allowances", "Cash allowances (optional)", 0,
+                 f"Transport, housing or other cash allowances in {currency}. They are taxed, but no pension is paid on them.", False)
+
+
+def benefits_field(help_text):
+    return money("benefits", "Benefits in kind (optional)", 0, help_text, False)
+
+
 def percent(name, label, default, help="", step="0.05"):
     return {"name": name, "label": label, "type": "percent", "default": default, "help": help, "step": step}
 
@@ -48,8 +57,15 @@ CALCS = {
             percent("volatility", "Ups and downs per year (optional)", 0,
                     "0 = a fixed rate (a bank deposit). Shares often move 15-20 % a year; then you see a range.", "1"),
             {"name": "model", "label": "Kind of ups and downs", "type": "select", "default": "normal", "show_if": "interest_type=compound",
-             "options": [("normal", "Normal (bell curve)"), ("fat", "Fat tails (more crashes and jumps)")],
-             "help": "Real markets have more big falls than a bell curve. 'Fat tails' plays them more often."},
+             "options": [("normal", "Normal (bell curve)"), ("fat", "Fat tails (more crashes and jumps)"),
+                         ("history", "Real past years (historical returns)")],
+             "help": "Real markets have more big falls than a bell curve. 'Fat tails' plays them more often; 'Real past years' replays real yearly returns."},
+            {"name": "tail_df", "label": "How fat are the tails", "type": "number", "default": 4, "min": 3, "max": 30, "step": "1",
+             "show_if": "model=fat", "presets": [3, 4, 6, 10, 30],
+             "help": "Degrees of freedom of the Student t curve: 3 = many crashes, 30 = almost a bell curve."},
+            {"name": "returns_set", "label": "Past returns of", "type": "select", "default": "sp500", "show_if": "model=history",
+             "options": [("sp500", "S&P 500 shares (USA, 1928-2025)")],
+             "help": "Each simulated year is a real past year picked at random. The rate above is used only for the plain line."},
         ],
         "explain": [
             ("Simple interest", "Interest is paid only on the money you put in: <code>A = P × (1 + r × t)</code>."),
@@ -57,6 +73,8 @@ CALCS = {
                                   "where <i>n</i> is how often interest is added in a year."),
             ("Real value", "Prices grow every year (inflation). The real value shows what your money can buy "
                            "in today's prices."),
+            ("Real past years", "With 'Real past years' each of the 1,000 futures is built from real yearly returns picked at random "
+                                "(a bootstrap). CalcWise also replays every real period of the same length, e.g. 1929-1938, and shows the worst and the best."),
             ("Range of outcomes", "Real investments go up and down. With ups and downs above 0, CalcWise plays 1,000 "
                                   "possible futures and shows a bad case (10 % of futures are worse), the middle and a good "
                                   "case (10 % are better)."),
@@ -170,6 +188,92 @@ CALCS = {
             ("Rule of 70", "Prices double in about 70 ÷ inflation years (7 % → 10 years)."),
         ],
     },
+    "debt-payoff": {
+        "title": "Debt payoff planner (snowball or avalanche)",
+        "short": "Debt payoff",
+        "icon": "🧾",
+        "color": "#dc2626",
+        "tagline": "In which order should I pay my debts, and when am I debt-free?",
+        "fields": [
+            {"name": "debts", "label": "Your debts - one per line", "type": "textarea", "rows": 5,
+             "default": "Credit card, 300000, 24, 15000\nCar loan, 2000000, 14, 60000\nPhone, 150000, 30, 10000",
+             "help": "name, balance, interest rate % a year, minimum monthly payment"},
+            money("extra", "Extra money per month", 20000, "Paid on top of all the minimums. 0 = minimums only.", False),
+            {"name": "method", "label": "Order", "type": "segmented", "default": "avalanche",
+             "options": [("avalanche", "Avalanche (highest rate first)"), ("snowball", "Snowball (smallest balance first)")]},
+            {"name": "start", "label": "First payment", "type": "month", "default": ""},
+        ],
+        "explain": [
+            ("Avalanche", "The extra money goes to the debt with the highest interest rate. It always costs the least interest."),
+            ("Snowball", "The extra money goes to the smallest debt. You see a debt disappear sooner, which keeps many people motivated."),
+            ("Roll-over", "When a debt is paid off, its minimum payment is added to the extra money for the next debt, so the monthly budget stays the same."),
+        ],
+    },
+    "rent-vs-buy": {
+        "title": "Rent or buy a home?",
+        "short": "Rent or buy",
+        "icon": "🏠",
+        "color": "#0891b2",
+        "tagline": "Will I be richer if I buy a home or if I rent and invest the difference?",
+        "fields": [
+            money("price", "Home price", 60000000),
+            percent("deposit_pct", "Deposit", 20, "Part of the price you pay yourself.", "1"),
+            percent("rate", "Loan interest rate (per year)", 16),
+            {"name": "term", "label": "Loan period", "type": "number", "default": 20, "min": 1, "max": 40, "step": "1", "suffix": "years"},
+            money("rent", "Rent for a similar home (per month)", 350000),
+            percent("rent_growth", "Rent increase per year", 5, "", "0.5"),
+            percent("price_growth", "Home value growth per year", 6, "", "0.5"),
+            percent("invest_return", "Return on investments per year", 10, "What the renter earns on the money not spent on the home.", "0.5"),
+            percent("owner_costs", "Owner costs per year (% of the value)", 1.5, "Repairs, property tax and insurance.", "0.1"),
+            percent("buy_costs", "Buying costs (% of the price)", 5, "Notary, transfer tax, valuation - paid once.", "0.5"),
+            percent("sell_costs", "Selling costs (% of the value)", 3, "Agent and fees when you sell.", "0.5"),
+            {"name": "horizon", "label": "Years you plan to stay", "type": "number", "default": 10, "min": 1, "max": 50, "step": "1", "suffix": "years"},
+        ],
+        "explain": [
+            ("Fair comparison", "Both people spend the same money. The renter invests the deposit and buying costs on day one, and every month "
+                                "invests what the owner pays more than the rent. When renting costs more, the owner invests the difference."),
+            ("Net worth", "Owner: home value minus selling costs minus the loan left, plus investments. Renter: investments."),
+            ("Break-even", "The first year in which buying leaves you at least as rich as renting."),
+        ],
+    },
+    "budget": {
+        "title": "Budget planner (50/30/20 rule)",
+        "short": "Budget",
+        "icon": "🧮",
+        "color": "#9333ea",
+        "tagline": "Do my needs, wants and savings fit the 50/30/20 rule?",
+        "fields": [
+            money("income", "Monthly take-home pay", 800000, "Salary after tax and contributions."),
+            money("needs", "Needs", 450000, "Rent, food, transport, school, electricity, insurance, minimum loan payments."),
+            money("wants", "Wants", 200000, "Eating out, holidays, entertainment, new clothes and phones.", False),
+            money("savings", "Savings and extra debt payments", 150000, "Savings, investments and payments above the minimum.", False),
+        ],
+        "explain": [
+            ("50 / 30 / 20", "A simple guide: at most 50 % of the take-home pay for needs, 30 % for wants and at least 20 % for savings."),
+            ("Not a law", "With a low income needs often take more than 50 %. Then try to keep savings at 10 % or more and lower the wants."),
+        ],
+    },
+    "vat": {
+        "title": "VAT / GST calculator",
+        "short": "VAT",
+        "icon": "🧾",
+        "color": "#475569",
+        "tagline": "Add VAT to a price, or find the price without VAT.",
+        "fields": [
+            money("amount", "Amount", 100000),
+            {"name": "rate", "label": "VAT rate", "type": "number", "default": 18, "min": 0, "max": 100, "step": "0.5",
+             "suffix": "%", "presets": [7.5, 16, 18, 20, 22]},
+            {"name": "mode", "label": "The amount is", "type": "segmented", "default": "add",
+             "options": [("add", "Without VAT (add VAT)"), ("remove", "With VAT (take VAT out)")]},
+            {"name": "quantity", "label": "Quantity", "type": "number", "default": 1, "min": 1, "max": 1000000, "step": "1"},
+        ],
+        "explain": [
+            ("Add VAT", "Gross = net × (1 + rate). 100,000 at 18 % = 118,000."),
+            ("Take VAT out", "Net = gross ÷ (1 + rate). 118,000 at 18 % = 100,000 + 18,000 VAT."),
+            ("Standard rates (November 2026)", "Rwanda 18 %, Kenya 16 %, Uganda 18 %, Tanzania 18 %, Nigeria 7.5 %, India GST 18 % "
+                                               "(5 % for many daily goods), Russia 22 % (from 2026), France 20 %."),
+        ],
+    },
     "tax-rw": {
         "title": "Rwanda salary tax (PAYE) calculator",
         "short": "Tax Rwanda",
@@ -219,16 +323,20 @@ CALCS = {
         "tagline": "How much PAYE, NSSF, SHIF and housing levy do I pay, and what is my net salary?",
         "tax": "KE",
         "fields": [
-            money("amount", "Salary", 100000, "Gross pay before tax, or the net pay you want (choose below)."),
+            money("amount", "Salary", 100000, "Basic pay before tax, or the net pay you want (choose below)."),
             {"name": "amount_type", "label": "This amount is", "type": "segmented", "default": "gross",
              "options": [("gross", "Gross (before tax)"), ("net", "Net (I want to receive)")]},
             {"name": "period", "label": "Per", "type": "segmented", "default": "month",
              "options": [("month", "Month"), ("year", "Year")]},
+            allowances_field("KES"),
+            benefits_field("Value of a car, housing, school fees ... paid by the employer. The first KES 5,000 a month is not taxed."),
         ],
         "explain": [
             ("Before tax", "NSSF, SHIF and the Affordable Housing Levy are taken off the salary first; PAYE is worked out on what is left."),
             ("Personal relief", "KES 2,400 a month is taken off the tax of every resident employee."),
             ("NSSF limit", "6 % of the salary, but at most KES 6,480 a month for you and the same for the employer (from February 2026)."),
+            ("Allowances and benefits", "Cash allowances are taxed in full. Benefits in kind are taxed above KES 5,000 a month "
+                                        "(Tax Laws (Amendment) Act 2024). NSSF, SHIF and the levy are worked out on the basic pay."),
         ],
     },
     "tax-ug": {
@@ -239,36 +347,90 @@ CALCS = {
         "tagline": "How much PAYE and NSSF do I pay under the 2026 rates, and what is my net salary?",
         "tax": "UG",
         "fields": [
-            money("amount", "Salary", 1000000, "Gross pay before tax, or the net pay you want (choose below)."),
+            money("amount", "Salary", 1000000, "Basic pay before tax, or the net pay you want (choose below)."),
             {"name": "amount_type", "label": "This amount is", "type": "segmented", "default": "gross",
              "options": [("gross", "Gross (before tax)"), ("net", "Net (I want to receive)")]},
             {"name": "period", "label": "Per", "type": "segmented", "default": "month",
              "options": [("month", "Month"), ("year", "Year")]},
+            allowances_field("UGX"),
+            benefits_field("Value of a car, housing or other benefits paid by the employer. In Uganda they are taxed like salary."),
         ],
         "explain": [
             ("New bands from July 2026", "No tax up to UGX 335,000 a month, then 20 %, 25 % and 30 %; above UGX 10 million an extra 10 %."),
             ("NSSF", "5 % of the gross salary from you and 10 % from the employer; it does not lower the PAYE."),
             ("Example", "UGX 1,000,000: 15,000 + 18,750 + 30 % × 515,000 = 188,250 PAYE."),
+            ("Allowances and benefits", "Both are added to the taxable pay. NSSF is worked out on the basic pay only."),
         ],
     },
     "tax-in": {
-        "title": "India income tax calculator (new regime)",
+        "title": "India income tax calculator (new and old regime)",
         "short": "Tax India",
         "icon": "🇮🇳",
         "color": "#ea580c",
-        "tagline": "How much income tax and cess do I pay in the new regime, and what is my take-home pay?",
+        "tagline": "How much income tax, surcharge and cess do I pay, and which regime leaves me more?",
         "tax": "IN",
+        "regimes": {"new": "IN", "old": "IN-OLD"},
         "fields": [
             money("amount", "Salary", 1500000, "Gross pay before tax, or the net pay you want (choose below)."),
             {"name": "amount_type", "label": "This amount is", "type": "segmented", "default": "gross",
              "options": [("gross", "Gross (before tax)"), ("net", "Net (I want to receive)")]},
             {"name": "period", "label": "Per", "type": "segmented", "default": "year",
              "options": [("month", "Month"), ("year", "Year")]},
+            {"name": "regime", "label": "Tax regime", "type": "segmented", "default": "new",
+             "options": [("new", "New regime"), ("old", "Old regime")],
+             "help": "CalcWise always works out the other regime too and shows which one leaves you more."},
+            money("own_deductions", "Your deductions (old regime)", 150000,
+                  "80C (PF, PPF, ELSS - at most 1.5 lakh), 80D health insurance, HRA exemption, home-loan interest ... in the same period as the salary.",
+                  False) | {"show_if": "regime=old"},
         ],
         "explain": [
-            ("Standard deduction", "INR 75,000 of a salary is not taxed."),
-            ("No tax up to 12 lakh", "If the taxable income is INR 12 lakh or less, the section 87A rebate removes the tax. Just above it, marginal relief keeps the tax below the extra income."),
-            ("Cess", "4 % health and education cess is added to the tax."),
+            ("Standard deduction", "INR 75,000 of a salary is not taxed in the new regime, INR 50,000 in the old regime."),
+            ("No tax up to 12 lakh", "If the taxable income is INR 12 lakh or less, the section 87A rebate removes the tax. Just above it, marginal relief keeps the tax below the extra income. In the old regime the rebate is at most INR 12,500 (taxable income up to 5 lakh)."),
+            ("Surcharge", "Above INR 50 lakh an extra 10 % of the tax, 15 % above 1 crore, 25 % above 2 crore (old regime: 37 % above 5 crore). Marginal relief: crossing a limit never costs more than the income above it."),
+            ("Cess", "4 % health and education cess is added to the tax and surcharge."),
+        ],
+    },
+    "tax-tz": {
+        "title": "Tanzania salary tax (PAYE) calculator",
+        "short": "Tax Tanzania",
+        "icon": "🇹🇿",
+        "color": "#0f766e",
+        "tagline": "How much PAYE and NSSF do I pay, and what does my salary cost the employer?",
+        "tax": "TZ",
+        "fields": [
+            money("amount", "Salary", 1500000, "Basic pay before tax, or the net pay you want (choose below)."),
+            {"name": "amount_type", "label": "This amount is", "type": "segmented", "default": "gross",
+             "options": [("gross", "Gross (before tax)"), ("net", "Net (I want to receive)")]},
+            {"name": "period", "label": "Per", "type": "segmented", "default": "month",
+             "options": [("month", "Month"), ("year", "Year")]},
+            allowances_field("TZS"),
+        ],
+        "explain": [
+            ("Monthly bands", "No tax up to TZS 270,000 a month, then 8 %, 20 %, 25 % and 30 % above TZS 1,000,000."),
+            ("NSSF", "10 % from you (taken off before PAYE) and 10 % from the employer. SDL 3.5 % and WCF 0.5 % are paid only by the employer."),
+            ("Example", "TZS 1,500,000 basic pay: NSSF 150,000; taxable 1,350,000 → 128,000 + 30 % × 350,000 = 233,000 PAYE."),
+        ],
+    },
+    "tax-ng": {
+        "title": "Nigeria income tax (PAYE) calculator",
+        "short": "Tax Nigeria",
+        "icon": "🇳🇬",
+        "color": "#15803d",
+        "tagline": "How much tax do I pay under the Nigeria Tax Act 2025, with pension and rent relief?",
+        "tax": "NG",
+        "fields": [
+            money("amount", "Salary", 6000000, "Gross pay before tax, or the net pay you want (choose below)."),
+            {"name": "amount_type", "label": "This amount is", "type": "segmented", "default": "gross",
+             "options": [("gross", "Gross (before tax)"), ("net", "Net (I want to receive)")]},
+            {"name": "period", "label": "Per", "type": "segmented", "default": "year",
+             "options": [("month", "Month"), ("year", "Year")]},
+            money("rent", "Rent you pay (optional)", 1200000, "In the same period as the salary. 20 % of it is not taxed, at most NGN 500,000 a year.", False),
+        ],
+        "explain": [
+            ("New bands from 2026", "The first NGN 800,000 a year is not taxed; then 15 %, 18 %, 21 %, 23 % and 25 % above NGN 50 million."),
+            ("Pension", "8 % from you and 10 % from the employer; your part is taken off before tax."),
+            ("Rent relief", "20 % of the rent you pay, at most NGN 500,000 a year, replaces the old consolidated relief allowance."),
+            ("Example", "NGN 6,000,000, rent 1,200,000: pension 480,000, rent relief 240,000, taxable 5,280,000 → 330,000 + 18 % × 2,280,000 = 740,400."),
         ],
     },
 }
@@ -329,4 +491,14 @@ SUMMARY = {
     "net_year": ("Net per year", "m"), "tax_year": ("Tax per year", "m"), "gross_year": ("Gross per year", "m"),
     "taxable": ("Taxable income", "m"), "deduction": ("Standard deduction", "m"), "before_tax": ("Taken off before tax", "m"),
     "relief": ("Personal relief", "m"), "rebate": ("Rebate (87A)", "m"), "cess": ("Cess", "m"),
+    "total_debt": ("Total debt", "m"), "monthly_budget": ("Paid every month", "m"), "debt_count": ("Debts", "n"),
+    "buy_worth": ("Net worth if you buy", "m"), "rent_worth": ("Net worth if you rent", "m"),
+    "difference": ("Difference", "m"), "breakeven_year": ("Buying wins from year", "n"),
+    "first_year_cost": ("Owner costs in year 1", "m"), "first_year_rent": ("Rent in year 1", "m"),
+    "home_value": ("Home value at the end", "m"),
+    "income": ("Take-home pay", "m"), "needs_pct": ("Needs", "%"), "wants_pct": ("Wants", "%"),
+    "savings_pct": ("Savings", "%"), "left_over": ("Not planned", "m"), "savings_year": ("Saved in a year", "m"),
+    "net_price": ("Price without VAT", "m"), "gross_price": ("Price with VAT", "m"), "vat": ("VAT", "m"), "gross_total": ("Total with VAT", "m"), "vat_total": ("Total VAT", "m"),
+    "surcharge": ("Surcharge", "m"), "allowances": ("Cash allowances", "m"), "benefits_taxed": ("Taxed benefits in kind", "m"),
+    "rent_relief": ("Rent relief", "m"), "own_deductions": ("Your deductions", "m"),
 }

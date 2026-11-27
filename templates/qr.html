@@ -91,10 +91,12 @@
   <section class="card qr-saved">
     <div class="card-head"><h2>My saved QR codes</h2><span class="pill">{{ saved|length }}</span></div>
     {% if saved %}<div class="table-wrap" tabindex="0" role="region" aria-label="My saved QR codes"><table class="table">
-      <thead><tr><th scope="col">Name</th><th scope="col">Kind</th><th scope="col">Saved</th><th scope="col"><span class="sr">Actions</span></th></tr></thead>
+      <thead><tr><th scope="col">Name</th><th scope="col">Kind</th><th scope="col">Saved</th>{% if CFG.qr_dynamic %}<th scope="col">Dynamic</th>{% endif %}<th scope="col"><span class="sr">Actions</span></th></tr></thead>
       <tbody>{% for q in saved %}{% set c = CATS.get(q.category) %}<tr>
         <td><b>{{ q.name }}</b></td><td>{{ c[1] if c }} {{ c[2] if c else q.category }}</td><td class="small">{{ q.created_at[:16] }}</td>
+        {% if CFG.qr_dynamic %}<td class="small">{% if q.short %}<span class="badge good">{{ q.scans }} scans</span>{% elif q.data.url %}<span class="muted">—</span>{% else %}<span class="muted">—</span>{% endif %}</td>{% endif %}
         <td class="nowrap">{% if c %}<a class="btn btn-light sm" href="{{ url_for('qr_page', category=q.category, load=q.id) }}">Open</a>{% endif %}
+          {% if CFG.qr_dynamic and (q.short or q.data.url) %}<a class="btn btn-light sm" href="{{ url_for('qr_dynamic', qid=q.id) }}">{{ 'Scans & target' if q.short else 'Make dynamic' }}</a>{% endif %}
           <form method="post" action="{{ url_for('qr_delete', qid=q.id) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-danger-ghost sm" data-confirm="Delete this QR code?">Delete</button></form></td>
       </tr>{% endfor %}</tbody></table></div>
     {% else %}<p class="muted small">Nothing saved yet. Make a code and press Save - it is kept with your calculations{% if not USER %} on this browser, or in your account when you sign in{% endif %}.</p>{% endif %}

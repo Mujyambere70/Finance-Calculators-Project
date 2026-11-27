@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ row.name }}{% endblock %}
+{% block accent %}--accent:{{ calc.color }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="calc-head"><span class="ch-icon">{{ calc.icon }}</span>
+    <div><h1>{{ row.name }}</h1><p class="muted"><span>{{ calc.title }}</span> · <span>shared {{ row.updated_at[:10] }}</span> · <span>read only</span></p></div>
+    <a class="btn btn-primary" href="{{ open_url }}">Open with these numbers</a>
+  </div>
+  <div class="shared-grid">
+    <section class="card saved-item"><h2>The numbers typed</h2>
+      <table class="list"><tbody>{% for label, value, typ in inputs %}<tr><td>{{ label }}</td>
+        <td class="{{ 'money' if typ == 'money' else '' }}" {% if typ == 'money' %}data-value="{{ value }}"{% endif %} style="white-space:pre-line">{{ value }}{% if typ == 'percent' %} %{% endif %}</td></tr>{% endfor %}</tbody></table></section>
+    <section class="card saved-item" data-currency="{{ row.currency }}"><h2>The result</h2>
+      <table class="list"><tbody>{% for key, value in summary.items() if key in SUMMARY_LABELS and value is not none and value is not mapping and value is not sameas true and value is not sameas false %}
+        {% set lab, typ = SUMMARY_LABELS[key] %}<tr><td>{{ lab }}</td><td>{% if typ == 'm' %}<b class="money" data-value="{{ value }}">{{ value }}</b>{% elif typ == '%' %}<b class="pct" data-value="{{ value }}">{{ value }} %</b>{% else %}<b>{{ value }}</b>{% endif %}</td></tr>{% endfor %}</tbody></table>
+      {% if row.notes %}<p class="small" style="margin-top:12px"><b>Notes:</b> {{ row.notes }}</p>{% endif %}
+      <p class="small muted" style="margin-top:12px">{{ SITE.tax_note if row.kind.startswith('tax-') else SITE.result_note }}</p></section>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+{% endblock %}

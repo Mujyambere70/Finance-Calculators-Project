@@ -211,7 +211,43 @@ CREATE TABLE IF NOT EXISTS qr_codes (
     created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_qr_owner ON qr_codes(owner, id);
+CREATE TABLE IF NOT EXISTS return_sets (
+    code       TEXT PRIMARY KEY,
+    name       TEXT NOT NULL,
+    source     TEXT NOT NULL DEFAULT '',
+    notes      TEXT NOT NULL DEFAULT '',
+    returns    TEXT NOT NULL,
+    visible    INTEGER NOT NULL DEFAULT 1,
+    updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS api_keys (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name       TEXT NOT NULL,
+    prefix     TEXT NOT NULL,
+    key_hash   TEXT NOT NULL UNIQUE,
+    created_at TEXT NOT NULL,
+    last_used  TEXT NOT NULL DEFAULT '',
+    calls      INTEGER NOT NULL DEFAULT 0,
+    revoked    INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS qr_scans (
+    qr_id INTEGER NOT NULL,
+    day   TEXT NOT NULL,
+    n     INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (qr_id, day)
+);
+CREATE INDEX IF NOT EXISTS idx_outbox_status ON outbox(status, id);
+CREATE INDEX IF NOT EXISTS idx_audit_at ON audit(at);
+CREATE INDEX IF NOT EXISTS idx_alerts_user ON rate_alerts(user_id);
 """
+# indexes on columns added by MIGRATIONS (made after the columns exist)
+INDEXES_V4 = [
+    "CREATE INDEX IF NOT EXISTS idx_outbox_next ON outbox(status, next_try)",
+    "CREATE INDEX IF NOT EXISTS idx_qr_short ON qr_codes(short)",
+    "CREATE INDEX IF NOT EXISTS idx_saved_share ON saved(share_token)",
+    "CREATE INDEX IF NOT EXISTS idx_users_tg ON users(telegram_code)",
+]
 
 # columns added after version 2 - added to old databases by Store.migrate()
 MIGRATIONS = [
@@ -225,6 +261,21 @@ MIGRATIONS = [
     ("users", "session_ver", "INTEGER NOT NULL DEFAULT 1"),
     ("users", "email_alerts", "INTEGER NOT NULL DEFAULT 1"),
     ("users", "admin_note", "TEXT NOT NULL DEFAULT ''"),
+    # version 4
+    ("outbox", "attempts", "INTEGER NOT NULL DEFAULT 0"),
+    ("outbox", "next_try", "REAL NOT NULL DEFAULT 0"),
+    ("outbox", "channel", "TEXT NOT NULL DEFAULT 'email'"),
+    ("users", "telegram_chat", "TEXT NOT NULL DEFAULT ''"),
+    ("users", "telegram_code", "TEXT NOT NULL DEFAULT ''"),
+    ("users", "alert_channel", "TEXT NOT NULL DEFAULT 'email'"),
+    ("qr_codes", "short", "TEXT NOT NULL DEFAULT ''"),
+    ("qr_codes", "target", "TEXT NOT NULL DEFAULT ''"),
+    ("qr_codes", "scans", "INTEGER NOT NULL DEFAULT 0"),
+    ("saved", "notes", "TEXT NOT NULL DEFAULT ''"),
+    ("saved", "tags", "TEXT NOT NULL DEFAULT ''"),
+    ("saved", "share_token", "TEXT NOT NULL DEFAULT ''"),
+    ("content_tr", "status", "TEXT NOT NULL DEFAULT 'ok'"),
+    ("content_tr", "by_who", "TEXT NOT NULL DEFAULT ''"),
 ]
 
 LANGS = {"en": "English", "ru": "Русский", "fr": "Français"}
@@ -276,6 +327,8 @@ Rates come from free public sources once a day (see [How rates work](/page/how-r
     ("how-rates-work", "How exchange rates work", """## Where the rates come from
 - ExchangeRate-API open access: about 160 official currencies, once a day.
 - currency-api by Fawaz Ahmed: 200+ currencies including crypto, with daily history.
+- Coinbase exchange rates: near-live rates every few minutes, checked against the daily sources (a rate more than 15 % away is not used).
+- Frankfurter (European Central Bank): about 30 currencies, used only when the daily sources are down.
 - Optional: Open Exchange Rates (a paid key) for rates every hour.
 
 ## Mid-market rate
@@ -321,12 +374,13 @@ DEFAULT_TAXES = {
            # (name, employee %, employer %, highest amount a month or None, taken off before tax)
            "contributions": [["NSSF pension", 6, 6, 6480, True], ["SHIF health insurance", 2.75, 0, None, True],
                              ["Affordable Housing Levy", 1.5, 1.5, None, True]],
-           "rules": {"relief": 2400},
+           "rules": {"relief": 2400, "benefits_free": 5000},
            "valid_from": "2026-02-01",
            "source": "https://www.kra.go.ke/individual/filing-paying/types-of-taxes/paye",
            "notes": "PAYE bands of the Finance Act 2023 (not changed by the Finance Act 2026); personal relief KES 2,400 a month. "
                     "NSSF from 1 February 2026: 6 % + 6 % up to KES 108,000 (at most KES 6,480 each). SHIF 2.75 % and the "
-                    "housing levy 1.5 % are deducted before PAYE. The SHIF minimum of KES 300 is not modelled."},
+                    "housing levy 1.5 % are deducted before PAYE. The SHIF minimum of KES 300 is not modelled. Version 4: benefits in "
+                    "kind up to KES 5,000 a month are tax free (Tax Laws (Amendment) Act 2024, from 27 December 2024)."},
     "UG": {"name": "Uganda - PAYE, residents", "period": "month", "currency": "UGX",
            "bands": [[335000, 0], [410000, 20], [485000, 25], [10000000, 30], [None, 40]],
            "contributions": [["NSSF", 5, 10, None, False]],
@@ -338,18 +392,60 @@ DEFAULT_TAXES = {
     "IN": {"name": "India - income tax, new regime (salaried)", "period": "year", "currency": "INR",
            "bands": [[400000, 0], [800000, 5], [1200000, 10], [1600000, 15], [2000000, 20], [2400000, 25], [None, 30]],
            "contributions": [],
-           "rules": {"deduction": 75000, "rebate_limit": 1200000, "marginal_relief": True, "cess": 4},
+           "rules": {"deduction": 75000, "rebate_limit": 1200000, "marginal_relief": True, "cess": 4,
+                     "surcharge": [[5000000, 10], [10000000, 15], [20000000, 25]]},
            "valid_from": "2026-04-01",
            "source": "https://www.incometax.gov.in",
            "notes": "New tax regime for FY 2025-26 and FY 2026-27 (Budget 2026 kept the slabs): standard deduction INR 75,000, "
                     "no tax up to INR 12 lakh of taxable income (section 87A rebate, with marginal relief), 4 % health and "
-                    "education cess. The surcharge above INR 50 lakh and the old regime are not modelled."},
+                    "education cess. Version 4: surcharge 10 % above INR 50 lakh, 15 % above 1 crore and 25 % above 2 crore "
+                    "(the new regime has no 37 % rate), with marginal relief."},
+    "IN-OLD": {"name": "India - income tax, old regime (salaried, below 60)", "period": "year", "currency": "INR",
+               "bands": [[250000, 0], [500000, 5], [1000000, 20], [None, 30]],
+               "contributions": [],
+               "rules": {"deduction": 50000, "rebate_limit": 500000, "cess": 4, "own_allowed": 1,
+                         "surcharge": [[5000000, 10], [10000000, 15], [20000000, 25], [50000000, 37]]},
+               "valid_from": "2026-04-01",
+               "source": "https://incometaxindia.gov.in/Documents/Left%20Menu/TAX%20RATES_Indvl.htm",
+               "notes": "Old regime for individuals below 60: nil up to INR 2.5 lakh, 5 %, 20 % and 30 %; standard deduction "
+                        "INR 50,000; section 87A rebate up to INR 12,500 when the taxable income is INR 5 lakh or less; "
+                        "surcharge 10 / 15 / 25 / 37 % above 50 lakh / 1 / 2 / 5 crore with marginal relief; 4 % cess. "
+                        "The person types their own deductions (80C, 80D, HRA ...)."},
+    "TZ": {"name": "Tanzania - PAYE, residents", "period": "month", "currency": "TZS",
+           "bands": [[270000, 0], [520000, 8], [760000, 20], [1000000, 25], [None, 30]],
+           "contributions": [["NSSF pension", 10, 10, None, True], ["SDL (employer, 10+ staff)", 0, 3.5, None, False],
+                             ["WCF (employer)", 0, 0.5, None, False]],
+           "rules": {},
+           "valid_from": "2025-07-01",
+           "source": "https://taxsummaries.pwc.com/tanzania/individual/taxes-on-personal-income",
+           "notes": "Monthly bands: nil up to TZS 270,000, then 8 %, 20 %, 25 % and 30 % above TZS 1,000,000 "
+                    "(TZS 128,000 + 30 %). NSSF: the employer pays 20 % and may take up to half (10 %) from the employee; "
+                    "the employee part is the only amount taken off before PAYE. SDL 3.5 % (employers with 10 or more "
+                    "employees) and WCF 0.5 % are paid by the employer."},
+    "NG": {"name": "Nigeria - personal income tax (Nigeria Tax Act 2025)", "period": "year", "currency": "NGN",
+           "bands": [[800000, 0], [3000000, 15], [12000000, 18], [25000000, 21], [50000000, 23], [None, 25]],
+           "contributions": [["Pension (PRA 2014)", 8, 10, None, True]],
+           "rules": {"rent_relief_pct": 20, "rent_relief_cap": 500000},
+           "valid_from": "2026-01-01",
+           "source": "https://taxsummaries.pwc.com/nigeria/individual/taxes-on-personal-income",
+           "notes": "From 1 January 2026: the first NGN 800,000 a year is not taxed, then 15 %, 18 %, 21 %, 23 % and 25 % "
+                    "above NGN 50 million. Pension 8 % (employee) and 10 % (employer) is deductible. Rent relief: 20 % "
+                    "of the yearly rent, at most NGN 500,000. NHF (2.5 %, voluntary for private-sector staff) is not "
+                    "included - add it as a contribution if you pay it."},
 }
+# rules added in version 4 to tables that already exist in an older database (never overwrites a value an editor set)
+V4_RULES = {"KE": {"benefits_free": 5000}, "IN": {"surcharge": [[5000000, 10], [10000000, 15], [20000000, 25]]}}
 TAX_RULES = {  # rule: (label for the editor, meaning)
     "relief": ("Personal relief (a period)", "taken off the tax, e.g. Kenya KES 2,400 a month"),
     "deduction": ("Standard deduction (a period)", "taken off the income before tax, e.g. India INR 75,000 a year"),
     "rebate_limit": ("No tax up to (taxable income)", "e.g. India INR 1,200,000 (section 87A)"),
     "cess": ("Cess on the tax, %", "added to the tax, e.g. India 4 %"),
+    "benefits_free": ("Tax-free benefits in kind (a period)", "e.g. Kenya KES 5,000 a month"),
+    "rent_relief_pct": ("Rent relief, % of the rent", "e.g. Nigeria 20 %"),
+    "rent_relief_cap": ("Rent relief, at most (a period)", "e.g. Nigeria NGN 500,000 a year"),
+    "own_allowed": ("Own deductions allowed (1 = yes)", "e.g. India old regime: 80C, 80D, HRA ..."),
+    "deduction_cap": ("Own deductions, at most (a period)", "empty = no limit"),
+    "surcharge": ("Surcharge (limit rate, ...)", "e.g. India: 5000000 10, 10000000 15, 20000000 25"),
 }
 
 STAFF_ROLES = {"admin": "Administrator", "editor": "Website editor"}
@@ -386,7 +482,32 @@ SITE_SETTINGS = {
     "mail_signature": ("E-mail", "Signature under every e-mail", "text", "The CalcWise team", ""),
     "qr_categories_off": ("QR codes", "QR categories switched off (comma between codes)", "text", "", "See the list on the QR codes page."),
     "qr_default_color": ("QR codes", "Default colour of new QR codes", "color", "#0f172a", ""),
+    # version 4
+    "qr_dynamic": ("QR codes", "Dynamic QR codes (short address, change the target later, scan counts)", "bool", "1", ""),
+    "limit_api_key": ("Limits", "API calls a minute with a developer key", "int:10:100000", "600", ""),
+    "max_api_keys": ("Accounts", "Most developer API keys per account", "int:0:20", "3", "0 = developers cannot make keys."),
+    "mail_retries": ("E-mail", "Times a failed e-mail is tried again", "int:0:10", "5", "Waits 1, 5, 15, 60, 240 ... minutes between tries."),
+    "telegram_alerts": ("E-mail", "Rate alerts can also go to Telegram", "bool", "1", "Needs the TELEGRAM_BOT_TOKEN secret."),
+    "weekly_report": ("E-mail", "Weekly report e-mail to the administrators", "bool", "1", "Visitors, calculations, new accounts and e-mails of the week."),
+    "live_rates": ("Exchange rates", "Use the near-live free source (Coinbase) for rates", "bool", "1",
+                   "Rates every few minutes without a paid key; checked against the daily sources."),
+    "review_translations": ("Languages", "Translations by editors wait for an administrator", "bool", "1",
+                            "Until approved, visitors see the English text."),
+    "share_links": ("Accounts", "Visitors can share a read-only link to a saved calculation", "bool", "1", ""),
+    "embed_widgets": ("Brand", "Other websites can embed the calculators", "bool", "1", "Shows the embed code under every calculator."),
 }
+DEFAULT_RETURN_SETS = [
+    # (code, name, source, notes, column of tools data) - filled from return_data.py
+    ("sp500", "S&P 500 shares (USA, 1928-2025)",
+     "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html",
+     "Total return in US dollars including dividends, from Aswath Damodaran (NYU Stern), January 2026.", 1),
+    ("tbond", "US 10-year Treasury bonds (1928-2025)",
+     "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html",
+     "Total return of a 10-year US government bond, from Aswath Damodaran (NYU Stern).", 3),
+    ("mix6040", "60 % shares / 40 % bonds (1928-2025)",
+     "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html",
+     "Worked out by CalcWise: 0.6 x S&P 500 + 0.4 x 10-year bonds, put back to 60/40 every year.", 0),
+]
 
 
 def now():
@@ -465,6 +586,7 @@ class Store:
         self._cache = {}
         self.migrate()
         self.seed()
+        self.seed_return_sets()
 
     def migrate(self):
         """Add the columns of version 3 to a database made by version 2 (nothing is lost)."""
@@ -476,6 +598,8 @@ class Store:
                 if column not in have[table]:
                     c.execute(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}")  # nosec B608 - fixed names from MIGRATIONS
                     have[table].add(column)
+            for sql in INDEXES_V4:
+                c.execute(sql)
 
     def connect(self):
         return self.db.connect()
@@ -503,6 +627,15 @@ class Store:
                           "notes, rules, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                           (code, tx["name"], tx["period"], tx["currency"], json.dumps(tx["bands"]), json.dumps(tx["contributions"]),
                            tx["valid_from"], tx["source"], tx["notes"], json.dumps(tx.get("rules", {})), now()))
+        with self.connect() as c:                    # version 4: new rules for tables of an older database
+            if not c.execute("SELECT value FROM settings WHERE key = 'upgrade.v4_rules'").fetchone():
+                for code, add in V4_RULES.items():
+                    r = c.execute("SELECT rules FROM tax_tables WHERE country = ?", (code,)).fetchone()
+                    if r:
+                        rules = json.loads(r["rules"] or "{}")
+                        rules.update({k: v for k, v in add.items() if k not in rules})
+                        c.execute("UPDATE tax_tables SET rules = ? WHERE country = ?", (json.dumps(rules), code))
+                c.execute("INSERT INTO settings (key, value) VALUES ('upgrade.v4_rules', '1')")
         with self.connect() as c:
             if c.execute("SELECT COUNT(*) FROM site_texts").fetchone()[0]:
                 return
@@ -572,9 +705,10 @@ class Store:
         key = (kind, str(ref), field, lang)
         if key not in self._cache:
             with self.connect() as c:
-                r = c.execute("SELECT value FROM content_tr WHERE kind = ? AND ref = ? AND field = ? AND lang = ?",
+                r = c.execute("SELECT value, status FROM content_tr WHERE kind = ? AND ref = ? AND field = ? AND lang = ?",
                               key).fetchone()
-            self._cache[key] = r["value"] if r else None
+            hide = r is not None and r["status"] == "review" and self._hide_review()     # version 4: not checked yet
+            self._cache[key] = r["value"] if r and not hide else None
         return self._cache[key] or value
 
     def translations(self, kind, ref):
@@ -585,17 +719,23 @@ class Store:
             out.setdefault(r["lang"], {})[r["field"]] = r["value"]
         return out
 
-    def save_translation(self, kind, ref, lang, fields, who):
+    def save_translation(self, kind, ref, lang, fields, who, review=False):
+        """review=True (version 4): an editor wrote it - it waits for an administrator before visitors see it."""
         if lang not in LANGS or lang == "en":
             raise StoreError("Please choose Russian or French.")
+        status = "review" if review and self._hide_review() else "ok"
         with self.connect() as c:
             for field, value in fields.items():
                 value = clean(value, field, 20000, required=False)
+                old = c.execute("SELECT value, status FROM content_tr WHERE kind = ? AND ref = ? AND field = ? AND lang = ?",
+                                (kind, str(ref), field, lang)).fetchone()
+                if old and old["value"] == value and (old["status"] == "ok" or status == "review"):
+                    continue                                    # unchanged - keep it as it is
                 c.execute("DELETE FROM content_tr WHERE kind = ? AND ref = ? AND field = ? AND lang = ?",
                           (kind, str(ref), field, lang))
                 if value:
-                    c.execute("INSERT INTO content_tr (kind, ref, field, lang, value) VALUES (?, ?, ?, ?, ?)",
-                              (kind, str(ref), field, lang, value))
+                    c.execute("INSERT INTO content_tr (kind, ref, field, lang, value, status, by_who) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                              (kind, str(ref), field, lang, value, status, who[:120]))
         self._cache.clear()
         self.audit(who, f"Translated {kind} ({lang})", ref)
 
@@ -623,6 +763,8 @@ class Store:
                     continue
                 self._history(c, "text", key, {"value": old[key]}, who)
                 c.execute("UPDATE site_texts SET value = ?, updated_at = ? WHERE key = ?", (value, now(), key))
+                c.execute("UPDATE content_tr SET status = 'review', by_who = 'English changed' WHERE kind = 'text' AND ref = ?",
+                          (key,))                                                        # version 4
                 changed += 1
         self._cache.clear()
         if changed:
@@ -681,6 +823,10 @@ class Store:
                 self._history(c, "page", slug, {k: old[k] for k in ("title", "body", "visible", "in_footer")}, who)
                 c.execute("UPDATE pages SET title = ?, body = ?, visible = ?, in_footer = ?, updated_at = ? WHERE slug = ?",
                           (title, body, visible, footer, now(), slug))
+                for field, value in (("title", title), ("body", body)):              # version 4: translations to check
+                    if value != old[field]:
+                        c.execute("UPDATE content_tr SET status = 'review', by_who = 'English changed' WHERE kind = 'page' "
+                                  "AND ref = ? AND field = ?", (slug, field))
             else:
                 c.execute("INSERT INTO pages (slug, title, body, visible, in_footer, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
                           (slug, title, body, visible, footer, now()))
@@ -734,6 +880,10 @@ class Store:
                 self._history(c, "faq", fid, {k: old[k] for k in ("question", "answer", "topic", "position", "visible")}, who)
                 c.execute("UPDATE faqs SET question = ?, answer = ?, topic = ?, position = ?, visible = ?, updated_at = ? "
                           "WHERE id = ?", (q, a, topic, pos, vis, now(), fid))
+                for field, value in (("question", q), ("answer", a), ("topic", topic)):
+                    if value != old[field]:
+                        c.execute("UPDATE content_tr SET status = 'review', by_who = 'English changed' WHERE kind = 'faq' "
+                                  "AND ref = ? AND field = ?", (str(fid), field))
             else:
                 fid = c.execute("INSERT INTO faqs (question, answer, topic, position, visible, updated_at) "
                                 "VALUES (?, ?, ?, ?, ?, ?)", (q, a, topic, pos, vis, now())).lastrowid
@@ -779,8 +929,13 @@ class Store:
         vis = 1 if f.get("visible") in (1, True, "1", "on") else 0
         with self.connect() as c:
             if nid:
+                old = c.execute("SELECT title, body FROM notices WHERE id = ?", (nid,)).fetchone()
                 c.execute("UPDATE notices SET title = ?, body = ?, style = ?, starts = ?, ends = ?, visible = ?, updated_at = ? "
                           "WHERE id = ?", (title, body, style, starts, ends, vis, now(), nid))
+                for field, value in (("title", title), ("body", body)):
+                    if old and value != old[field]:
+                        c.execute("UPDATE content_tr SET status = 'review', by_who = 'English changed' WHERE kind = 'notice' "
+                                  "AND ref = ? AND field = ?", (str(nid), field))
             else:
                 nid = c.execute("INSERT INTO notices (title, body, style, starts, ends, visible, updated_at) "
                                 "VALUES (?, ?, ?, ?, ?, ?, ?)", (title, body, style, starts, ends, vis, now())).lastrowid
@@ -856,6 +1011,11 @@ class Store:
         if any(f"rule_{k}" in f for k in TAX_RULES):
             rules = {}
             for k in TAX_RULES:
+                if k == "surcharge":
+                    steps = parse_surcharge(f.get("rule_surcharge", ""))
+                    if steps:
+                        rules[k] = steps
+                    continue
                 v = str(f.get(f"rule_{k}", "")).replace(",", "").replace(" ", "").strip()
                 if not v:
                     continue
@@ -863,7 +1023,7 @@ class Store:
                     v = float(v)
                 except ValueError:
                     raise StoreError(f"{TAX_RULES[k][0]}: numbers only.")
-                if v < 0 or (k == "cess" and v > 50):
+                if v < 0 or (k in ("cess", "rent_relief_pct") and v > 50):
                     raise StoreError(f"{TAX_RULES[k][0]}: the number is not possible.")
                 rules[k] = int(v) if v.is_integer() else v
             if rules.get("rebate_limit") and f.get("rule_marginal_relief"):
@@ -970,31 +1130,34 @@ class Store:
     def ui_overrides(self, lang):
         key = "ui:" + lang
         if key not in self._cache:
+            hide = self._hide_review()
             with self.connect() as c:
                 self._cache[key] = {r["ref"]: r["value"] for r in c.execute(
-                    "SELECT ref, value FROM content_tr WHERE kind = 'ui' AND lang = ?", (lang,))}
+                    "SELECT ref, value, status FROM content_tr WHERE kind = 'ui' AND lang = ?", (lang,))
+                    if not (hide and r["status"] == "review")}
         return self._cache[key]
 
-    def save_ui_override(self, english, lang, value, who):
+    def save_ui_override(self, english, lang, value, who, review=False):
         english = " ".join((english or "").split())
         if not english or lang not in LANGS or lang == "en":
             raise StoreError("Please choose Russian or French.")
         value = " ".join((value or "").split())
         if value and sorted(re.findall(r"\{\w+\}", english)) != sorted(re.findall(r"\{\w+\}", value)):
             raise StoreError("Keep the same {0} gaps as the English text.")
+        status = "review" if review and self._hide_review() else "ok"
         with self.connect() as c:
             c.execute("DELETE FROM content_tr WHERE kind = 'ui' AND ref = ? AND lang = ?", (english, lang))
             if value:
-                c.execute("INSERT INTO content_tr (kind, ref, field, lang, value) VALUES ('ui', ?, 'text', ?, ?)",
-                          (english, lang, value))
+                c.execute("INSERT INTO content_tr (kind, ref, field, lang, value, status, by_who) VALUES ('ui', ?, 'text', ?, ?, ?, ?)",
+                          (english, lang, value, status, who[:120]))
         self._cache.pop("ui:" + lang, None)
         self.audit(who, "Interface translation changed", f"{lang}: {english[:60]}", value[:80])
 
     # ------------------------------------------------------------------ e-mail outbox (version 3)
-    def queue_mail(self, to, subject, body, kind=""):
+    def queue_mail(self, to, subject, body, kind="", channel="email"):
         with self.connect() as c:
-            return c.execute("INSERT INTO outbox (to_addr, subject, body, kind, created_at) VALUES (?, ?, ?, ?, ?)",
-                             (to[:200], subject[:200], body[:8000], kind, now())).lastrowid
+            return c.execute("INSERT INTO outbox (to_addr, subject, body, kind, created_at, channel) VALUES (?, ?, ?, ?, ?, ?)",
+                             (to[:200], subject[:200], body[:8000], kind, now(), channel)).lastrowid
 
     def outbox(self, limit=200):
         with self.connect() as c:
@@ -1145,6 +1308,323 @@ class Store:
         with self.connect() as c:
             return [dict(r) for r in c.execute("SELECT * FROM error_log ORDER BY id DESC LIMIT ?", (limit,))]
 
+    # ================================================================== version 4
+    # ------------------------------------------------------------------ historical returns (investment calculator)
+    def seed_return_sets(self):
+        import return_data
+        with self.connect() as c:
+            have = {r[0] for r in c.execute("SELECT code FROM return_sets")}
+            for code, name, source, notes, col in DEFAULT_RETURN_SETS:
+                if code not in have:
+                    c.execute("INSERT INTO return_sets (code, name, source, notes, returns, visible, updated_at) "
+                              "VALUES (?, ?, ?, ?, ?, 1, ?)",
+                              (code, name, source, notes, json.dumps(return_data.column(col)), now()))
+
+    def return_sets(self, visible_only=False):
+        key = "rsets"
+        if key not in self._cache:
+            with self.connect() as c:
+                rows = [dict(r) for r in c.execute("SELECT * FROM return_sets ORDER BY code = 'sp500' DESC, name")]
+            for r in rows:
+                r["returns"] = {int(y): float(v) for y, v in json.loads(r["returns"]).items()}
+            self._cache[key] = rows
+        rows = self._cache[key]
+        return [r for r in rows if r["visible"]] if visible_only else rows
+
+    def return_set(self, code):
+        for r in self.return_sets(True):
+            if r["code"] == code:
+                return r
+        return None
+
+    def save_return_set(self, code, f, who, new=False):
+        code = (code or f.get("code") or "").strip().lower()
+        if not re.fullmatch(r"[a-z0-9-]{2,20}", code):
+            raise StoreError("The code may use only a-z, 0-9 and '-' (2-20 characters).")
+        name = clean(f.get("name"), "Name", 80)
+        source = clean(f.get("source"), "Source", 300, required=False)
+        if source and not source.startswith("https://"):
+            raise StoreError("The source must be an https:// address.")
+        notes = clean(f.get("notes"), "Notes", 1000, required=False)
+        returns = parse_returns(f.get("returns", ""))
+        visible = 1 if f.get("visible") in ("1", "on", True, 1) else 0
+        with self.connect() as c:
+            exists = c.execute("SELECT code FROM return_sets WHERE code = ?", (code,)).fetchone()
+            if new and exists:
+                raise StoreError("A data set with this code already exists.")
+            if exists:
+                c.execute("UPDATE return_sets SET name = ?, source = ?, notes = ?, returns = ?, visible = ?, updated_at = ? "
+                          "WHERE code = ?", (name, source, notes, json.dumps(returns), visible, now(), code))
+            else:
+                c.execute("INSERT INTO return_sets (code, name, source, notes, returns, visible, updated_at) "
+                          "VALUES (?, ?, ?, ?, ?, ?, ?)", (code, name, source, notes, json.dumps(returns), visible, now()))
+        self._cache.pop("rsets", None)
+        self.audit(who, "Return data set saved", code, f"{len(returns)} years")
+        return code
+
+    def delete_return_set(self, code, who):
+        if code == "sp500":
+            raise StoreError("The S&P 500 data set is used by default and cannot be deleted (you can hide it).")
+        with self.connect() as c:
+            c.execute("DELETE FROM return_sets WHERE code = ?", (code,))
+        self._cache.pop("rsets", None)
+        self.audit(who, "Return data set deleted", code)
+
+    # ------------------------------------------------------------------ developer API keys
+    def create_api_key(self, user_id, name):
+        import hashlib, secrets as _s
+        name = " ".join((name or "").split())[:40] or "My app"
+        limit = self.site_int("max_api_keys")
+        with self.connect() as c:
+            n = c.execute("SELECT COUNT(*) FROM api_keys WHERE user_id = ? AND revoked = 0", (user_id,)).fetchone()[0]
+            if n >= limit:
+                raise StoreError("You already have the most API keys allowed. Revoke an old key first.")
+            raw = "cw_" + _s.token_urlsafe(30)
+            c.execute("INSERT INTO api_keys (user_id, name, prefix, key_hash, created_at) VALUES (?, ?, ?, ?, ?)",
+                      (user_id, name, raw[:10], hashlib.sha256(raw.encode()).hexdigest(), now()))
+        return raw                                                    # shown once, only a hash is kept
+
+    def api_keys(self, user_id):
+        with self.connect() as c:
+            return [dict(r) for r in c.execute("SELECT id, name, prefix, created_at, last_used, calls, revoked FROM api_keys "
+                                               "WHERE user_id = ? ORDER BY id DESC", (user_id,))]
+
+    def revoke_api_key(self, user_id, kid):
+        with self.connect() as c:
+            return c.execute("UPDATE api_keys SET revoked = 1 WHERE id = ? AND user_id = ?", (kid, user_id)).rowcount
+
+    def check_api_key(self, raw):
+        """The key row of a valid key (and one more call counted), or None."""
+        import hashlib
+        if not raw or not raw.startswith("cw_") or len(raw) > 80:
+            return None
+        h = hashlib.sha256(raw.encode()).hexdigest()
+        with self.connect() as c:
+            r = c.execute("SELECT k.*, u.disabled FROM api_keys k JOIN users u ON u.id = k.user_id WHERE k.key_hash = ?",
+                          (h,)).fetchone()
+            if not r or r["revoked"] or r["disabled"]:
+                return None
+            c.execute("UPDATE api_keys SET calls = calls + 1, last_used = ? WHERE id = ?", (now(), r["id"]))
+        return dict(r)
+
+    # ------------------------------------------------------------------ outbox with retries (e-mail and Telegram)
+    def claim_due(self, limit=20):
+        """Messages that are due, marked 'sending' so that a second server process never sends them twice."""
+        t = time.time()
+        with self.connect() as c:
+            rows = [dict(r) for r in c.execute("SELECT * FROM outbox WHERE status IN ('queued', 'retry') AND next_try <= ? "
+                                               "ORDER BY id LIMIT ?", (t, limit))]
+            mine = []
+            for r in rows:
+                if c.execute("UPDATE outbox SET status = 'sending', next_try = ? WHERE id = ? AND status IN ('queued', 'retry')",
+                             (t + 300, r["id"])).rowcount:
+                    mine.append(r)
+        return mine
+
+    def mail_retry(self, mid, error, attempts, delay):
+        with self.connect() as c:
+            c.execute("UPDATE outbox SET status = 'retry', error = ?, attempts = ?, next_try = ? WHERE id = ?",
+                      (error[:300], attempts, time.time() + delay, mid))
+
+    def mail_attempted(self, mid, status, error, attempts):
+        with self.connect() as c:
+            c.execute("UPDATE outbox SET status = ?, error = ?, attempts = ?, sent_at = ? WHERE id = ?",
+                      (status, error[:300], attempts, now(), mid))
+
+    def release_stuck(self):
+        """'sending' for more than 5 minutes = the process stopped while sending: try again."""
+        with self.connect() as c:
+            c.execute("UPDATE outbox SET status = 'retry' WHERE status = 'sending' AND next_try < ?", (time.time(),))
+
+    def retry_now(self, mid, who):
+        with self.connect() as c:
+            n = c.execute("UPDATE outbox SET status = 'queued', next_try = 0, error = '' WHERE id = ? "
+                          "AND status IN ('failed', 'retry')", (mid,)).rowcount
+        if n:
+            self.audit(who, "E-mail sent again", str(mid))
+        return n
+
+    def outbox_stats(self):
+        with self.connect() as c:
+            return {r["status"]: r["n"] for r in c.execute("SELECT status, COUNT(*) AS n FROM outbox GROUP BY status")}
+
+    # ------------------------------------------------------------------ Telegram
+    def telegram_code(self, uid):
+        import secrets as _s
+        code = "CW" + "".join(_s.choice("ABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(8))
+        with self.connect() as c:
+            c.execute("UPDATE users SET telegram_code = ? WHERE id = ?", (code, uid))
+        return code
+
+    def link_telegram(self, code, chat_id):
+        code = (code or "").strip().upper()
+        if not re.fullmatch(r"CW[A-Z0-9]{8}", code):
+            return None
+        with self.connect() as c:
+            r = c.execute("SELECT id, name, lang FROM users WHERE telegram_code = ?", (code,)).fetchone()
+            if not r:
+                return None
+            c.execute("UPDATE users SET telegram_chat = ?, telegram_code = '', alert_channel = "
+                      "CASE WHEN alert_channel = 'email' THEN 'both' ELSE alert_channel END WHERE id = ?", (str(chat_id)[:40], r["id"]))
+        return dict(r)
+
+    def unlink_telegram(self, uid):
+        with self.connect() as c:
+            c.execute("UPDATE users SET telegram_chat = '', telegram_code = '', alert_channel = 'email' WHERE id = ?", (uid,))
+
+    def set_alert_channel(self, uid, channel):
+        if channel not in ("email", "telegram", "both"):
+            raise StoreError("Please choose where the alerts go.")
+        with self.connect() as c:
+            c.execute("UPDATE users SET alert_channel = ? WHERE id = ?", (channel, uid))
+
+    # ------------------------------------------------------------------ dynamic QR codes
+    def qr_get(self, owner, qid):
+        with self.connect() as c:
+            r = c.execute("SELECT * FROM qr_codes WHERE id = ? AND owner = ?", (qid, owner)).fetchone()
+        if not r:
+            return None
+        r = dict(r)
+        r["data"], r["style"] = json.loads(r["data"]), json.loads(r["style"])
+        return r
+
+    def qr_make_dynamic(self, owner, qid, target):
+        import secrets as _s
+        target = check_target(target)
+        with self.connect() as c:
+            r = c.execute("SELECT short FROM qr_codes WHERE id = ? AND owner = ?", (qid, owner)).fetchone()
+            if not r:
+                raise StoreError("QR code not found.")
+            short = r["short"]
+            while not short:
+                cand = "".join(_s.choice("abcdefghijkmnpqrstuvwxyz23456789") for _ in range(7))
+                if not c.execute("SELECT 1 FROM qr_codes WHERE short = ?", (cand,)).fetchone():
+                    short = cand
+            c.execute("UPDATE qr_codes SET short = ?, target = ? WHERE id = ? AND owner = ?", (short, target, qid, owner))
+        return short
+
+    def qr_by_short(self, short):
+        if not re.fullmatch(r"[a-z0-9]{7}", short or ""):
+            return None
+        with self.connect() as c:
+            r = c.execute("SELECT id, target FROM qr_codes WHERE short = ?", (short,)).fetchone()
+        return dict(r) if r and r["target"] else None
+
+    def qr_scan(self, qid):
+        day = date.today().isoformat()
+        with self.connect() as c:
+            c.execute("UPDATE qr_codes SET scans = scans + 1 WHERE id = ?", (qid,))
+            c.execute("INSERT INTO qr_scans (qr_id, day, n) VALUES (?, ?, 1) "
+                      "ON CONFLICT (qr_id, day) DO UPDATE SET n = qr_scans.n + 1", (qid, day))
+
+    def qr_scan_days(self, qid, days=30):
+        since = (date.today() - timedelta(days=days - 1)).isoformat()
+        with self.connect() as c:
+            return {r["day"]: r["n"] for r in c.execute("SELECT day, n FROM qr_scans WHERE qr_id = ? AND day >= ? ORDER BY day",
+                                                         (qid, since))}
+
+    # ------------------------------------------------------------------ notes, tags and share links of saved calculations
+    def saved_note(self, owner, sid, notes, tags):
+        notes = clean(notes, "Notes", 2000, required=False)
+        tags = ", ".join(dict.fromkeys(t.strip().lower()[:24] for t in (tags or "").split(",") if t.strip()))[:200]
+        with self.connect() as c:
+            return c.execute("UPDATE saved SET notes = ?, tags = ?, updated_at = ? WHERE id = ? AND owner = ?",
+                             (notes, tags, now(), sid, owner)).rowcount
+
+    def saved_share(self, owner, sid, on=True):
+        import secrets as _s
+        token = _s.token_urlsafe(12) if on else ""
+        with self.connect() as c:
+            n = c.execute("UPDATE saved SET share_token = ? WHERE id = ? AND owner = ?", (token, sid, owner)).rowcount
+        return token if n else None
+
+    def saved_by_token(self, token):
+        if not token or not re.fullmatch(r"[A-Za-z0-9_-]{10,40}", token):
+            return None
+        with self.connect() as c:
+            r = c.execute("SELECT * FROM saved WHERE share_token = ?", (token,)).fetchone()
+        return dict(r) if r else None
+
+    # ------------------------------------------------------------------ translation review
+    def mark_review(self, kind, ref, who=""):
+        """The English text changed: its translations must be checked again."""
+        with self.connect() as c:
+            c.execute("UPDATE content_tr SET status = 'review', by_who = ? WHERE kind = ? AND ref = ?",
+                      (f"English changed by {who}"[:120] if who else "English changed", kind, str(ref)))
+        self._cache.clear()
+
+    def review_list(self):
+        with self.connect() as c:
+            return [dict(r) for r in c.execute("SELECT * FROM content_tr WHERE status = 'review' ORDER BY kind, ref, lang")]
+
+    def review_count(self):
+        with self.connect() as c:
+            return c.execute("SELECT COUNT(*) FROM content_tr WHERE status = 'review'").fetchone()[0]
+
+    def review_decide(self, kind, ref, field, lang, approve, who):
+        with self.connect() as c:
+            if approve:
+                n = c.execute("UPDATE content_tr SET status = 'ok', by_who = ? WHERE kind = ? AND ref = ? AND field = ? AND lang = ?",
+                              (f"approved by {who}"[:120], kind, ref, field, lang)).rowcount
+            else:
+                n = c.execute("DELETE FROM content_tr WHERE kind = ? AND ref = ? AND field = ? AND lang = ? AND status = 'review'",
+                              (kind, ref, field, lang)).rowcount
+        self._cache.clear()
+        if n:
+            self.audit(who, "Translation approved" if approve else "Translation rejected", f"{kind} {ref} ({lang})", field)
+        return n
+
+    def _hide_review(self):
+        return bool(self.site("review_translations"))
+
+    # ------------------------------------------------------------------ the week in numbers (weekly report)
+    def week_report(self):
+        since = (date.today() - timedelta(days=6)).isoformat()
+        since_t = since + " 00:00:00"
+        with self.connect() as c:
+            out = {
+                "visitors": c.execute("SELECT COUNT(*) FROM visitors WHERE day >= ?", (since,)).fetchone()[0],
+                "calculations": c.execute("SELECT COALESCE(SUM(n), 0) FROM usage WHERE day >= ?", (since,)).fetchone()[0],
+                "new_users": c.execute("SELECT COUNT(*) FROM users WHERE created_at >= ?", (since_t,)).fetchone()[0],
+                "saved": c.execute("SELECT COUNT(*) FROM saved WHERE created_at >= ?", (since_t,)).fetchone()[0],
+                "messages": c.execute("SELECT COUNT(*) FROM messages WHERE created_at >= ?", (since_t,)).fetchone()[0],
+                "emails_failed": c.execute("SELECT COUNT(*) FROM outbox WHERE status = 'failed' AND created_at >= ?", (since_t,)).fetchone()[0],
+                "errors": c.execute("SELECT COUNT(*) FROM error_log WHERE at >= ?", (since_t,)).fetchone()[0],
+                "qr_scans": c.execute("SELECT COALESCE(SUM(n), 0) FROM qr_scans WHERE day >= ?", (since,)).fetchone()[0],
+            }
+        out["top"] = list(self.usage(7)["by_kind"].items())[:5]
+        out["since"] = since
+        return out
+
+
+def parse_returns(text):
+    """'2008 -36.55' lines (or 'year, return') -> {2008: -36.55}. At least 10 years, each -100 .. +1000 %."""
+    out = {}
+    for i, line in enumerate(l.strip() for l in str(text or "").replace("\r", "").split("\n")):
+        if not line or line.startswith("#"):
+            continue
+        bits = line.replace(",", " ").replace(";", " ").replace("%", "").split()
+        if len(bits) != 2:
+            raise StoreError(f"Line {i + 1}: write the year and the return, e.g. '2008 -36.55'.")
+        try:
+            y, v = int(bits[0]), float(bits[1])
+        except ValueError:
+            raise StoreError(f"Line {i + 1}: numbers only.")
+        if not (1800 <= y <= 2200 and -100 < v <= 1000):
+            raise StoreError(f"Line {i + 1}: the year or the return is not possible.")
+        out[y] = v
+    if len(out) < 10:
+        raise StoreError("Give at least 10 years of returns.")
+    return dict(sorted(out.items()))
+
+
+def check_target(url):
+    """The address a dynamic QR code sends people to: https:// (or http://) only, never a script."""
+    url = (url or "").strip()
+    if not re.fullmatch(r"https?://[^\s<>\"']{3,500}", url) or url.lower().startswith(("http://localhost", "https://localhost")):
+        raise StoreError("The target must be a web address that starts with https://")
+    return url
+
 
 def parse_bands(text):
     """'60000 0' lines -> [[60000, 0], ...]; the last line 'above 30' (or '- 30') has no upper limit."""
@@ -1210,6 +1690,30 @@ def parse_contributions(text):
     if len(out) > 8:
         raise StoreError("At most 8 contributions.")
     return out
+
+
+def parse_surcharge(text):
+    """'5000000 10, 10000000 15' -> [[5000000, 10], [10000000, 15]] (income above the limit: rate % of the tax)."""
+    steps, last = [], -1
+    for i, part in enumerate(p.strip() for p in str(text or "").replace("\n", ";").replace(";", ",").split(",")):
+        if not part:
+            continue
+        bits = part.replace("%", "").split()
+        if len(bits) != 2:
+            raise StoreError(f"Surcharge part {i + 1}: write the limit and the rate, e.g. '5000000 10'.")
+        try:
+            limit, rate = float(bits[0]), float(bits[1])
+        except ValueError:
+            raise StoreError(f"Surcharge part {i + 1}: numbers only.")
+        if limit <= last or not 0 <= rate <= 100:
+            raise StoreError(f"Surcharge part {i + 1}: limits must grow and rates must be 0-100 %.")
+        steps.append([int(limit) if limit.is_integer() else limit, int(rate) if rate.is_integer() else rate])
+        last = limit
+    return steps
+
+
+def surcharge_text(steps):
+    return ", ".join(f"{a} {b}" for a, b in steps or [])
 
 
 def contributions_text(rows):

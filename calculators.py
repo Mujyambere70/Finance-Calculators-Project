@@ -11,6 +11,10 @@ Calculators
     retirement()    savings at retirement, the monthly income they can pay, and the gap
     inflation()     what a price will be in the future and what money loses (version 2)
     compare()       two plans of the same calculator side by side (version 2)
+    debt_payoff()   several debts: snowball or avalanche order, payoff month of each debt (version 4)
+    rent_vs_buy()   net worth of buying a home or renting and investing the difference (version 4)
+    budget()        the 50/30/20 rule for a monthly take-home pay (version 4)
+    vat()           add VAT / GST to a price or take it out (version 4)
 
 Version 2 also adds to investment(): a tax on the interest and a "range of outcomes" made by
 simulating 1,000 possible futures (Monte Carlo) when the yearly ups and downs (volatility) are above 0.
@@ -114,9 +118,18 @@ def investment(data):
     final = rows[-1]["balance"]
     tax = max(rows[-1]["interest"], 0) * tax_rate             # paid once on the interest at the end
     effective = (1 + rate / n) ** n - 1 if kind == "compound" else rate
-    model = choice(data, "model", "Kind of ups and downs", ("normal", "fat"), "normal")
-    spread = simulate(principal, monthly, month_rate, volatility, years, inflation, model=model) \
-        if volatility and kind == "compound" and not data.get("_compare") else None
+    model = choice(data, "model", "Kind of ups and downs", ("normal", "fat", "history"), "normal")
+    tail_df = number(data, "tail_df", "Fat-tail degrees of freedom", 3, 30, default=4, integer=True)
+    history = None
+    if model == "history" and kind == "compound" and not data.get("_compare"):
+        hist = data.get("_history")
+        if not hist or len(hist.get("returns", {})) < 10:
+            raise CalcError("model", "No historical returns are available. Choose another kind of ups and downs.")
+        spread = simulate_history(principal, monthly, hist["returns"], years, inflation)
+        history = history_windows(principal, monthly, hist, years)
+    else:
+        spread = simulate(principal, monthly, month_rate, volatility, years, inflation, model=model, nu=tail_df) \
+            if volatility and kind == "compound" and model != "history" and not data.get("_compare") else None
     # the same money with the other interest type - shown as a comparison
     other = investment({**data, "interest_type": "simple" if kind == "compound" else "compound",
                         "_compare": "1"}) if not data.get("_compare") else None
@@ -132,6 +145,7 @@ def investment(data):
                                                       "final_value": other["summary"]["final_value"]},
             "tax": r2(tax), "after_tax": r2(final - tax),
             "range": None if spread is None else spread["final"],
+            "history": history,
         },
         "spread": None if spread is None else spread["years"],
         "sentence": ("After {years} years with {interest_type} interest at {rate}% a year "
@@ -140,18 +154,18 @@ def investment(data):
     }
 
 
-def simulate(principal, monthly, month_rate, volatility, years, inflation, paths=1000, seed=2026, model="normal"):
+def simulate(principal, monthly, month_rate, volatility, years, inflation, paths=1000, seed=2026, model="normal", nu=4):
     """Monte Carlo: 1,000 possible futures. Each month the return is random around the expected return
     (yearly standard deviation = volatility). The seed is fixed, so the same inputs always give the same answer.
     Returns the 10th, 50th and 90th percentile for every year.
 
     model "normal": normal distribution (version 2).
-    model "fat" (version 3): Student t with 4 degrees of freedom, scaled to the same standard deviation. It has
-    "fat tails": big crashes and big jumps happen more often, like in real markets."""
+    model "fat" (version 3): Student t with nu degrees of freedom (4 by default, version 4: 3-30), scaled to the
+    same standard deviation. It has "fat tails": big crashes and big jumps happen more often, like in real markets.
+    A small nu means fatter tails; at 30 it is almost a bell curve."""
     rnd = random.Random(seed)
     sd = volatility / math.sqrt(12)
     if model == "fat":
-        nu = 4
         scale = sd / math.sqrt(nu / (nu - 2))
 
         def draw(mu, _sd):
@@ -168,6 +182,10 @@ def simulate(principal, monthly, month_rate, volatility, years, inflation, paths
             balance = max(0.0, balance * (1 + max(-1.0, rnd_gauss(month_rate, sd)))) + monthly
             if month % 12 == 0:
                 ends[month // 12 - 1].append(balance)
+    return _percentiles(ends, principal, monthly, years, inflation)
+
+
+def _percentiles(ends, principal, monthly, years, inflation):
     pick = lambda xs, q: sorted(xs)[min(len(xs) - 1, int(q * len(xs)))]
     rows = [{"year": y + 1, "low": r2(pick(e, 0.10)), "mid": r2(pick(e, 0.50)), "high": r2(pick(e, 0.90))}
             for y, e in enumerate(ends)]
@@ -176,6 +194,49 @@ def simulate(principal, monthly, month_rate, volatility, years, inflation, paths
     return {"years": rows, "final": {"low": rows[-1]["low"], "mid": rows[-1]["mid"], "high": rows[-1]["high"],
                                      "loss_chance": r2(sum(1 for v in last if v < target) / len(last) * 100),
                                      "real_mid": r2(rows[-1]["mid"] / (1 + inflation) ** years)}}
+
+
+def simulate_history(principal, monthly, returns, years, inflation, paths=1000, seed=2026):
+    """Version 4 - bootstrap: every simulated year is a real past year picked at random (with its real return),
+    so crashes like 1931 or 2008 appear as often as they did in history. The year's return is spread evenly
+    over its 12 months. returns: {year: return %}."""
+    rnd = random.Random(seed)
+    pool = [float(v) / 100 for v in returns.values()]
+    ends = [[] for _ in range(years)]
+    for _ in range(paths):
+        balance = principal
+        for y in range(years):
+            m = (1 + max(-0.99, rnd.choice(pool))) ** (1 / 12) - 1
+            for _ in range(12):
+                balance = balance * (1 + m) + monthly
+            ends[y].append(balance)
+    return _percentiles(ends, principal, monthly, years, inflation)
+
+
+def history_windows(principal, monthly, hist, years):
+    """Every real period of `years` years in the data (1928-1937, 1929-1938, ...): the worst and the best start,
+    and how many periods ended below the money put in."""
+    data = sorted((int(y), float(v) / 100) for y, v in hist["returns"].items())
+    yrs = [y for y, _ in data]
+    if years > len(data):
+        return {"name": hist.get("name", ""), "source": hist.get("source", ""), "first": yrs[0], "last": yrs[-1],
+                "periods": 0, "geo_mean": r2((math.prod(1 + v for _, v in data) ** (1 / len(data)) - 1) * 100)}
+    results = []
+    for i in range(len(data) - years + 1):
+        balance = principal
+        for _, r in data[i:i + years]:
+            m = (1 + max(-0.99, r)) ** (1 / 12) - 1
+            for _ in range(12):
+                balance = balance * (1 + m) + monthly
+        results.append((balance, data[i][0]))
+    put_in = principal + monthly * 12 * years
+    worst, best = min(results), max(results)
+    mid = sorted(results)[len(results) // 2]
+    return {"name": hist.get("name", ""), "source": hist.get("source", ""), "first": yrs[0], "last": yrs[-1],
+            "periods": len(results), "worst": r2(worst[0]), "worst_start": worst[1], "best": r2(best[0]),
+            "best_start": best[1], "median": r2(mid[0]),
+            "below_deposits": r2(sum(1 for v, _ in results if v < put_in) / len(results) * 100),
+            "geo_mean": r2((math.prod(1 + v for _, v in data) ** (1 / len(data)) - 1) * 100)}
 
 
 # ------------------------------------------------------------------ 2. bond / home loan
@@ -405,6 +466,237 @@ def inflation(data):
     }
 
 
+# ------------------------------------------------------------------ 7. debt payoff (version 4)
+
+def parse_debts(text):
+    """Lines 'name, balance, rate %, minimum payment' -> list of dicts (at most 15 debts)."""
+    debts = []
+    for i, line in enumerate(l.strip() for l in str(text or "").replace("\r", "").split("\n")):
+        if not line:
+            continue
+        parts = [p.strip() for p in line.replace(";", ",").replace("|", ",").split(",")]
+        if len(parts) != 4:
+            raise CalcError("debts", f"Line {i + 1}: write 'name, balance, rate %, minimum payment'.")
+        try:
+            bal, rate, minimum = (float(p.replace("%", "").replace(" ", "")) for p in parts[1:])
+        except ValueError:
+            raise CalcError("debts", f"Line {i + 1}: balance, rate and minimum payment must be numbers.")
+        if not (0 < bal <= MAX_MONEY and 0 <= rate <= 200 and 0 < minimum <= MAX_MONEY):
+            raise CalcError("debts", f"Line {i + 1}: the numbers are not possible.")
+        name = (parts[0] or f"Debt {i + 1}")[:40]
+        while name in {d["name"] for d in debts}:          # every debt needs its own name for the chart
+            name = name[:36] + f" {len(debts) + 1}"
+        debts.append({"name": name, "balance": bal, "rate": rate, "minimum": minimum})
+    if not debts:
+        raise CalcError("debts", "Write at least one debt.")
+    if len(debts) > 15:
+        raise CalcError("debts", "At most 15 debts.")
+    return debts
+
+
+def _payoff(debts, extra, method, max_months=600):
+    """Month by month: interest on every debt, the minimum on every debt, then the extra money (and the minimums of
+    debts already paid off - the "snowball") goes to the first debt in the chosen order."""
+    ds = [dict(d, paid_month=None) for d in debts]
+    budget = sum(d["minimum"] for d in ds) + extra
+    month, total_interest, total_paid = 0, 0.0, 0.0
+    rows = [{"year": 0, "month": 0, "paid": 0, "interest": 0, "balance": r2(sum(d["balance"] for d in ds)),   # the start
+             "debts": {d["name"]: r2(d["balance"]) for d in ds}}]
+    year = {"interest": 0.0, "paid": 0.0}
+    while any(d["balance"] > 0.005 for d in ds):
+        month += 1
+        if month > max_months:
+            raise CalcError("extra", "With these payments the debts are not paid off in 50 years. Pay more each month.")
+        for d in ds:
+            if d["balance"] > 0.005:
+                it = d["balance"] * d["rate"] / 1200
+                d["balance"] += it
+                total_interest += it
+                year["interest"] += it
+        money = budget
+        for d in ds:                                      # minimums first
+            if d["balance"] > 0.005:
+                pay = min(d["minimum"], d["balance"], money)
+                d["balance"] -= pay
+                money -= pay
+        key = (lambda d: (-d["rate"], d["balance"])) if method == "avalanche" else (lambda d: (d["balance"], -d["rate"]))
+        for d in sorted((d for d in ds if d["balance"] > 0.005), key=key):
+            if money <= 0:
+                break
+            pay = min(money, d["balance"])
+            d["balance"] -= pay
+            money -= pay
+        spent = budget - money
+        total_paid += spent
+        year["paid"] += spent
+        for d in ds:
+            if d["balance"] <= 0.005 and d["paid_month"] is None:
+                d["balance"], d["paid_month"] = 0.0, month
+        if month % 12 == 0 or all(d["balance"] <= 0.005 for d in ds):
+            rows.append({"year": (month - 1) // 12 + 1, "month": month, "paid": r2(year["paid"]), "interest": r2(year["interest"]),
+                         "balance": r2(sum(d["balance"] for d in ds)),
+                         "debts": {d["name"]: r2(d["balance"]) for d in ds}})
+            year = {"interest": 0.0, "paid": 0.0}
+    return month, total_interest, total_paid, ds, rows
+
+
+def debt_payoff(data):
+    debts = parse_debts(data.get("debts"))
+    extra = number(data, "extra", "Extra payment per month", 0, MAX_MONEY, default=0)
+    method = choice(data, "method", "Method", ("avalanche", "snowball"), "avalanche")
+    start = month_value(data, "start")
+    for d in debts:
+        if d["minimum"] <= d["balance"] * d["rate"] / 1200 and extra == 0:
+            raise CalcError("debts", f"{d['name']}: the minimum payment does not even cover the interest.")
+    months, interest, paid, ds, rows = _payoff(debts, extra, method)
+    other = "snowball" if method == "avalanche" else "avalanche"
+    o_months, o_interest, _, _, _ = _payoff(debts, extra, other)
+    try:
+        b_months, b_interest, _, _, _ = _payoff(debts, 0, method) if extra else (months, interest, 0, 0, 0)
+    except CalcError:
+        b_months, b_interest = None, None
+    order = sorted(({"name": d["name"], "month": d["paid_month"], "date": add_months(start, d["paid_month"] - 1).isoformat(),
+                     "balance": r2(first["balance"]), "rate": d["rate"]}
+                    for d, first in zip(ds, debts)), key=lambda r: r["month"])
+    return {
+        "summary": {
+            "payoff_months": months, "payoff_date": add_months(start, months - 1).isoformat(),
+            "total_interest": r2(interest), "total_paid": r2(paid),
+            "total_debt": r2(sum(d["balance"] for d in debts)),
+            "monthly_budget": r2(sum(d["minimum"] for d in debts) + extra),
+            "debt_count": len(debts), "method": method,
+            "other_method": {"method": other, "months": o_months, "total_interest": r2(o_interest)},
+            "interest_saved": None if b_interest is None else r2(b_interest - interest),
+            "months_saved": None if b_months is None else b_months - months,
+        },
+        "sentence": "With {monthly_budget} a month and the {method} order you are debt-free in {payoff_months} months and pay {total_interest} interest.",
+        "order": order,
+        "schedule": rows,
+    }
+
+
+def month_value(data, field):
+    raw = str(data.get(field) or "")
+    try:
+        y, m = (int(x) for x in raw.split("-")[:2])
+        return date(y, m, 1)
+    except ValueError:
+        return date.today().replace(day=1)
+
+
+# ------------------------------------------------------------------ 8. rent or buy (version 4)
+
+def rent_vs_buy(data):
+    price = number(data, "price", "Home price", 1, MAX_MONEY)
+    deposit_pct = number(data, "deposit_pct", "Deposit", 0, 100, default=20)
+    rate = number(data, "rate", "Loan interest rate", 0, 50) / 100
+    term = number(data, "term", "Loan period", 1, 40, integer=True)
+    rent = number(data, "rent", "Monthly rent", 0, MAX_MONEY)
+    rent_growth = number(data, "rent_growth", "Rent increase", 0, 50, default=0) / 100
+    price_growth = number(data, "price_growth", "Home value growth", -20, 50, default=0) / 100
+    invest = number(data, "invest_return", "Return on investments", 0, 50, default=0) / 100
+    owner_costs = number(data, "owner_costs", "Owner costs", 0, 20, default=0) / 100
+    buy_costs = number(data, "buy_costs", "Buying costs", 0, 30, default=0) / 100
+    sell_costs = number(data, "sell_costs", "Selling costs", 0, 30, default=0) / 100
+    horizon = number(data, "horizon", "Years you stay", 1, 50, integer=True)
+    loan = price * (1 - deposit_pct / 100)
+    pay = payment(loan, rate, term * 12)
+    mi, ri = rate / 12, (1 + invest) ** (1 / 12) - 1
+    balance, value, cur_rent = loan, price, rent
+    renter = price * deposit_pct / 100 + price * buy_costs      # the renter invests the money the buyer puts in
+    buyer_side = 0.0                                             # the buyer invests when owning costs less than renting
+    rows, breakeven, first_year_cost = [], None, 0.0
+    for m in range(1, horizon * 12 + 1):
+        interest = balance * mi
+        p = min(pay, balance + interest) if balance > 0.005 else 0.0
+        balance = max(0.0, balance + interest - p)
+        own_cost = p + value * owner_costs / 12
+        if m <= 12:
+            first_year_cost += own_cost
+        renter *= 1 + ri
+        buyer_side *= 1 + ri
+        diff = own_cost - cur_rent
+        if diff > 0:
+            renter += diff
+        else:
+            buyer_side += -diff
+        value *= (1 + price_growth) ** (1 / 12)
+        if m % 12 == 0:
+            y = m // 12
+            buy_worth = value * (1 - sell_costs) - balance + buyer_side
+            rows.append({"year": y, "home_value": r2(value), "loan_left": r2(balance), "buy_worth": r2(buy_worth),
+                         "rent_worth": r2(renter), "rent": r2(cur_rent), "difference": r2(buy_worth - renter)})
+            if breakeven is None and buy_worth >= renter:
+                breakeven = y
+            cur_rent *= 1 + rent_growth
+    last = rows[-1]
+    return {
+        "summary": {
+            "buy_worth": last["buy_worth"], "rent_worth": last["rent_worth"], "difference": r2(abs(last["difference"])),
+            "better": "buy" if last["difference"] >= 0 else "rent", "breakeven_year": breakeven,
+            "monthly_payment": r2(pay), "loan_amount": r2(loan), "first_year_cost": r2(first_year_cost),
+            "first_year_rent": r2(rent * 12), "home_value": last["home_value"], "horizon": horizon,
+        },
+        "sentence": "After {horizon} years buying leaves you {buy_worth} and renting {rent_worth}.",
+        "schedule": rows,
+    }
+
+
+# ------------------------------------------------------------------ 9. budget 50/30/20 (version 4)
+
+def budget(data):
+    income = number(data, "income", "Monthly take-home pay", 1, MAX_MONEY)
+    needs = number(data, "needs", "Needs", 0, MAX_MONEY, default=0)
+    wants = number(data, "wants", "Wants", 0, MAX_MONEY, default=0)
+    savings = number(data, "savings", "Savings and extra debt payments", 0, MAX_MONEY, default=0)
+    spent = needs + wants + savings
+    left = income - spent
+    rows = []
+    for key, label, amount, target in (("needs", "Needs", needs, 50), ("wants", "Wants", wants, 30),
+                                       ("savings", "Savings and debt", savings, 20)):
+        rows.append({"part": label, "amount": r2(amount), "share": r2(amount / income * 100), "target": target,
+                     "ideal": r2(income * target / 100), "difference": r2(amount - income * target / 100)})
+    if left < 0:
+        verdict = "over"
+    elif needs / income > 0.5:
+        verdict = "needs_high"
+    elif savings / income < 0.2:
+        verdict = "save_more"
+    else:
+        verdict = "good"
+    return {
+        "summary": {"income": r2(income), "needs_pct": rows[0]["share"], "wants_pct": rows[1]["share"],
+                    "savings_pct": rows[2]["share"], "left_over": r2(left), "spent": r2(spent),
+                    "ideal_needs": rows[0]["ideal"], "ideal_wants": rows[1]["ideal"], "ideal_savings": rows[2]["ideal"],
+                    "verdict": verdict, "savings_year": r2(savings * 12)},
+        "sentence": "Of {income} you spend {needs_pct} % on needs, {wants_pct} % on wants and save {savings_pct} %.",
+        "schedule": rows,
+    }
+
+
+# ------------------------------------------------------------------ 10. VAT / GST (version 4)
+
+def vat(data):
+    amount = number(data, "amount", "Amount", 0, MAX_MONEY)
+    rate = number(data, "rate", "VAT rate", 0, 100)
+    mode = choice(data, "mode", "Mode", ("add", "remove"), "add")
+    qty = number(data, "quantity", "Quantity", 1, 1e6, default=1, integer=True)
+    if mode == "add":
+        net = amount
+        tax = amount * rate / 100
+    else:
+        net = amount / (1 + rate / 100)
+        tax = amount - net
+    rows = [{"rate": r, "net": r2(net), "vat": r2(net * r / 100), "gross": r2(net * (1 + r / 100))}
+            for r in sorted({0, 5, 7.5, 16, 18, 20, 22, rate})]
+    return {
+        "summary": {"net_price": r2(net), "vat": r2(tax), "gross_price": r2(net + tax), "rate": rate, "mode": mode,
+                    "quantity": qty, "net_total": r2(net * qty), "vat_total": r2(tax * qty), "gross_total": r2((net + tax) * qty)},
+        "sentence": "Without VAT {net_price} + VAT {vat} = {gross_price}.",
+        "schedule": rows,
+    }
+
+
 CALCULATORS = {
     "investment": investment,
     "bond": bond,
@@ -412,13 +704,17 @@ CALCULATORS = {
     "savings-goal": savings_goal,
     "retirement": retirement,
     "inflation": inflation,
+    "debt-payoff": debt_payoff,
+    "rent-vs-buy": rent_vs_buy,
+    "budget": budget,
+    "vat": vat,
 }
 
 # the numbers that are better when they are smaller (used by compare())
 LOWER_IS_BETTER = {"monthly_payment", "monthly_total", "total_interest", "total_paid", "fee", "total_cost", "apr",
                    "interest_share", "payoff_months", "monthly_saving", "weekly_saving", "total_deposits", "months",
                    "tax", "gap", "extra_monthly", "loss", "loss_percent", "income_ratio"}
-COMPARABLE = ("investment", "bond", "loan", "savings-goal", "retirement")
+COMPARABLE = ("investment", "bond", "loan", "savings-goal", "retirement", "rent-vs-buy")
 
 
 def compare(kind, a, b):

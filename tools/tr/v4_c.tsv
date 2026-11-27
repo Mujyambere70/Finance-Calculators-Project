@@ -1,0 +1,92 @@
+# CalcWise version 4 - the back office (English <TAB> Russian <TAB> French)
+Past returns	Прошлая доходность	Rendements passés
+Translation review	Проверка переводов	Vérification des traductions
+Outbox	Исходящие	Boîte d'envoi
+Visitors	Посетители	Visiteurs
+Calculations	Расчёты	Calculs
+The last 30 days	Последние 30 дней	Les 30 derniers jours
+E-mails waiting · failed	Письма в очереди · с ошибкой	E-mails en attente · en échec
+Translations to check	Переводы на проверку	Traductions à vérifier
+Review	Проверить	Vérifier
+This week: {0} visitors, {1} calculations, {2} new accounts, {3} QR scans.	На этой неделе: посетителей {0}, расчётов {1}, новых аккаунтов {2}, сканирований QR {3}.	Cette semaine : {0} visiteurs, {1} calculs, {2} nouveaux comptes, {3} scans de QR.
+Shows the embed code under every calculator.	Показывает код для вставки под каждым калькулятором.	Affiche le code à intégrer sous chaque calculateur.
+Other websites can embed the calculators	Другие сайты могут встраивать калькуляторы	D'autres sites peuvent intégrer les calculateurs
+Translations by editors wait for an administrator	Переводы редакторов ждут администратора	Les traductions des rédacteurs attendent un administrateur
+Until approved, visitors see the English text.	Пока перевод не одобрен, посетители видят английский текст.	Tant qu'elle n'est pas approuvée, les visiteurs voient le texte anglais.
+Most developer API keys per account	Максимум ключей API на аккаунт	Nombre maximum de clés API par compte
+0 = developers cannot make keys.	0 = разработчики не могут создавать ключи.	0 = les développeurs ne peuvent pas créer de clés.
+Visitors can share a read-only link to a saved calculation	Посетители могут делиться ссылкой на сохранённый расчёт (только просмотр)	Les visiteurs peuvent partager un lien en lecture seule vers un calcul enregistré
+API calls a minute with a developer key	Запросов API в минуту с ключом разработчика	Appels API par minute avec une clé développeur
+Use the near-live free source (Coinbase) for rates	Использовать почти мгновенный бесплатный источник курсов (Coinbase)	Utiliser la source gratuite presque en direct (Coinbase) pour les taux
+Rates every few minutes without a paid key; checked against the daily sources.	Курсы каждые несколько минут без платного ключа; сверяются с ежедневными источниками.	Des taux toutes les quelques minutes sans clé payante ; vérifiés avec les sources quotidiennes.
+Times a failed e-mail is tried again	Сколько раз повторять неотправленное письмо	Nombre de nouveaux essais d'un e-mail en échec
+Waits 1, 5, 15, 60, 240 ... minutes between tries.	Ждёт 1, 5, 15, 60, 240 ... минут между попытками.	Attend 1, 5, 15, 60, 240 ... minutes entre les essais.
+Rate alerts can also go to Telegram	Оповещения о курсах могут приходить и в Telegram	Les alertes de taux peuvent aussi aller vers Telegram
+Needs the TELEGRAM_BOT_TOKEN secret.	Нужен секрет TELEGRAM_BOT_TOKEN.	Nécessite le secret TELEGRAM_BOT_TOKEN.
+Weekly report e-mail to the administrators	Еженедельный отчёт администраторам по e-mail	Rapport hebdomadaire par e-mail aux administrateurs
+Visitors, calculations, new accounts and e-mails of the week.	Посетители, расчёты, новые аккаунты и письма за неделю.	Visiteurs, calculs, nouveaux comptes et e-mails de la semaine.
+Dynamic QR codes (short address, change the target later, scan counts)	Динамические QR-коды (короткий адрес, смена цели позже, счёт сканирований)	QR codes dynamiques (adresse courte, cible modifiable plus tard, nombre de scans)
+E-mails and Telegram messages	Письма и сообщения Telegram	E-mails et messages Telegram
+Password links, rate alerts, answers to messages and the weekly report. They are sent in the background a few seconds after they are written; when the server does not answer they are tried again later. Test addresses (.example, .test …) are never sent to.	Ссылки для пароля, оповещения о курсах, ответы на сообщения и недельный отчёт. Они отправляются в фоне через несколько секунд после создания; если сервер не отвечает, попытка повторяется позже. На тестовые адреса (.example, .test …) письма никогда не отправляются.	Liens de mot de passe, alertes de taux, réponses aux messages et rapport hebdomadaire. Ils partent en arrière-plan quelques secondes après leur écriture ; si le serveur ne répond pas, un nouvel essai a lieu plus tard. Les adresses de test (.example, .test …) ne reçoivent jamais rien.
+Telegram bot is set	Бот Telegram настроен	Le bot Telegram est configuré
+No Telegram bot	Нет бота Telegram	Pas de bot Telegram
+Background work	Фоновая работа	Travail en arrière-plan
+Send what is waiting now	Отправить ожидающие сейчас	Envoyer maintenant ce qui attend
+Send the weekly report now	Отправить недельный отчёт сейчас	Envoyer le rapport hebdomadaire maintenant
+A failed message is tried {0} more times (after 1, 5, 15, 60, 240 … minutes). Change it on the Settings page.	Неотправленное сообщение повторяется ещё {0} раз (через 1, 5, 15, 60, 240 … минут). Это меняется на странице настроек.	Un message en échec est réessayé {0} fois de plus (après 1, 5, 15, 60, 240 … minutes). Modifiez-le sur la page Réglages.
+Tries	Попытки	Essais
+Try again now	Повторить сейчас	Réessayer maintenant
+Messages	Сообщения	Messages
+Tax-free benefits in kind (a period)	Необлагаемые натуральные льготы (за период)	Avantages en nature non imposés (par période)
+e.g. Kenya KES 5,000 a month	напр. Кения 5 000 KES в месяц	par ex. Kenya 5 000 KES par mois
+Rent relief, % of the rent	Льгота на аренду, % от аренды	Abattement sur le loyer, % du loyer
+e.g. Nigeria 20 %	напр. Нигерия 20 %	par ex. Nigeria 20 %
+Rent relief, at most (a period)	Льгота на аренду, не более (за период)	Abattement sur le loyer, au plus (par période)
+e.g. Nigeria NGN 500,000 a year	напр. Нигерия 500 000 NGN в год	par ex. Nigeria 500 000 NGN par an
+Own deductions allowed (1 = yes)	Свои вычеты разрешены (1 = да)	Déductions personnelles permises (1 = oui)
+e.g. India old regime: 80C, 80D, HRA ...	напр. старый режим Индии: 80C, 80D, HRA ...	par ex. ancien régime indien : 80C, 80D, HRA ...
+Own deductions, at most (a period)	Свои вычеты, не более (за период)	Déductions personnelles, au plus (par période)
+empty = no limit	пусто = без ограничения	vide = sans limite
+Surcharge (limit rate, ...)	Надбавка (граница ставка, ...)	Surtaxe (limite taux, ...)
+e.g. India: 5000000 10, 10000000 15, 20000000 25	напр. Индия: 5000000 10, 10000000 15, 20000000 25	par ex. Inde : 5000000 10, 10000000 15, 20000000 25
+Real yearly returns used by the "Real past years" choice of the investment calculator. Add a new year every January, or add a data set of another market (for example the Nairobi or Indian share index).	Реальная годовая доходность для варианта «Реальные прошлые годы» калькулятора инвестиций. Добавляйте новый год каждый январь или набор данных другого рынка (например, индекс акций Найроби или Индии).	Vrais rendements annuels utilisés par le choix « Vraies années passées » du calculateur d'investissement. Ajoutez une nouvelle année chaque janvier, ou un jeu de données d'un autre marché (par exemple l'indice boursier de Nairobi ou de l'Inde).
++ New data set	+ Новый набор данных	+ Nouveau jeu de données
+New data set	Новый набор данных	Nouveau jeu de données
+{0} years ({1}-{2})	{0} лет ({1}-{2})	{0} ans ({1}-{2})
+shown	показан	affiché
+hidden	скрыт	caché
+Source ↗	Источник ↗	Source ↗
+Total return in US dollars including dividends, from Aswath Damodaran (NYU Stern), January 2026.	Полная доходность в долларах США с дивидендами, данные Асвата Дамодарана (NYU Stern), январь 2026.	Rendement total en dollars US dividendes compris, d'Aswath Damodaran (NYU Stern), janvier 2026.
+Worked out by CalcWise: 0.6 x S&P 500 + 0.4 x 10-year bonds, put back to 60/40 every year.	Рассчитано CalcWise: 0,6 x S&P 500 + 0,4 x 10-летние облигации, каждый год возврат к 60/40.	Calculé par CalcWise : 0,6 x S&P 500 + 0,4 x obligations à 10 ans, remis à 60/40 chaque année.
+Total return of a 10-year US government bond, from Aswath Damodaran (NYU Stern).	Полная доходность 10-летней облигации правительства США, данные Асвата Дамодарана (NYU Stern).	Rendement total d'une obligation d'État américaine à 10 ans, d'Aswath Damodaran (NYU Stern).
+One line per year: the year and the total return in % (dividends included), e.g.	Одна строка на год: год и полная доходность в % (с дивидендами), например	Une ligne par année : l'année et le rendement total en % (dividendes compris), par ex.
+Code	Код	Code
+Name shown to visitors	Название для посетителей	Nom affiché aux visiteurs
+Source (https://…)	Источник (https://…)	Source (https://…)
+Yearly returns	Годовая доходность	Rendements annuels
+Visitors can choose it	Посетители могут его выбрать	Les visiteurs peuvent le choisir
+Save the data set	Сохранить набор данных	Enregistrer le jeu de données
+Delete this data set?	Удалить этот набор данных?	Supprimer ce jeu de données ?
+In numbers	В цифрах	En chiffres
+Years	Годы	Années
+Average year (arithmetic)	Средний год (арифметический)	Année moyenne (arithmétique)
+Growth per year (geometric)	Рост в год (геометрический)	Croissance par an (géométrique)
+Worst year	Худший год	Pire année
+Best year	Лучший год	Meilleure année
+Years with a loss	Годы с убытком	Années de perte
+{0} of {1}	{0} из {1}	{0} sur {1}
+Save the data set to see its numbers.	Сохраните набор данных, чтобы увидеть его цифры.	Enregistrez le jeu de données pour voir ses chiffres.
+At least 10 years. Each return is between -100 % and +1000 %.	Не менее 10 лет. Каждая доходность от -100 % до +1000 %.	Au moins 10 ans. Chaque rendement est entre -100 % et +1000 %.
+Use returns in one currency (the S&P 500 numbers are in US dollars).	Используйте доходность в одной валюте (числа S&P 500 - в долларах США).	Utilisez des rendements dans une seule monnaie (les chiffres du S&P 500 sont en dollars US).
+The geometric number is what the money really grew by per year.	Геометрическое число - это реальный рост денег за год.	Le chiffre géométrique est la vraie croissance de l'argent par an.
+Translations written by editors, and translations whose English text changed, wait here. Until you approve them, visitors see the English text. You can switch this off on the Settings page.	Здесь ждут переводы редакторов и переводы, у которых изменился английский текст. Пока вы их не одобрите, посетители видят английский текст. Это можно отключить на странице настроек.	Les traductions des rédacteurs, et celles dont le texte anglais a changé, attendent ici. Tant que vous ne les approuvez pas, les visiteurs voient le texte anglais. Vous pouvez désactiver cela sur la page Réglages.
+Where	Где	Où
+English	Английский	Anglais
+Translation	Перевод	Traduction
+Why	Почему	Pourquoi
+Choose	Выбрать	Choisir
+Approve the chosen	Одобрить выбранные	Approuver la sélection
+Reject (delete) the chosen	Отклонить (удалить) выбранные	Rejeter (supprimer) la sélection
+Delete the chosen translations?	Удалить выбранные переводы?	Supprimer les traductions choisies ?
+English changed	Изменён английский текст	Texte anglais modifié
+Nothing waits for a check. 🎉	Ничего не ждёт проверки. 🎉	Rien n'attend de vérification. 🎉

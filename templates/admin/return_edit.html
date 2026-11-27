@@ -1,0 +1,32 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ r.name if r else 'New data set' }}{% endblock %}
+{% block content %}
+<h1>{{ r.name if r else 'New data set' }}</h1>
+<p class="lead">One line per year: the year and the total return in % (dividends included), e.g. <code translate="no">2008 -36.55</code>.</p>
+<div class="adm-grid">
+<section class="card"><form method="post" class="stack">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="row2"><div><label for="rc">Code</label><input id="rc" name="code" class="inp" value="{{ form.code }}" maxlength="20" {{ 'readonly' if r }} required pattern="[a-z0-9-]{2,20}"></div>
+    <div><label for="rn">Name shown to visitors</label><input id="rn" name="name" class="inp" value="{{ form.name }}" maxlength="80" required></div></div>
+  <div><label for="rs">Source (https://…)</label><input id="rs" name="source" class="inp" value="{{ form.source }}"></div>
+  <div><label for="ro">Notes</label><textarea id="ro" name="notes" class="inp" rows="2">{{ form.notes }}</textarea></div>
+  <div><label for="rr">Yearly returns</label><textarea id="rr" name="returns" class="inp mono" rows="14" required>{{ form.returns }}</textarea></div>
+  <label class="check"><input type="checkbox" name="visible" value="1" {{ 'checked' if form.visible }}> Visitors can choose it</label>
+  <button class="btn btn-primary">Save the data set</button>
+</form>
+{% if r and r.code != 'sp500' %}<form method="post" data-confirm="Delete this data set?"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="delete"><button class="btn btn-danger-ghost sm">Delete</button></form>{% endif %}
+</section>
+<section class="card"><h2>In numbers</h2>
+  {% if stats %}<table class="list"><tbody>
+    <tr><td>Years</td><td>{{ stats.years }} ({{ stats.first }}-{{ stats.last }})</td></tr>
+    <tr><td>Average year (arithmetic)</td><td>{{ '%.2f'|format(stats.mean) }} %</td></tr>
+    <tr><td>Growth per year (geometric)</td><td>{{ '%.2f'|format(stats.geo) }} %</td></tr>
+    <tr><td>Worst year</td><td>{{ stats.worst[0] }}: {{ stats.worst[1] }} %</td></tr>
+    <tr><td>Best year</td><td>{{ stats.best[0] }}: {{ stats.best[1] }} %</td></tr>
+    <tr><td>Years with a loss</td><td>{{ stats.down }} of {{ stats.years }}</td></tr></tbody></table>
+  {% else %}<p class="muted">Save the data set to see its numbers.</p>{% endif %}
+  <ul class="bul small"><li>At least 10 years. Each return is between -100 % and +1000 %.</li>
+    <li>Use returns in one currency (the S&amp;P 500 numbers are in US dollars).</li>
+    <li>The geometric number is what the money really grew by per year.</li></ul>
+</section></div>
+{% endblock %}

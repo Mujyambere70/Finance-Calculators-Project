@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Dynamic QR code{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="calc-head"><span class="ch-icon">🔁</span>
+    <div><h1>Dynamic QR code: {{ item.name }}</h1><p class="muted">The code holds a short {{ CFG.site_name }} address. Print it once - you can change where it goes at any time, and see how often it is scanned.</p></div>
+    <a class="btn btn-light" href="{{ url_for('qr_page', category=item.category) }}">← QR codes</a>
+  </div>
+  <div class="shared-grid">
+    <section class="card">
+      <h2>Where the code goes</h2>
+      <form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div><label for="qt">Target address</label><input id="qt" name="target" type="url" value="{{ item.target or suggested }}" required maxlength="500" placeholder="https://"></div>
+        <button class="btn btn-primary">{{ 'Change the target' if item.short else 'Make it dynamic' }}</button></form>
+      {% if item.short %}<p class="small" style="margin-top:14px">Short address: <a href="{{ short_url }}" translate="no">{{ short_url }}</a></p>
+      <p><a class="btn btn-light sm" href="{{ url_for('qr_dynamic_file', qid=item.id, fmt='png') }}">⬇ PNG</a>
+         <a class="btn btn-light sm" href="{{ url_for('qr_dynamic_file', qid=item.id, fmt='svg') }}">⬇ SVG</a></p>{% endif %}
+    </section>
+    <section class="card">
+      {% if item.short %}
+        <div class="qr" style="max-width:240px">{{ svg|safe }}</div>
+        <h2 style="margin-top:12px">Scans: {{ item.scans }}</h2>
+        {% set top = (days.values()|list or [1])|max %}
+        {% for d, n in days.items() %}<div class="hbar"><span>{{ d }}</span><i style="width:{{ (n / top * 60)|round(1) }}%"></i>{{ n }}</div>
+        {% else %}<p class="muted small">No scans yet in the last 30 days.</p>{% endfor %}
+        <p class="small muted">Only the number of scans per day is kept - nothing about the person who scans.</p>
+      {% else %}<p class="muted">After you press "Make it dynamic" the new code and its scans appear here. The old printed code keeps working as before.</p>{% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

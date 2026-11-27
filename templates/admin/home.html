@@ -9,7 +9,20 @@
   <div class="kpi {{ 'warn' if NEW_MSGS }}"><small>New messages</small><b>{{ NEW_MSGS }}</b></div>
   <div class="kpi {{ 'good' if rates.ok and rates.age < 26 else 'bad' }}"><small>Exchange rates</small><b>{{ ('%.1f h old' % rates.age) if rates.ok else 'none' }}</b><em>{{ rates.source }}</em></div>
   <div class="kpi"><small>Pages · questions</small><b>{{ counts.pages }} · {{ counts.faqs }}</b></div>
+  <div class="kpi {{ 'bad' if mail.get('failed') else ('warn' if mail.get('retry') else '') }}"><small>E-mails waiting · failed</small><b>{{ mail.get('queued', 0) + mail.get('retry', 0) }} · {{ mail.get('failed', 0) }}</b>{% if STAFF.role == 'admin' %}<em><a href="{{ url_for('admin_outbox') }}">Outbox</a></em>{% endif %}</div>
+  {% if REVIEW %}<div class="kpi warn"><small>Translations to check</small><b>{{ REVIEW }}</b><em><a href="{{ url_for('admin_review') }}">Review</a></em></div>{% endif %}
 </div>
+<section class="card"><div class="card-head"><h2>The last 30 days</h2>
+  <div class="legend"><span><i style="background:var(--accent)"></i>Calculations</span><span><i class="ln" style="background:#0f172a"></i>Visitors</span></div></div>
+  {% set top = ([chart.calcs|max, chart.visitors|max, 1]|max) %}
+  <svg viewBox="0 0 720 220" class="adm-chart" role="img" aria-label="Calculations and visitors in the last 30 days">
+    {% for k in range(5) %}<line x1="40" x2="712" y1="{{ 10 + 180 * k / 4 }}" y2="{{ 10 + 180 * k / 4 }}" class="grid"/><text x="34" y="{{ 14 + 180 * k / 4 }}" class="axis" text-anchor="end">{{ (top * (4 - k) / 4)|round|int }}</text>{% endfor %}
+    {% for n in chart.calcs %}<rect x="{{ 44 + loop.index0 * 22.4 }}" y="{{ 190 - 180 * n / top }}" width="15" height="{{ 180 * n / top }}" rx="3" fill="var(--accent)"><title>{{ chart.days[loop.index0] }}: {{ n }}</title></rect>{% endfor %}
+    <polyline fill="none" stroke="#0f172a" stroke-width="2" stroke-dasharray="5 4" points="{% for n in chart.visitors %}{{ 51.5 + loop.index0 * 22.4 }},{{ 190 - 180 * n / top }} {% endfor %}"/>
+    {% for d in chart.days %}{% if loop.index0 % 5 == 0 %}<text x="{{ 51.5 + loop.index0 * 22.4 }}" y="210" class="axis" text-anchor="middle">{{ d[5:] }}</text>{% endif %}{% endfor %}
+  </svg>
+  <p class="small muted">This week: {{ week.visitors }} visitors, {{ week.calculations }} calculations, {{ week.new_users }} new accounts, {{ week.qr_scans }} QR scans.</p>
+</section>
 <div class="adm-grid">
   <section class="card"><div class="card-head"><h2>Most used (30 days)</h2><a href="{{ url_for('admin_usage') }}">All numbers</a></div>
     {% set top = (use.by_kind.values()|list or [1])|max %}

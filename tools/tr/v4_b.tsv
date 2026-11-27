@@ -179,3 +179,7 @@ Need more? Make a free developer key in	Нужно больше? Создайт�
 : {0} calls a minute.	: {0} запросов в минуту.	 : {0} appels par minute.
 My account	Мой аккаунт	Mon compte
 and send it in the header	и передавайте его в заголовке	et envoyez-la dans l'en-tête
+With {monthly_budget} a month and the {method} order you are debt-free in {payoff_months} months and pay {total_interest} interest.	При {monthly_budget} в месяц и порядке «{method}» вы избавитесь от долгов через {payoff_months} мес. и заплатите {total_interest} процентов.	Avec {monthly_budget} par mois et l'ordre « {method} », vous êtes libre de dettes dans {payoff_months} mois et payez {total_interest} d'intérêts.
+After {horizon} years buying leaves you {buy_worth} and renting {rent_worth}.	Через {horizon} лет покупка оставит вам {buy_worth}, а аренда - {rent_worth}.	Après {horizon} ans, acheter vous laisse {buy_worth} et louer {rent_worth}.
+Of {income} you spend {needs_pct} % on needs, {wants_pct} % on wants and save {savings_pct} %.	Из {income} вы тратите {needs_pct} % на нужды, {wants_pct} % на желания и сберегаете {savings_pct} %.	Sur {income}, vous dépensez {needs_pct} % pour les besoins, {wants_pct} % pour les envies et épargnez {savings_pct} %.
+Without VAT {net_price} + VAT {vat} = {gross_price}.	Без НДС {net_price} + НДС {vat} = {gross_price}.	HT {net_price} + TVA {vat} = {gross_price}.

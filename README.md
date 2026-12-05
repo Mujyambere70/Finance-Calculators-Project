@@ -86,6 +86,10 @@ registrations, redirect `https://calcwise.fly.dev/auth/microsoft/callback`, `MIC
 | ![Telegram and API keys](screenshots/v4/account_tg_keys.jpg) | ![Embedded on another website](screenshots/v4/embed.jpg) |
 | ![Back office dashboard](screenshots/v4/admin_dashboard.jpg) | ![Translation review](screenshots/v4/admin_review.jpg) |
 | ![Past returns editor](screenshots/v4/admin_returns.jpg) | ![E-mails and Telegram outbox](screenshots/v4/admin_outbox.jpg) |
+| ![Sign in with Google, Microsoft, Apple, Facebook, Yandex or GitHub](screenshots/v4/login_sso.jpg) | ![First sign-in: almost done](screenshots/v4/auth_complete.jpg) |
+| ![Sign-in methods on the account page](screenshots/v4/account_signin.jpg) | ![Sign-in methods in the back office](screenshots/v4/admin_user_logins.jpg) |
+| ![Loan worked out with no internet](screenshots/v4/offline_loan.jpg) | ![Debt planner offline, in Russian](screenshots/v4/offline_debt_ru.jpg) |
+| ![The no-internet page](screenshots/v4/offline_page.jpg) | ![Offline answer on a phone](screenshots/v4/offline_phone.jpg) |
 
 All people, shops and e-mails in the screenshots are fictional.
 

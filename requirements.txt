@@ -2,6 +2,7 @@ Flask>=3.0
 gunicorn>=22.0            # web server online (Fly.io); not needed on Windows
 psycopg[binary]>=3.2      # PostgreSQL / Neon when DATABASE_URL is set
 phonenumbers>=8.13        # exact phone-number rules for every country
+cryptography>=42.0       # checks the signed ID tokens from Google, Microsoft and Apple (sign-in, 1.4)
 segno>=1.6                # QR codes made on the server
 reportlab>=4.2            # PDF reports
 Babel>=2.14               # money formats in the PDF reports

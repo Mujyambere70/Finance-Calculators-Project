@@ -10,11 +10,11 @@ Sources (free, no API key):
 Both are used together: source 2 fills the currencies that source 1 does not have (e.g. Bitcoin),
 source 1 wins where both have a rate. If one source is down, the other is enough.
 
-Version 2 - an optional paid source: when the environment variable OXR_APP_ID holds a key of
+Version 1.2 - an optional paid source: when the environment variable OXR_APP_ID holds a key of
   3. Open Exchange Rates  https://openexchangerates.org/api/latest.json   (updated every hour)
 its rates win over the free ones, so the converter can show hourly rates. Without the key nothing changes.
 
-Version 4 - two more free sources, no key needed:
+Version 1.4 - two more free sources, no key needed:
   4. Coinbase exchange rates  https://api.coinbase.com/v2/exchange-rates?currency=USD   (near-live, every few minutes)
      Used on top of the daily sources when the administrator switches "live rates" on. A Coinbase rate that is more
      than 15 % away from the daily rate is ignored (protection against a wrong number).
@@ -83,8 +83,8 @@ class RateService:
         self.db = db if isinstance(db, Database) else Database(db)
         self.fetch, self.ttl = fetch, ttl
         self.paid_key = paid_key if paid_key is not None else os.environ.get("OXR_APP_ID", "")
-        self.on_new_rates = None                     # called with the new rates (rate alerts, version 2)
-        self.live = False                            # version 4: near-live Coinbase rates on top of the daily ones
+        self.on_new_rates = None                     # called with the new rates (rate alerts, version 1.2)
+        self.live = False                            # version 1.4: near-live Coinbase rates on top of the daily ones
         self.lock = threading.Lock()
         with self.db.connect() as con:
             con.execute("CREATE TABLE IF NOT EXISTS fx_cache (key TEXT PRIMARY KEY, data TEXT NOT NULL, fetched_at REAL NOT NULL)")
@@ -162,7 +162,7 @@ class RateService:
             updated, next_update = er_time, er_next
         except Exception as e:
             errors.append(f"ExchangeRate-API: {e}")
-        if not rates:                               # version 4: both daily sources are down - try the ECB rates
+        if not rates:                               # version 1.4: both daily sources are down - try the ECB rates
             try:
                 ff, ff_date = self._from_frankfurter()
                 rates.update(ff)
@@ -170,7 +170,7 @@ class RateService:
                 updated = datetime.strptime(ff_date, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp() if ff_date else time.time()
             except Exception as e:
                 errors.append(f"Frankfurter: {e}")
-        if self.live and rates:                     # version 4: near-live rates, checked against the daily ones
+        if self.live and rates:                     # version 1.4: near-live rates, checked against the daily ones
             try:
                 cb = self._from_coinbase()
                 used = 0

@@ -1,8 +1,8 @@
 """
-mailer.py - e-mails of CalcWise: password-reset links, rate alerts, answers to messages and (version 4) the weekly
+mailer.py - e-mails of CalcWise: password-reset links, rate alerts, answers to messages and (version 1.4) the weekly
 report for the administrators.
 
-Version 4: nobody waits for the mail server any more. send() only writes the e-mail to the table `outbox` with the
+Version 1.4: nobody waits for the mail server any more. send() only writes the e-mail to the table `outbox` with the
 status "queued" and returns at once; the background worker in jobs.py sends it a moment later and, if the mail
 server does not answer, tries again later (1, 5, 15, 60, 240 minutes ...). Only after the last try is the e-mail
 marked "failed". The staff can see every e-mail in the back office and send it again.

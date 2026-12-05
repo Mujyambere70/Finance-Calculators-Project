@@ -1,14 +1,22 @@
-/* CalcWise service worker (version 4).
+/* CalcWise service worker (version 1.4).
    Static files: from the cache first. Pages: from the network, the cache when offline, and the /offline page when a
-   page was never opened before. The cache name changes with every version, so old files are removed. */
-const CACHE = 'calcwise-v4';
-const V = '?v=4.0';
+   page was never opened before. The cache name changes with every version, so old files are removed.
+   Version 1.4: the ten calculators that work without internet (static/offline_calc.js) are kept at install, so they
+   open and calculate in the bus, on a plane or in a village without network, even if they were never opened. */
+const CACHE = 'calcwise-1.4';
+const V = '?v=1.4';
+const CALCS = ['/calculator/investment', '/calculator/bond', '/calculator/loan', '/calculator/savings-goal',
+  '/calculator/retirement', '/calculator/inflation', '/calculator/debt-payoff', '/calculator/rent-vs-buy',
+  '/calculator/budget', '/calculator/vat'];
 const SHELL = ['/', '/offline', '/static/style.css' + V, '/static/app.js' + V, '/static/theme.js' + V, '/static/pwa.js' + V,
-  '/static/conv.js' + V, '/static/sci.js' + V, '/static/gen.js' + V, '/static/compare.js' + V,
+  '/static/offline_calc.js' + V, '/static/conv.js' + V, '/static/sci.js' + V, '/static/gen.js' + V, '/static/compare.js' + V,
   '/static/img/logo.png' + V, '/static/img/favicon.png' + V];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)
+    // a calculator page that cannot be fetched now must not stop the install; it is kept when it is opened later
+    .then(() => Promise.all(CALCS.map(u => c.add(u).catch(() => null)))))
+    .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
@@ -18,7 +26,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/')
       || url.pathname.startsWith('/admin') || url.pathname.startsWith('/account') || url.pathname.startsWith('/q/')
-      || url.pathname.startsWith('/embed/')) return;
+      || url.pathname.startsWith('/embed/') || url.pathname.startsWith('/auth/')) return;
   if (url.pathname.startsWith('/static/')) {
     e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(r => {
       if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
@@ -26,10 +34,11 @@ self.addEventListener('fetch', e => {
     })));
     return;
   }
+  const keep = url.pathname.startsWith('/i18n/');           // the translations of the calculators (JavaScript)
   e.respondWith(fetch(e.request).then(r => {
-    if (r.ok && r.headers.get('content-type')?.includes('text/html')) {
+    if (r.ok && (keep || r.headers.get('content-type')?.includes('text/html'))) {
       const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy));
     }
     return r;
-  }).catch(() => caches.match(e.request).then(hit => hit || caches.match('/offline'))));
+  }).catch(() => caches.match(e.request, { ignoreSearch: keep }).then(hit => hit || (keep ? new Response('window.I18N={};', { headers: { 'Content-Type': 'application/javascript' } }) : caches.match('/offline')))));
 });

@@ -1,5 +1,5 @@
 """
-return_data.py - real yearly returns for the "Real past years" model of the investment calculator (version 4).
+return_data.py - real yearly returns for the "Real past years" model of the investment calculator (version 1.4).
 
 Source: Aswath Damodaran, "Historical Returns on Stocks, Bonds and Bills: 1928-2025", NYU Stern School of Business,
 https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html (updated January 2026).

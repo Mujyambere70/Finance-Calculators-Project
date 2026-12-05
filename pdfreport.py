@@ -1,7 +1,7 @@
 """
-pdfreport.py - a calculation as a PDF report (version 2).
+pdfreport.py - a calculation as a PDF report (version 1.2).
 
-Version 1 used the browser's "Print / PDF". Now the server makes a real A4 PDF with reportlab:
+Version 1.1 used the browser's "Print / PDF". Now the server makes a real A4 PDF with reportlab:
 the inputs, the main numbers, the explanation and the schedule (yearly when it is long), in the chosen
 currency and language. DejaVu fonts are included, so Russian and French letters print correctly.
 """
@@ -33,7 +33,7 @@ SCHEDULE_COLS = {
     "retirement": [("age", "Age", "n"), ("phase", "Phase", "t"), ("balance", "Savings at year end", "m")],
     "inflation": [("year", "Year", "n"), ("price", "Price", "m"), ("buys", "What the money buys", "m")],
     "tax": [("from", "Band from", "m"), ("to", "Band to", "m"), ("rate", "Rate %", "n"), ("taxed", "Taxed", "m"), ("tax", "Tax", "m")],
-    # version 4
+    # version 1.4
     "debt-payoff": [("year", "Year", "n"), ("paid", "Paid", "m"), ("interest", "Interest", "m"), ("balance", "Debt left", "m")],
     "rent-vs-buy": [("year", "Year", "n"), ("home_value", "Home value", "m"), ("loan_left", "Loan left", "m"),
                     ("buy_worth", "If you buy", "m"), ("rent_worth", "If you rent", "m")],
@@ -98,7 +98,7 @@ def calc_pdf(kind, calc, inputs, result, currency, lang="en", site="CalcWise", f
     def footer(page):
         pdf.setFillColor(colors.HexColor("#64748b"))
         pdf.setFont("DejaVu", 7.5)
-        pdf.drawString(18 * mm, 10 * mm, T(foot)[:150])                     # the text of the Settings page (version 3)
+        pdf.drawString(18 * mm, 10 * mm, T(foot)[:150])                     # the text of the Settings page (version 1.3)
         pdf.drawRightString(W - 18 * mm, 10 * mm, f"{page}")
 
     page = 1
@@ -122,7 +122,7 @@ def calc_pdf(kind, calc, inputs, result, currency, lang="en", site="CalcWise", f
             v = f"{v} %"
         elif f.get("options"):
             v = T(dict(f["options"]).get(v, v))
-        elif f.get("type") == "textarea":                     # version 4: the debts, one line each
+        elif f.get("type") == "textarea":                     # version 1.4: the debts, one line each
             pdf.setFillColor(colors.HexColor("#475569"))
             pdf.drawString(18 * mm, y, T(f["label"]))
             pdf.setFillColor(colors.HexColor("#0f172a"))

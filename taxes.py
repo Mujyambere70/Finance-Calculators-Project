@@ -1,5 +1,5 @@
 """
-taxes.py - income tax calculators for Rwanda, Russia, Kenya, Uganda, India, Tanzania and Nigeria (versions 2-4).
+taxes.py - income tax calculators for Rwanda, Russia, Kenya, Uganda, India, Tanzania and Nigeria (versions 1.2-4).
 
 The tax tables are NOT written in the code: they live in the database (table tax_tables) and the site
 editor changes them in the back office when the law changes. This file only does the maths:
@@ -11,7 +11,7 @@ editor changes them in the back office when the law changes. This file only does
 Example (Rwanda, monthly bands 0 % to 60,000, 10 % to 100,000, 20 % to 200,000, 30 % above):
     gross 300,000 -> 0 + 40,000 x 10 % + 100,000 x 20 % + 100,000 x 30 % = 54,000 PAYE
 
-Version 4 adds:
+Version 1.4 adds:
     allowances      cash allowances (taxed, but no pension is paid on them)
     benefits        benefits in kind such as a car or housing; the part above "benefits_free" is taxed
     rent relief     Nigeria: 20 % of the rent paid, at most NGN 500,000 a year
@@ -82,10 +82,10 @@ def _tax_on(taxable, table):
 def _one(gross, table, per_year, extra_in=None):
     """Everything for one gross amount. per_year = how many tax periods the amount covers in a year (12 or 1).
 
-    Version 3 adds the rules of more countries:
+    Version 1.3 adds the rules of more countries:
       contributions [name, employee %, employer %, highest amount a table period, taken off before tax]
       rules: relief (off the tax), deduction (off the income), rebate_limit + marginal_relief, cess % (on the tax)
-    Version 4: allowances, benefits in kind, rent relief, own deductions and the surcharge (see the top of the file).
+    Version 1.4: allowances, benefits in kind, rent relief, own deductions and the surcharge (see the top of the file).
     """
     rules = table.get("rules") or {}
     x = extra_in or {}
@@ -139,7 +139,7 @@ def _one(gross, table, per_year, extra_in=None):
 
 def income_tax(data, table):
     """data: amount, amount_type (gross / net), period (month / year);
-    version 4 (all optional): allowances, benefits, rent, own_deductions - in the same period as the salary."""
+    version 1.4 (all optional): allowances, benefits, rent, own_deductions - in the same period as the salary."""
     amount = number(data, "amount", "Salary", 0, MAX)
     kind = choice(data, "amount_type", "Amount type", ("gross", "net"), "gross")
     period = choice(data, "period", "Period", ("month", "year"), table["period"])

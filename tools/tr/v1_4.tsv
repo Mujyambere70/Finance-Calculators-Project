@@ -1,0 +1,56 @@
+# CalcWise version 1.4 - sign-in with Google & co, calculators without internet (English <TAB> Russian <TAB> French)
+Continue with	Продолжить с	Continuer avec
+We get only your name and e-mail address from the account you choose. We never see its password.	Мы получаем только ваше имя и e-mail из выбранного аккаунта. Его пароль мы никогда не видим.	Nous recevons seulement votre nom et votre e-mail du compte choisi. Nous ne voyons jamais son mot de passe.
+or	или	ou
+These calculators work without internet: the maths runs on your phone or computer and gives the same answer as online.	Эти калькуляторы работают без интернета: расчёт идёт на вашем телефоне или компьютере и даёт тот же ответ, что и онлайн.	Ces calculateurs marchent sans internet : le calcul se fait sur votre téléphone ou ordinateur et donne la même réponse qu'en ligne.
+Home loan (bond)	Ипотека	Prêt immobilier
+Personal / car loan	Потребительский / автокредит	Prêt personnel / auto
+Budget 50/30/20	Бюджет 50/30/20	Budget 50/30/20
+VAT / GST	НДС / GST	TVA / GST
+Salary tax, live exchange rates, saving, PDF reports and the range of outcomes need the internet. Pages you opened before open again; your saved calculations are safe.	Налог на зарплату, живые курсы валют, сохранение, отчёты PDF и диапазон результатов требуют интернета. Страницы, которые вы уже открывали, откроются снова; ваши сохранённые расчёты в безопасности.	L'impôt sur le salaire, les taux en direct, l'enregistrement, les rapports PDF et la fourchette de résultats ont besoin d'internet. Les pages déjà ouvertes s'ouvrent à nouveau ; vos calculs enregistrés sont en sécurité.
+Version 1.4 sends e-mails in the background with retries, adds rate alerts in Telegram, tax for Tanzania and Nigeria, India's old regime and surcharge, real past returns for investments, debt payoff, rent or buy, budget and VAT calculators, dynamic QR codes, share links, embeddable calculators, developer API keys and dark mode. It also adds sign-in with Google, Microsoft, Apple, Facebook, Yandex or GitHub, and ten calculators that work without internet.	Версия 1.4 отправляет письма в фоне с повторными попытками, добавляет оповещения о курсах в Telegram, налоги Танзании и Нигерии, старый режим и надбавку Индии, реальную прошлую доходность для инвестиций, калькуляторы погашения долгов, «снимать или покупать», бюджета и НДС, динамические QR-коды, ссылки для общего доступа, калькуляторы для встраивания, API-ключи для разработчиков и тёмную тему. Ещё она добавляет вход через Google, Microsoft, Apple, Facebook, Яндекс или GitHub и десять калькуляторов, которые работают без интернета.	La version 1.4 envoie les e-mails en arrière-plan avec de nouveaux essais, ajoute les alertes de taux dans Telegram, l'impôt de la Tanzanie et du Nigeria, l'ancien régime et la surtaxe de l'Inde, les vrais rendements passés pour les placements, les calculateurs de remboursement des dettes, louer ou acheter, budget et TVA, les codes QR dynamiques, les liens de partage, les calculateurs à intégrer, les clés API pour développeurs et le mode sombre. Elle ajoute aussi la connexion avec Google, Microsoft, Apple, Facebook, Yandex ou GitHub, et dix calculateurs qui marchent sans internet.
+Almost done	Почти готово	Presque fini
+says that you are	сообщает, что вы —	indique que vous êtes
+. Check your name and language, and your free CalcWise account is ready. You will not need a password: next time just press "Continue with	. Проверьте имя и язык, и ваш бесплатный аккаунт CalcWise готов. Пароль не нужен: в следующий раз просто нажмите «Продолжить с	. Vérifiez votre nom et votre langue, et votre compte CalcWise gratuit est prêt. Pas besoin de mot de passe : la prochaine fois, appuyez simplement sur « Continuer avec
+I have read the	Я прочитал(а)	J'ai lu la
+Calculations you saved in this browser move into the account. Not you?	Расчёты, сохранённые в этом браузере, перейдут в аккаунт. Это не вы?	Les calculs enregistrés dans ce navigateur passent dans le compte. Ce n'est pas vous ?
+Start again	Начать заново	Recommencer
+Sign-in methods	Способы входа	Moyens de connexion
+You sign in only with the accounts below.	Вы входите только через аккаунты ниже.	Vous vous connectez seulement avec les comptes ci-dessous.
+last used	последний вход	dernière utilisation
+Remove	Удалить	Retirer
+Link another account, then you can sign in with it too:	Привяжите ещё один аккаунт, чтобы входить и через него:	Liez un autre compte pour pouvoir aussi vous connecter avec lui :
+Link	Привязать	Lier
+No password	Без пароля	Sans mot de passe
+Choose a password	Выберите пароль	Choisissez un mot de passe
+Optional. With a password you can also sign in with your e-mail, for example when	Необязательно. С паролем вы сможете входить и по e-mail, например когда	Facultatif. Avec un mot de passe, vous pouvez aussi vous connecter avec votre e-mail, par exemple quand
+is not available.	недоступен.	n'est pas disponible.
+Save the password	Сохранить пароль	Enregistrer le mot de passe
+E-mail and password	E-mail и пароль	E-mail et mot de passe
+Type your e-mail to confirm	Введите свой e-mail для подтверждения	Tapez votre e-mail pour confirmer
+Type your e-mail to switch it off	Введите свой e-mail, чтобы выключить	Tapez votre e-mail pour la désactiver
+· Own password:	· Свой пароль:	· Mot de passe propre :
+no	нет	non
+yes	да	oui
+Signs in with:	Входит через:	Se connecte avec :
+e-mail and password only	только e-mail и пароль	seulement e-mail et mot de passe
+No internet: the answer was worked out on this device.	Нет интернета: ответ посчитан на этом устройстве.	Pas d'internet : la réponse a été calculée sur cet appareil.
+This way of signing in is not switched on.	Этот способ входа не включён.	Ce moyen de connexion n'est pas activé.
+The sign-in service cannot be reached right now. Please try again.	Сервис входа сейчас недоступен. Попробуйте ещё раз.	Le service de connexion est injoignable pour le moment. Réessayez.
+This {0} account is already used by another CalcWise account.	Этот аккаунт {0} уже привязан к другому аккаунту CalcWise.	Ce compte {0} est déjà utilisé par un autre compte CalcWise.
+Please start the sign-in again.	Начните вход заново.	Recommencez la connexion.
+{0} did not give an e-mail address. Please make the account with your e-mail.	{0} не передал адрес e-mail. Создайте аккаунт со своим e-mail.	{0} n'a pas donné d'adresse e-mail. Créez le compte avec votre e-mail.
+Please write your name.	Напишите своё имя.	Écrivez votre nom.
+An account with this e-mail already exists. Please sign in with your password, then link {0} under My account.	Аккаунт с этим e-mail уже есть. Войдите с паролем, затем привяжите {0} в разделе «Мой аккаунт».	Un compte avec cet e-mail existe déjà. Connectez-vous avec votre mot de passe, puis liez {0} dans Mon compte.
+This sign-in method is not yours.	Этот способ входа вам не принадлежит.	Ce moyen de connexion n'est pas à vous.
+Choose a password first, so you can still sign in.	Сначала выберите пароль, чтобы вы могли входить.	Choisissez d'abord un mot de passe, pour pouvoir encore vous connecter.
+Your account already has a password. Use Change the password.	У аккаунта уже есть пароль. Используйте «Сменить пароль».	Votre compte a déjà un mot de passe. Utilisez Changer le mot de passe.
+The two passwords are not the same.	Два пароля не совпадают.	Les deux mots de passe ne sont pas identiques.
+{0} is linked. You can now sign in with it.	{0} привязан. Теперь вы можете входить через него.	{0} est lié. Vous pouvez maintenant vous connecter avec.
+{0} is now linked to your account (the e-mail is the same).	{0} теперь привязан к вашему аккаунту (e-mail тот же).	{0} est maintenant lié à votre compte (le même e-mail).
+Please accept the privacy page to make an account.	Чтобы создать аккаунт, примите условия конфиденциальности.	Acceptez la page de confidentialité pour créer un compte.
+The sign-in method was removed.	Способ входа удалён.	Le moyen de connexion a été retiré.
+Your password is saved. You can now also sign in with your e-mail.	Пароль сохранён. Теперь вы можете входить и по e-mail.	Votre mot de passe est enregistré. Vous pouvez aussi vous connecter avec votre e-mail.
+{0} was linked to your CalcWise account	{0} привязан к вашему аккаунту CalcWise	{0} a été lié à votre compte CalcWise
+You can now sign in with {0}. If this was not you, open My account, remove {0} under Sign-in methods and change your password.	Теперь вы можете входить через {0}. Если это были не вы, откройте «Мой аккаунт», удалите {0} в «Способах входа» и смените пароль.	Vous pouvez maintenant vous connecter avec {0}. Si ce n'était pas vous, ouvrez Mon compte, retirez {0} dans Moyens de connexion et changez votre mot de passe.
+Real past years need the internet. Choose another kind of ups and downs.	Реальные прошлые годы требуют интернета. Выберите другой вид колебаний.	Les vraies années passées ont besoin d'internet. Choisissez un autre type de hausses et de baisses.

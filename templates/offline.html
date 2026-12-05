@@ -1,10 +1,22 @@
 {% extends "base.html" %}
 {% block title %}No internet{% endblock %}
 {% block content %}
-<div class="wrap"><div class="card empty" style="max-width:640px;margin:40px auto">
+<div class="wrap"><div class="card empty" style="max-width:680px;margin:40px auto">
   <h1>📡 No internet connection</h1>
-  <p class="muted" style="margin:10px 0">The calculators need the internet to work out the results. Pages you opened before are kept in the app and open again;
-    your saved calculations are safe. Try again when you are back online.</p>
+  <p class="muted" style="margin:10px 0">These calculators work without internet: the maths runs on your phone or computer and gives the same answer as online.</p>
+  <ul class="offline-list">
+    <li><a href="{{ url_for('calculator', kind='investment') }}">Investment</a></li>
+    <li><a href="{{ url_for('calculator', kind='bond') }}">Home loan (bond)</a></li>
+    <li><a href="{{ url_for('calculator', kind='loan') }}">Personal / car loan</a></li>
+    <li><a href="{{ url_for('calculator', kind='savings-goal') }}">Savings goal</a></li>
+    <li><a href="{{ url_for('calculator', kind='retirement') }}">Retirement</a></li>
+    <li><a href="{{ url_for('calculator', kind='inflation') }}">Inflation</a></li>
+    <li><a href="{{ url_for('calculator', kind='debt-payoff') }}">Debt payoff</a></li>
+    <li><a href="{{ url_for('calculator', kind='rent-vs-buy') }}">Rent or buy</a></li>
+    <li><a href="{{ url_for('calculator', kind='budget') }}">Budget 50/30/20</a></li>
+    <li><a href="{{ url_for('calculator', kind='vat') }}">VAT / GST</a></li>
+  </ul>
+  <p class="muted small" style="margin:10px 0">Salary tax, live exchange rates, saving, PDF reports and the range of outcomes need the internet. Pages you opened before open again; your saved calculations are safe.</p>
   <p><a class="btn btn-primary" href="{{ url_for('index') }}">Try again</a></p>
 </div></div>
 {% endblock %}

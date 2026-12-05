@@ -1,5 +1,5 @@
 """
-tools/a11y_check.py - accessibility audit of CalcWise with axe-core (version 3).
+tools/a11y_check.py - accessibility audit of CalcWise with axe-core (version 1.3).
 
     npm pack axe-core@4.10.2 && tar xzf axe-core-4.10.2.tgz         (once, outside the project)
     python tools/a11y_check.py path/to/package/axe.min.js [report.json]
@@ -21,6 +21,9 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 os.chdir(HERE)
 os.environ.pop("DATABASE_URL", None)
+# version 1.4: fake provider keys, so the sign-in buttons are checked too
+os.environ.update(GOOGLE_CLIENT_ID="check", GOOGLE_CLIENT_SECRET="check", MICROSOFT_CLIENT_ID="check",
+                  MICROSOFT_CLIENT_SECRET="check", APPLE_CLIENT_ID="", GITHUB_CLIENT_ID="check", GITHUB_CLIENT_SECRET="check")
 logging.disable(logging.CRITICAL)
 
 PAGES = [("guest", u) for u in ("/", "/calculator/investment", "/calculator/bond", "/calculator/loan",

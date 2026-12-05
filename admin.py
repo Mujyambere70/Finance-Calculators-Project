@@ -1,5 +1,5 @@
 """
-admin.py - the back office of CalcWise (new in version 2): the staff manage the website without code.
+admin.py - the back office of CalcWise (new in version 1.2): the staff manage the website without code.
 
 Two roles:
   editor  - website texts, pages, FAQ, notices, calculator labels / help / default values / titles,
@@ -8,7 +8,7 @@ Two roles:
   admin   - everything above, plus visitor accounts, staff, site settings, e-mails, saved data, backups,
             the audit log and server errors
 
-Version 3: the administrator can change everything, also his own details (name, e-mail, phone, job title,
+Version 1.3: the administrator can change everything, also his own details (name, e-mail, phone, job title,
 language, photo, notes), every visitor account (details, password, 2-step, sign-out, delete, their saved
 calculations, alerts and QR codes), the site settings (name, logo, colour, languages, limits, maintenance),
 the words of the interface in Russian and French, and the QR categories.
@@ -67,7 +67,7 @@ def register(app, store, acc, fx, calcs):
         return me()["email"]
 
     def editor():
-        """Version 4: translations written by an editor (not an administrator) wait for a check."""
+        """Version 1.4: translations written by an editor (not an administrator) wait for a check."""
         return (me() or {}).get("role") != "admin"
 
     def staff_only(admin=False):
@@ -624,7 +624,8 @@ def register(app, store, acc, fx, calcs):
                                                 (owner,))]
         from currencies import CURRENCY_LIST
         return view("user_edit.html", u=u, saved=saved, alerts=acc.alerts(uid), qrs=store.qr_list(owner),
-                    LANGS=LANGS, CURRENCIES=[x["code"] for x in CURRENCY_LIST], calcs=calcs())
+                    LANGS=LANGS, CURRENCIES=[x["code"] for x in CURRENCY_LIST], calcs=calcs(),
+                    signin=app.social.methods(uid))                       # version 1.4: Google, Microsoft & co
 
     # ---------------------------------------------------------------- everything visitors saved (admin)
     @app.route("/admin/saved", methods=["GET", "POST"])
@@ -710,7 +711,7 @@ def register(app, store, acc, fx, calcs):
             return redirect(url_for("admin_staff_edit", sid=sid))
         return view("staff_edit.html", s_=st, LANGS=LANGS)
 
-    # ---------------------------------------------------------------- site settings (admin, version 3)
+    # ---------------------------------------------------------------- site settings (admin, version 1.3)
     @app.route("/admin/settings", methods=["GET", "POST"])
     @staff_only(admin=True)
     def admin_settings():
@@ -742,7 +743,7 @@ def register(app, store, acc, fx, calcs):
             groups.setdefault(row[0], []).append((key,) + row[1:])
         return view("settings.html", groups=groups, CFGV=store.site(), LANGS=LANGS, QRCATS=qrcodes.CATEGORIES)
 
-    # ---------------------------------------------------------------- words of the interface (version 3)
+    # ---------------------------------------------------------------- words of the interface (version 1.3)
     @app.route("/admin/translations", methods=["GET", "POST"])
     @staff_only()
     def admin_translations():
@@ -771,13 +772,13 @@ def register(app, store, acc, fx, calcs):
                 break
         return view("translations.html", lang=lang, q=q, only=only, rows=rows, total=len(catalog), n_changed=len(changed))
 
-    # ---------------------------------------------------------------- e-mails the website wrote (admin, version 3)
+    # ---------------------------------------------------------------- e-mails the website wrote (admin, version 1.3)
     @app.route("/admin/outbox", methods=["GET", "POST"])
     @staff_only(admin=True)
     def admin_outbox():
         if request.method == "POST":
             action = request.form.get("action", "test")
-            if action == "retry" and request.form.get("id", "").isdigit():       # version 4
+            if action == "retry" and request.form.get("id", "").isdigit():       # version 1.4
                 store.retry_now(int(request.form["id"]), who())
                 jobs.process_outbox(store)
                 return done("The e-mail was queued again.", "admin_outbox")
@@ -795,7 +796,7 @@ def register(app, store, acc, fx, calcs):
         return view("outbox.html", rows=store.outbox(200), smtp=mailer.configured(), stats=store.outbox_stats(),
                     telegram=telegram.configured())
 
-    # ---------------------------------------------------------------- QR categories (version 3)
+    # ---------------------------------------------------------------- QR categories (version 1.3)
     @app.route("/admin/qr", methods=["GET", "POST"])
     @staff_only()
     def admin_qr():
@@ -893,7 +894,7 @@ def register(app, store, acc, fx, calcs):
         return view("audit.html", rows=store.audit_log(300), errors=store.errors(50))
 
 
-    # ---------------------------------------------------------------- past returns for the investment calculator (version 4)
+    # ---------------------------------------------------------------- past returns for the investment calculator (version 1.4)
     @app.route("/admin/returns")
     @staff_only()
     def admin_returns():
@@ -929,7 +930,7 @@ def register(app, store, acc, fx, calcs):
                      "down": sum(1 for v in vals if v < 0)}
         return view("return_edit.html", r=current, form=form, stats=stats)
 
-    # ---------------------------------------------------------------- translation review (version 4)
+    # ---------------------------------------------------------------- translation review (version 1.4)
     @app.route("/admin/review", methods=["GET", "POST"])
     @staff_only(admin=True)
     def admin_review():

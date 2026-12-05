@@ -64,6 +64,7 @@
         </div>
         <button class="btn btn-primary">Save</button>
       </form>
+      {% if user.password_set %}
       <h2 style="margin-top:22px">Password</h2>
       <form method="post" class="stack">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="password">
@@ -72,13 +73,35 @@
           <div><label for="pNew2">New password again</label><input id="pNew2" name="new2" type="password" autocomplete="new-password" required></div></div>
         <button class="btn btn-light">Change the password</button>
       </form>
+      {% endif %}
+    </section>
+    <section class="card" id="sign-in">
+      <h2>Sign-in methods</h2>
+      <ul class="plain-list">
+        <li>{% if signin.password %}<span class="badge good">On</span> E-mail <b translate="no">{{ user.email }}</b> and password{% else %}<span class="badge">No password</span> You sign in only with the accounts below.{% endif %}</li>
+        {% for l in signin.logins %}<li class="row-inline"><span class="sso-mark sso-{{ l.provider }}" aria-hidden="true">{{ l.name[0] }}</span> <span translate="no">{{ l.name }}</span> <span class="small muted" translate="no">{{ l.email }}</span> <span class="small muted">· <span>last used</span> <span translate="no">{{ (l.last_used or l.created_at)[:10] }}</span></span>
+          <form method="post" action="{{ url_for('account_sign_in') }}" class="mini-form" data-confirm="Remove this way of signing in?"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="unlink"><input type="hidden" name="id" value="{{ l.id }}"><button class="linkbtn">Remove</button></form></li>{% endfor %}
+      </ul>
+      {% set linked = signin.logins|map(attribute='provider')|list %}
+      {% set more = SSO()|rejectattr('id', 'in', linked)|list %}
+      {% if more %}<p class="small muted">Link another account, then you can sign in with it too:</p>
+      <div class="sso sso-small">{% for p in more %}<a class="sso-btn sso-{{ p.id }}" href="{{ url_for('auth_start', provider=p.id, link=1) }}"><span class="sso-mark" aria-hidden="true">{{ p.name[0] }}</span><span>Link <span translate="no">{{ p.name }}</span></span></a>{% endfor %}</div>{% endif %}
+      {% if not signin.password %}
+      <h3>Choose a password</h3>
+      <p class="small muted">Optional. With a password you can also sign in with your e-mail, for example when <span translate="no">{{ signin.logins[0].name if signin.logins else 'the provider' }}</span> is not available.</p>
+      <form method="post" action="{{ url_for('account_sign_in') }}" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="first_password">
+        <div class="row2"><div><label for="fPw">Password</label><input id="fPw" name="password" type="password" autocomplete="new-password" minlength="8" required></div>
+          <div><label for="fPw2">Password again</label><input id="fPw2" name="password2" type="password" autocomplete="new-password" minlength="8" required></div></div>
+        <button class="btn btn-light">Save the password</button></form>
+      {% endif %}
     </section>
     <section class="card">
       <h2>Two-step sign-in</h2>
       {% if user.totp_secret %}
         <p><span class="badge good">On</span> You need the 6-digit code of your authenticator app to sign in.</p>
         <form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="totp_off">
-          <div><label for="tOffPw">Your password (to switch it off)</label><input id="tOffPw" name="password" type="password" autocomplete="current-password" required></div>
+          {% if user.password_set %}<div><label for="tOffPw">Your password (to switch it off)</label><input id="tOffPw" name="password" type="password" autocomplete="current-password" required></div>
+          {% else %}<div><label for="tOffPw">Type your e-mail to switch it off</label><input id="tOffPw" name="password" type="email" required></div>{% endif %}
           <button class="btn btn-light">Switch off</button></form>
       {% else %}
         <p class="muted small">Scan the QR code with Google Authenticator, Microsoft Authenticator or Authy, then type the 6 digits.</p>
@@ -110,7 +133,8 @@
         <button class="btn btn-light">Sign out on every device</button></form>
       <form method="post" class="stack" data-confirm="Delete your account and all its calculations? This cannot be undone.">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="delete">
-        <div><label for="dPw">Your password</label><input id="dPw" name="password" type="password" autocomplete="current-password" required></div>
+        {% if user.password_set %}<div><label for="dPw">Your password</label><input id="dPw" name="password" type="password" autocomplete="current-password" required></div>
+        {% else %}<div><label for="dPw">Type your e-mail to confirm</label><input id="dPw" name="password" type="email" required></div>{% endif %}
         <button class="btn btn-danger-ghost">Delete my account</button>
       </form>
     </section>

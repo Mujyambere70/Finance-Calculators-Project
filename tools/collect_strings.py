@@ -70,7 +70,7 @@ def code_messages():
             out += re.findall(r"(?:title|label|name):\s*'([A-Z][^']+)'", src)
     from forms import SUMMARY
     out += [v[0] for v in SUMMARY.values()]
-    import qrcodes                                                     # version 3: QR kinds, fields, help
+    import qrcodes                                                     # version 1.3: QR kinds, fields, help
     out += qrcodes.GROUPS
     for group, icon, label, fields in qrcodes.CATEGORIES.values():
         out.append(label)
@@ -109,7 +109,8 @@ def _first_saved(app):
 
 
 def crawl():
-    os.environ.update(TELEGRAM_BOT_TOKEN="1:x", TELEGRAM_BOT_NAME="CalcWiseBot", CALCWISE_WORKER="0")
+    os.environ.update(TELEGRAM_BOT_TOKEN="1:x", TELEGRAM_BOT_NAME="CalcWiseBot", CALCWISE_WORKER="0",
+                      GOOGLE_CLIENT_ID="g", GOOGLE_CLIENT_SECRET="s", MICROSOFT_CLIENT_ID="m", MICROSOFT_CLIENT_SECRET="s")
     from app import create_app
     tmp = tempfile.mkdtemp()
     app = create_app(os.path.join(tmp, "c.db"), rate_fetch=lambda *a, **k: {})
@@ -144,7 +145,7 @@ def crawl():
     t = tok(c)
     c.post("/login", data={"csrf_token": t, "email": "demo@calcwise.example", "password": "demo2026"})
     seen.discard("/saved")
-    t = tok(c)                                                         # version 4: notes, share links, dynamic QR codes
+    t = tok(c)                                                         # version 1.4: notes, share links, dynamic QR codes
     h = {"X-CSRF-Token": t}
     c.post("/api/saved", json={"kind": "loan", "name": "Car", "inputs": {"amount": "5000000", "rate": "16", "months": "36"}}, headers=h)
     sid = app.store.saved_by_token(app.store.saved_share(app.accounts.users()[0] and _owner(app), _first_saved(app), True))
@@ -153,7 +154,18 @@ def crawl():
     c.post("/account", data={"csrf_token": t, "action": "telegram_code"})
     c.post("/account", data={"csrf_token": t, "action": "api_key_new", "name": "App"})
     walk(c, ["/account", "/saved", f"/qr/saved/{qid}/dynamic", f"/s/{sid['share_token']}" if sid else "/saved"], "/account", 12)
-    a = app.test_client()                                              # version 3: the back office is translated too
+    s = app.test_client()                                              # version 1.4: an account made with Google
+    uid = app.social.register("google", {"subject": "g-1", "email": "new.google@calcwise.example", "verified": True,
+                                         "name": "New Person"})
+    with s.session_transaction() as sess:
+        sess["sso_new"] = {"provider": "microsoft", "who": {"subject": "m-1", "email": "m@calcwise.example", "name": "M"},
+                           "at": __import__("time").time(), "next": ""}
+    walk(s, ["/auth/complete"], "/auth", 2)
+    with s.session_transaction() as sess:
+        sess["uid"], sess["uv"] = uid, 1
+    seen.discard("/account")
+    walk(s, ["/account"], "/account", 2)
+    a = app.test_client()                                              # version 1.3: the back office is translated too
     t = tok(a)
     a.post("/admin/login", data={"csrf_token": t, "email": "admin@calcwise.example", "password": "admin2026"})
     uid = app.accounts.users()[0]["id"]

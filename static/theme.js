@@ -1,4 +1,4 @@
-/* CalcWise version 4 - choose light or dark before the page is drawn (no flash). The moon button in the header
+/* CalcWise version 1.4 - choose light or dark before the page is drawn (no flash). The moon button in the header
    switches it; without a choice the setting of the phone or computer is used. */
 (function () {
   var t = null;

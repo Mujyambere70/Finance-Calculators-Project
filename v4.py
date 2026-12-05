@@ -10,7 +10,7 @@ v4.py - the public pages and actions added in CalcWise version 4.
   /telegram/<secret>           Telegram sends the "/start CODE" messages here (connects an account)
   /offline                     the page the app shows without internet
 
-None of these pages keeps personal data that version 3 did not keep already.
+None of these pages keeps personal data that version 1.3 did not keep already.
 """
 
 import io

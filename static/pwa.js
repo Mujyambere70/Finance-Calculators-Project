@@ -1,4 +1,4 @@
-/* CalcWise can be installed on a phone or computer (PWA, version 2; version 4 adds the install button and an
+/* CalcWise can be installed on a phone or computer (PWA, version 1.2; version 1.4 adds the install button and an
    offline page). The service worker keeps the styles and scripts, so pages you opened before still load with a
    weak connection. */
 if ('serviceWorker' in navigator && location.protocol === 'https:') {

@@ -1,7 +1,7 @@
 """
-accounts.py - visitor accounts, rate alerts and the staff of the back office (version 2).
+accounts.py - visitor accounts, rate alerts and the staff of the back office (version 1.2).
 
-Version 1 kept saved calculations only for one browser (a private cookie). Now a visitor can make a free
+Version 1.1 kept saved calculations only for one browser (a private cookie). Now a visitor can make a free
 account: the calculations of the browser move into the account and follow him to every device.
 Passwords are stored only as salted hashes (werkzeug, scrypt / pbkdf2). Two-step login (TOTP) uses the
 same RFC 6238 code as the authenticator generator of CalcWise.
@@ -122,13 +122,22 @@ class Accounts:
                 raise StoreError("Account not found.")
         self.s.audit(who, "Account switched off" if disabled else "Account switched on", f"user #{uid}")
 
+    def confirms(self, u, password):
+        """The password, or - for an account made with Google & co that has no password yet - its e-mail (v1.4)."""
+        if not u:
+            return False
+        if not u.get("password_set", 1):
+            return (password or "").strip().lower() == u["email"]
+        return check_password_hash(u["password_hash"], password or "")
+
     def delete(self, uid, password):
         u = self.user(uid)
-        if not u or not check_password_hash(u["password_hash"], password or ""):
+        if not self.confirms(u, password):
             raise StoreError("Your password is wrong - nothing was deleted.")
         with self.s.connect() as c:
             c.execute("DELETE FROM saved WHERE owner = ?", (owner_of(uid),))
             c.execute("DELETE FROM rate_alerts WHERE user_id = ?", (uid,))
+            c.execute("DELETE FROM user_logins WHERE user_id = ?", (uid,))
             c.execute("DELETE FROM users WHERE id = ?", (uid,))
 
     def export(self, uid):
@@ -139,10 +148,13 @@ class Accounts:
                                                 "FROM saved WHERE owner = ? ORDER BY id", (owner_of(uid),))]
             alerts = [dict(r) for r in c.execute("SELECT src, dst, direction, target, created_at, triggered_at, last_rate "
                                                  "FROM rate_alerts WHERE user_id = ? ORDER BY id", (uid,))]
+            logins = [dict(r) for r in c.execute("SELECT provider, email, created_at, last_used FROM user_logins "
+                                                 "WHERE user_id = ? ORDER BY id", (uid,))]       # version 1.4
         for s_ in saved:
             s_["inputs"], s_["summary"] = json.loads(s_["inputs"]), json.loads(s_["summary"])
         return {"exported_at": now(), "account": {k: u[k] for k in ("email", "name", "lang", "currency", "created_at", "last_login")},
-                "two_step_login": bool(u["totp_secret"]), "saved_calculations": saved, "rate_alerts": alerts}
+                "two_step_login": bool(u["totp_secret"]), "sign_in_with": logins, "saved_calculations": saved,
+                "rate_alerts": alerts}
 
     # ------------------------------------------------------------------ rate alerts
     def alerts(self, uid):
@@ -175,7 +187,7 @@ class Accounts:
 
     def check_alerts(self, rates):
         """Called when new rates arrive: mark every alert whose rate crossed its target.
-        Returns the alerts that fired now (version 3: the app e-mails them)."""
+        Returns the alerts that fired now (version 1.3: the app e-mails them)."""
         fired = []
         with self.s.connect() as c:
             rows = c.execute("SELECT * FROM rate_alerts WHERE triggered_at = ''").fetchall()
@@ -283,7 +295,7 @@ class Accounts:
             c.execute(f"UPDATE {table} SET last_login = ? WHERE id = ?", (now(), uid))  # nosec B608
         return dict(row)
 
-    # ------------------------------------------------------------------ version 3: everyone's details, managed fully
+    # ------------------------------------------------------------------ version 1.3: everyone's details, managed fully
     PHONE = re.compile(r"\+?[0-9 ()-]{6,20}")
 
     def _email_free(self, c, table, email, own_id):
@@ -373,6 +385,8 @@ class Accounts:
         with self.s.connect() as c:
             c.execute(f"UPDATE {table} SET password_hash = ?, session_ver = session_ver + 1 WHERE id = ?",  # nosec B608
                       (generate_password_hash(password), uid))
+            if table == "users":                         # version 1.4: an account made with Google & co has one now
+                c.execute("UPDATE users SET password_set = 1 WHERE id = ?", (uid,))
         self.s.audit(who, "Password set by the administrator", f"{table} #{uid}")
 
     def admin_reset_user_2fa(self, uid, who):
@@ -388,6 +402,7 @@ class Accounts:
             c.execute("DELETE FROM saved WHERE owner = ?", (owner_of(uid),))
             c.execute("DELETE FROM qr_codes WHERE owner = ?", (owner_of(uid),))
             c.execute("DELETE FROM rate_alerts WHERE user_id = ?", (uid,))
+            c.execute("DELETE FROM user_logins WHERE user_id = ?", (uid,))
             c.execute("DELETE FROM users WHERE id = ?", (uid,))
         self.s.audit(who, "Account deleted", u["email"])
 
@@ -411,6 +426,8 @@ class Accounts:
         with self.s.connect() as c:
             c.execute(f"UPDATE {table} SET password_hash = ?, session_ver = session_ver + 1 WHERE id = ?",  # nosec B608
                       (generate_password_hash(new), uid))
+            if table == "users":
+                c.execute("UPDATE users SET password_set = 1 WHERE id = ?", (uid,))
 
     def ensure_admin(self, email, password, name="Administrator"):
         """The first administrator (demo data, or ADMIN_EMAIL / ADMIN_PASSWORD online)."""

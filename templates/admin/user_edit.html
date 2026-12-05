@@ -23,7 +23,8 @@
       <button class="btn btn-light">Set the password</button></form>
     <form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="reset_link">
       <button class="btn btn-light">Send a link to choose a password</button></form>
-    <p class="small">Two-step sign-in: <b>{{ 'on' if u.totp_secret else 'off' }}</b></p>
+    <p class="small">Two-step sign-in: <b>{{ 'on' if u.totp_secret else 'off' }}</b> · Own password: <b>{{ 'yes' if signin.password else 'no' }}</b></p>
+    <p class="small">Signs in with: {% for l in signin.logins %}<span class="badge" translate="no">{{ l.name }}</span> {% else %}<span class="muted">e-mail and password only</span>{% endfor %}</p>
     <div class="row-inline">
       {% if u.totp_secret %}<form method="post" class="mini-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="no_2fa"><button class="btn btn-light sm" data-confirm="Remove two-step sign-in (lost phone)?">Remove 2-step sign-in</button></form>{% endif %}
       <form method="post" class="mini-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="sign_out"><button class="btn btn-light sm">Sign out on every device</button></form></div></section>

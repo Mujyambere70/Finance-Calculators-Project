@@ -177,7 +177,7 @@
   const savedSecret = store.get('gen_totp_secret', '');
   if (savedSecret) $('#secret').value = savedSecret;
 
-  function drawQr(svg) {                       // version 2: the server draws the QR code (segno) - works offline
+  function drawQr(svg) {                       // version 1.2: the server draws the QR code (segno) - works offline
     $('#qr').innerHTML = svg || '<span class="muted small">Type the setup key in your app.</span>';
   }
   async function refreshTotp() {
@@ -286,7 +286,7 @@
     const i = $('#pwCheck'); i.type = i.type === 'password' ? 'text' : 'password'; $('#pwShow').textContent = i.type === 'password' ? 'Show' : 'Hide';
   });
 
-  // ---------------------------------------------------------------- QR code maker (version 2, made on the server)
+  // ---------------------------------------------------------------- QR code maker (version 1.2, made on the server)
   const qf = $('#qrForm');
   let qrDeb;
   async function makeQr() {

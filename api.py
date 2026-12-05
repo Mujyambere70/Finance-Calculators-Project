@@ -1,5 +1,5 @@
 """
-api.py - the public API of CalcWise, version 1 (new in CalcWise 2).
+api.py - the public API of CalcWise, API version 1 (/api/v1, new in CalcWise 1.2).
 
 Other programs (a bank website, a spreadsheet, a mobile app) can use the same maths as the website:
 
@@ -10,7 +10,7 @@ Other programs (a bank website, a spreadsheet, a mobile app) can use the same ma
     GET  /api/openapi.json              the description of all this (OpenAPI 3.0) - see /developers
 
 No key is needed. Every network may make 120 calls a minute; after that the answer is 429.
-Version 4 (CalcWise 4): with a free developer key from "My account" (header X-API-Key: cw_...) a program may make
+Version 1.4 (CalcWise 1.4): with a free developer key from "My account" (header X-API-Key: cw_...) a program may make
 600 calls a minute (the administrator can change both numbers); the calls of each key are counted.
 The API keeps nothing: calculations sent here are not saved.
 """

@@ -1,5 +1,5 @@
 """
-db.py - one small database layer for CalcWise (version 2) that works with two databases:
+db.py - one small database layer for CalcWise (version 1.2) that works with two databases:
 
     SQLite      - a file on your computer (default, nothing to install)
     PostgreSQL  - a database server, used online (Neon, with the app on Fly.io)

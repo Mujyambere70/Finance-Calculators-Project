@@ -1,5 +1,5 @@
 """
-telegram.py - rate alerts in Telegram (version 4).
+telegram.py - rate alerts in Telegram (version 1.4).
 
 How a visitor connects Telegram:
   1. My account -> "Connect Telegram" shows a code like CW7K2M9QXA and a link t.me/<bot>?start=CW7K2M9QXA

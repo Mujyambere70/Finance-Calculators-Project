@@ -1,4 +1,4 @@
-"""Tests of CalcWise version 4: the background outbox with retries, Telegram alerts, Tanzania and Nigeria tax,
+"""Tests of CalcWise version 1.4: the background outbox with retries, Telegram alerts, Tanzania and Nigeria tax,
 India's old regime and surcharge, allowances and benefits in kind, real past returns, the new calculators
 (debt payoff, rent or buy, budget, VAT), dynamic QR codes, notes / tags / share links, embedded calculators,
 developer API keys, near-live exchange rates, translation review, dark mode, the offline page, gzip and caching."""
@@ -641,8 +641,8 @@ class TestSpeedAndApp(Base):
 
     def test_static_cache_and_versions(self):
         page = self.c.get("/").get_data(as_text=True)
-        self.assertIn("/static/app.js?v=4.0", page)
-        r = self.c.get("/static/app.js?v=4.0")
+        self.assertIn("/static/app.js?v=1.4", page)
+        r = self.c.get("/static/app.js?v=1.4")
         self.assertIn("max-age=604800", r.headers["Cache-Control"])
         r.close()
 
@@ -651,7 +651,7 @@ class TestSpeedAndApp(Base):
         m = json.loads(self.c.get("/manifest.webmanifest").data)
         self.assertEqual(len(m["shortcuts"]), 4)
         sw = self.c.get("/sw.js")
-        self.assertIn(b"calcwise-v4", sw.data)
+        self.assertIn(b"calcwise-1.4", sw.data)
         self.assertIn(b"/offline", sw.data)
         sw.close()
 

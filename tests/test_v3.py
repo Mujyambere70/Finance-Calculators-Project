@@ -1,7 +1,7 @@
-"""Tests of CalcWise version 3: taxes of Kenya, Uganda and India, the QR code maker with 37 kinds,
+"""Tests of CalcWise version 1.3: taxes of Kenya, Uganda and India, the QR code maker with 37 kinds,
 site settings, maintenance mode, forgotten passwords, the e-mail outbox, the administrator managing
 every account (also his own details), sign-out everywhere, interface translations, what-if, heavy tails
-and the upgrade of a version 2 database."""
+and the upgrade of a version 1.2 database."""
 
 import io
 import os

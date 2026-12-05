@@ -1,4 +1,4 @@
-/* CalcWise 2 - compare two plans of the same calculator (POST /api/compare/<kind>). */
+/* CalcWise 1.2 - compare two plans of the same calculator (POST /api/compare/<kind>). */
 (() => {
   const { $, $$, T, csrf, fmtMoney, fmtDate, raw, prettify, toast } = window.CW;
   const box = $('#compare'); if (!box) return;

@@ -1,5 +1,5 @@
 """
-i18n.py - the interface of CalcWise in English, Russian and French (version 2).
+i18n.py - the interface of CalcWise in English, Russian and French (version 1.2).
 
 The pages are written in English. After a page is made, every piece of visible text (and the
 placeholder / title / alt texts) is looked up in translations/<lang>.json and replaced.
@@ -75,7 +75,7 @@ def catalog(lang):
     return exact, patterns
 
 
-_overrides = lambda lang: {}                    # set by the app: translations changed by the staff (version 3)
+_overrides = lambda lang: {}                    # set by the app: translations changed by the staff (version 1.3)
 
 
 def set_overrides(source):
@@ -177,7 +177,7 @@ def js_catalog(lang):
     return json.dumps(data, ensure_ascii=False)
 
 
-# ------------------------------------------------------------------ names of currencies and countries (version 3)
+# ------------------------------------------------------------------ names of currencies and countries (version 1.3)
 @lru_cache(maxsize=4096)
 def currency_name(code, lang="en"):
     """'Rwandan franc' -> 'руандийский франк' / 'franc rwandais' (Unicode CLDR data of Babel)."""

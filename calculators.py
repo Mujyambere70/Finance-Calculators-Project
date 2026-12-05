@@ -9,14 +9,14 @@ Calculators
     loan()          personal / car loan: EMI, processing fee and the real APR
     savings_goal()  how much to save every month to reach a target
     retirement()    savings at retirement, the monthly income they can pay, and the gap
-    inflation()     what a price will be in the future and what money loses (version 2)
-    compare()       two plans of the same calculator side by side (version 2)
-    debt_payoff()   several debts: snowball or avalanche order, payoff month of each debt (version 4)
-    rent_vs_buy()   net worth of buying a home or renting and investing the difference (version 4)
-    budget()        the 50/30/20 rule for a monthly take-home pay (version 4)
-    vat()           add VAT / GST to a price or take it out (version 4)
+    inflation()     what a price will be in the future and what money loses (version 1.2)
+    compare()       two plans of the same calculator side by side (version 1.2)
+    debt_payoff()   several debts: snowball or avalanche order, payoff month of each debt (version 1.4)
+    rent_vs_buy()   net worth of buying a home or renting and investing the difference (version 1.4)
+    budget()        the 50/30/20 rule for a monthly take-home pay (version 1.4)
+    vat()           add VAT / GST to a price or take it out (version 1.4)
 
-Version 2 also adds to investment(): a tax on the interest and a "range of outcomes" made by
+Version 1.2 also adds to investment(): a tax on the interest and a "range of outcomes" made by
 simulating 1,000 possible futures (Monte Carlo) when the yearly ups and downs (volatility) are above 0.
 Tax calculators for Rwanda and Russia are in taxes.py (their tables live in the database).
 
@@ -159,8 +159,8 @@ def simulate(principal, monthly, month_rate, volatility, years, inflation, paths
     (yearly standard deviation = volatility). The seed is fixed, so the same inputs always give the same answer.
     Returns the 10th, 50th and 90th percentile for every year.
 
-    model "normal": normal distribution (version 2).
-    model "fat" (version 3): Student t with nu degrees of freedom (4 by default, version 4: 3-30), scaled to the
+    model "normal": normal distribution (version 1.2).
+    model "fat" (version 1.3): Student t with nu degrees of freedom (4 by default, version 1.4: 3-30), scaled to the
     same standard deviation. It has "fat tails": big crashes and big jumps happen more often, like in real markets.
     A small nu means fatter tails; at 30 it is almost a bell curve."""
     rnd = random.Random(seed)
@@ -197,7 +197,7 @@ def _percentiles(ends, principal, monthly, years, inflation):
 
 
 def simulate_history(principal, monthly, returns, years, inflation, paths=1000, seed=2026):
-    """Version 4 - bootstrap: every simulated year is a real past year picked at random (with its real return),
+    """Version 1.4 - bootstrap: every simulated year is a real past year picked at random (with its real return),
     so crashes like 1931 or 2008 appear as often as they did in history. The year's return is spread evenly
     over its 12 months. returns: {year: return %}."""
     rnd = random.Random(seed)
@@ -442,7 +442,7 @@ def retirement(data):
     }
 
 
-# ------------------------------------------------------------------ 6. inflation (version 2)
+# ------------------------------------------------------------------ 6. inflation (version 1.2)
 
 def inflation(data):
     amount = number(data, "amount", "Amount", 0.01, MAX_MONEY)
@@ -466,7 +466,7 @@ def inflation(data):
     }
 
 
-# ------------------------------------------------------------------ 7. debt payoff (version 4)
+# ------------------------------------------------------------------ 7. debt payoff (version 1.4)
 
 def parse_debts(text):
     """Lines 'name, balance, rate %, minimum payment' -> list of dicts (at most 15 debts)."""
@@ -584,7 +584,7 @@ def month_value(data, field):
         return date.today().replace(day=1)
 
 
-# ------------------------------------------------------------------ 8. rent or buy (version 4)
+# ------------------------------------------------------------------ 8. rent or buy (version 1.4)
 
 def rent_vs_buy(data):
     price = number(data, "price", "Home price", 1, MAX_MONEY)
@@ -642,7 +642,7 @@ def rent_vs_buy(data):
     }
 
 
-# ------------------------------------------------------------------ 9. budget 50/30/20 (version 4)
+# ------------------------------------------------------------------ 9. budget 50/30/20 (version 1.4)
 
 def budget(data):
     income = number(data, "income", "Monthly take-home pay", 1, MAX_MONEY)
@@ -674,7 +674,7 @@ def budget(data):
     }
 
 
-# ------------------------------------------------------------------ 10. VAT / GST (version 4)
+# ------------------------------------------------------------------ 10. VAT / GST (version 1.4)
 
 def vat(data):
     amount = number(data, "amount", "Amount", 0, MAX_MONEY)

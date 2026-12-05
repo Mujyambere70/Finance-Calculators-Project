@@ -4,6 +4,7 @@
 <div class="wrap"><section class="card form-card">
   <h1>Sign in</h1>
   <p class="muted">Your saved calculations and rate alerts on every device.</p>
+  {% if not need_code %}{% include "_sso.html" %}{% endif %}
   <form method="post" class="stack" autocomplete="on">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     {% if need_code %}

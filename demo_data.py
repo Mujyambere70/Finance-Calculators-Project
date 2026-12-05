@@ -5,7 +5,7 @@ Used only when CALCWISE_DEMO is not "0" and no ADMIN_EMAIL / ADMIN_PASSWORD is s
 CALCWISE_DEMO=0 and give ADMIN_EMAIL / ADMIN_PASSWORD as Fly secrets.
 """
 
-DEMO_STAFF = [  # e-mail, name, role, password, job title (version 3) - no phone numbers in demo data
+DEMO_STAFF = [  # e-mail, name, role, password, job title (version 1.3) - no phone numbers in demo data
     ("admin@calcwise.example", "Amani Uwase", "admin", "admin2026", "Head of the website"),
     ("editor@calcwise.example", "Pierre Kamanzi", "editor", "editor2026", "Content and translations"),
 ]

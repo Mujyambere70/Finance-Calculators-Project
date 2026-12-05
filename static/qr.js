@@ -1,4 +1,4 @@
-/* CalcWise QR code maker (version 3): live preview, downloads in 4 formats, logo, saving */
+/* CalcWise QR code maker (version 1.3): live preview, downloads in 4 formats, logo, saving */
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];

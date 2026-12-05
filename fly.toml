@@ -1,10 +1,14 @@
-# Fly.io settings for CalcWise (version 3).
+# Fly.io settings for CalcWise (version 1.3).
 # The data lives in Neon PostgreSQL. Type these in your own terminal (never paste them in a chat or a file):
 #     fly secrets set DATABASE_URL="postgresql://..." --app calcwise
 #     fly secrets set ADMIN_EMAIL="you@yourmail" ADMIN_PASSWORD="a-long-password" --app calcwise
 # Optional: fly secrets set OXR_APP_ID="..." (Open Exchange Rates, hourly rates)
-# Optional (version 3, e-mail): fly secrets set SMTP_HOST="smtp-relay.brevo.com" SMTP_PORT="587" SMTP_USER="..." SMTP_PASSWORD="..." MAIL_FROM="no-reply@your-domain" --app calcwise
+# Optional (version 1.3, e-mail): fly secrets set SMTP_HOST="smtp-relay.brevo.com" SMTP_PORT="587" SMTP_USER="..." SMTP_PASSWORD="..." MAIL_FROM="no-reply@your-domain" --app calcwise
 # Without SMTP_* the e-mails stay in the back office outbox (Admin -> E-mails).
+# Optional (version 1.4, sign-in with other accounts): a button appears only for a provider whose keys are set, e.g.
+#     fly secrets set GOOGLE_CLIENT_ID="..." GOOGLE_CLIENT_SECRET="..." --app calcwise
+#     fly secrets set MICROSOFT_CLIENT_ID="..." MICROSOFT_CLIENT_SECRET="..." --app calcwise
+# (also APPLE_*, FACEBOOK_*, YANDEX_*, GITHUB_*; see sso.py). Redirect address: https://calcwise.fly.dev/auth/<provider>/callback
 
 app = 'calcwise'
 primary_region = 'sin'

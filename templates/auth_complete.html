@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Create an account{% endblock %}
+{% block content %}
+<div class="wrap"><section class="card form-card">
+  <h1>Almost done</h1>
+  <p class="muted"><span translate="no">{{ provider }}</span> says that you are <b translate="no">{{ who.email or '—' }}</b>. Check your name and language, and your free CalcWise account is ready. You will not need a password: next time just press "Continue with <span translate="no">{{ provider }}</span>".</p>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div><label for="cName">Your name</label><input id="cName" name="name" value="{{ form.get('name', '') }}" maxlength="80" autocomplete="name" required></div>
+    <div><label for="cLang">Language</label><select id="cLang" name="lang">{% for code, name in LANGS.items() %}<option value="{{ code }}" {{ 'selected' if code == form.get('lang', LANG) }} translate="no">{{ name }}</option>{% endfor %}</select></div>
+    <label class="check"><input type="checkbox" name="agree" value="1" required> I have read the <a href="{{ url_for('page', slug='privacy') }}">privacy notice</a>.</label>
+    <button class="btn btn-primary">Create my account</button>
+    <p class="small muted">Calculations you saved in this browser move into the account. Not you? <a href="{{ url_for('login') }}">Start again</a>.</p>
+  </form>
+</section></div>
+{% endblock %}

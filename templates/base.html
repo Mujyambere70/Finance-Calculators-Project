@@ -80,6 +80,7 @@
   <div class="wrap foot-bottom">{% if CFG.footer_copyright %}{{ CFG.footer_copyright }}{% else %}© {{ year }} {{ CFG.site_name }}{% endif %} · {{ VERSION }} · <button id="installBtn" class="linkbtn install-btn" type="button" hidden>📲 Install the app</button> · Designed &amp; developed by <a href="{{ url_for('about') }}" translate="no">Jean Michel Mujyambere</a></div>
 </footer>
 <script src="{{ url_for('i18n_js', lang=LANG) }}"></script>
+<script src="{{ url_for('static', filename='offline_calc.js') }}"></script>
 <script src="{{ url_for('static', filename='app.js') }}"></script>
 {% block scripts %}{% endblock %}
 <script src="{{ url_for('static', filename='pwa.js') }}" defer></script>

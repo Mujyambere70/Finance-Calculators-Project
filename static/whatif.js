@@ -1,4 +1,4 @@
-/* CalcWise "What if?" (version 3): one value changes in 13 steps, the answer is drawn as a line */
+/* CalcWise "What if?" (version 1.3): one value changes in 13 steps, the answer is drawn as a line */
 (() => {
   const { $, $$, T, csrf, fmtMoney } = window.CW;
   const form = $('#wiForm');

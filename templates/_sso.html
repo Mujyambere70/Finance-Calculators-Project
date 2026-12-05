@@ -1,0 +1,11 @@
+{# version 1.4: other ways to sign in. A button is shown only when the keys of that provider are set on the server. #}
+{% set providers = SSO() %}
+{% if providers %}
+<div class="sso">
+  {% for p in providers %}
+  <a class="sso-btn sso-{{ p.id }}" href="{{ url_for('auth_start', provider=p.id, next=request.args.get('next', '')) }}"><span class="sso-mark" aria-hidden="true">{{ p.name[0] }}</span><span>Continue with <span translate="no">{{ p.name }}</span></span></a>
+  {% endfor %}
+</div>
+<p class="small muted sso-note">We get only your name and e-mail address from the account you choose. We never see its password.</p>
+<div class="sso-or"><span>or</span></div>
+{% endif %}

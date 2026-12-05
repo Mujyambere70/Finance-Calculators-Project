@@ -4,6 +4,7 @@
 <div class="wrap"><section class="card form-card">
   <h1>Create a free account</h1>
   <p class="muted">Calculations you saved in this browser{% if saved_count %} ({{ saved_count }}){% endif %} move into the account.</p>
+  {% include "_sso.html" %}
   <form method="post" class="stack">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <div><label for="rName">Your name</label><input id="rName" name="name" value="{{ form.get('name', '') }}" maxlength="80" autocomplete="name" required></div>

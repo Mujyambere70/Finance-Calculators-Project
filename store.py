@@ -1,7 +1,7 @@
 """
-store.py - everything CalcWise keeps in the database (version 2).
+store.py - everything CalcWise keeps in the database (version 1.2).
 
-Version 1 kept only the saved calculations. Version 2 keeps:
+Version 1.1 kept only the saved calculations. Version 1.2 keeps:
   - accounts of visitors (so saved calculations follow them to every device) and their rate alerts,
   - the staff of the back office (administrator / editor) and the audit log,
   - ALL the content of the website: short texts, pages, FAQ, notices, the labels, help texts and default
@@ -240,6 +240,19 @@ CREATE TABLE IF NOT EXISTS qr_scans (
 CREATE INDEX IF NOT EXISTS idx_outbox_status ON outbox(status, id);
 CREATE INDEX IF NOT EXISTS idx_audit_at ON audit(at);
 CREATE INDEX IF NOT EXISTS idx_alerts_user ON rate_alerts(user_id);
+-- version 1.4: sign-in with Google, Microsoft, Apple, Facebook, Yandex or GitHub (social.py)
+CREATE TABLE IF NOT EXISTS user_logins (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    provider   TEXT NOT NULL,
+    subject    TEXT NOT NULL,
+    email      TEXT NOT NULL DEFAULT '',
+    name       TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    last_used  TEXT NOT NULL DEFAULT '',
+    UNIQUE (provider, subject)
+);
+CREATE INDEX IF NOT EXISTS idx_user_logins_user ON user_logins (user_id);
 """
 # indexes on columns added by MIGRATIONS (made after the columns exist)
 INDEXES_V4 = [
@@ -249,7 +262,7 @@ INDEXES_V4 = [
     "CREATE INDEX IF NOT EXISTS idx_users_tg ON users(telegram_code)",
 ]
 
-# columns added after version 2 - added to old databases by Store.migrate()
+# columns added after version 1.2 - added to old databases by Store.migrate()
 MIGRATIONS = [
     ("tax_tables", "rules", "TEXT NOT NULL DEFAULT '{}'"),
     ("staff", "phone", "TEXT NOT NULL DEFAULT ''"),
@@ -261,7 +274,7 @@ MIGRATIONS = [
     ("users", "session_ver", "INTEGER NOT NULL DEFAULT 1"),
     ("users", "email_alerts", "INTEGER NOT NULL DEFAULT 1"),
     ("users", "admin_note", "TEXT NOT NULL DEFAULT ''"),
-    # version 4
+    # version 1.4
     ("outbox", "attempts", "INTEGER NOT NULL DEFAULT 0"),
     ("outbox", "next_try", "REAL NOT NULL DEFAULT 0"),
     ("outbox", "channel", "TEXT NOT NULL DEFAULT 'email'"),
@@ -276,6 +289,8 @@ MIGRATIONS = [
     ("saved", "share_token", "TEXT NOT NULL DEFAULT ''"),
     ("content_tr", "status", "TEXT NOT NULL DEFAULT 'ok'"),
     ("content_tr", "by_who", "TEXT NOT NULL DEFAULT ''"),
+    # version 1.4: 0 = the account was made with Google & co and has no password of its own yet
+    ("users", "password_set", "INTEGER NOT NULL DEFAULT 1"),
 ]
 
 LANGS = {"en": "English", "ru": "Русский", "fr": "Français"}
@@ -379,7 +394,7 @@ DEFAULT_TAXES = {
            "source": "https://www.kra.go.ke/individual/filing-paying/types-of-taxes/paye",
            "notes": "PAYE bands of the Finance Act 2023 (not changed by the Finance Act 2026); personal relief KES 2,400 a month. "
                     "NSSF from 1 February 2026: 6 % + 6 % up to KES 108,000 (at most KES 6,480 each). SHIF 2.75 % and the "
-                    "housing levy 1.5 % are deducted before PAYE. The SHIF minimum of KES 300 is not modelled. Version 4: benefits in "
+                    "housing levy 1.5 % are deducted before PAYE. The SHIF minimum of KES 300 is not modelled. Version 1.4: benefits in "
                     "kind up to KES 5,000 a month are tax free (Tax Laws (Amendment) Act 2024, from 27 December 2024)."},
     "UG": {"name": "Uganda - PAYE, residents", "period": "month", "currency": "UGX",
            "bands": [[335000, 0], [410000, 20], [485000, 25], [10000000, 30], [None, 40]],
@@ -398,7 +413,7 @@ DEFAULT_TAXES = {
            "source": "https://www.incometax.gov.in",
            "notes": "New tax regime for FY 2025-26 and FY 2026-27 (Budget 2026 kept the slabs): standard deduction INR 75,000, "
                     "no tax up to INR 12 lakh of taxable income (section 87A rebate, with marginal relief), 4 % health and "
-                    "education cess. Version 4: surcharge 10 % above INR 50 lakh, 15 % above 1 crore and 25 % above 2 crore "
+                    "education cess. Version 1.4: surcharge 10 % above INR 50 lakh, 15 % above 1 crore and 25 % above 2 crore "
                     "(the new regime has no 37 % rate), with marginal relief."},
     "IN-OLD": {"name": "India - income tax, old regime (salaried, below 60)", "period": "year", "currency": "INR",
                "bands": [[250000, 0], [500000, 5], [1000000, 20], [None, 30]],
@@ -433,7 +448,7 @@ DEFAULT_TAXES = {
                     "of the yearly rent, at most NGN 500,000. NHF (2.5 %, voluntary for private-sector staff) is not "
                     "included - add it as a contribution if you pay it."},
 }
-# rules added in version 4 to tables that already exist in an older database (never overwrites a value an editor set)
+# rules added in version 1.4 to tables that already exist in an older database (never overwrites a value an editor set)
 V4_RULES = {"KE": {"benefits_free": 5000}, "IN": {"surcharge": [[5000000, 10], [10000000, 15], [20000000, 25]]}}
 TAX_RULES = {  # rule: (label for the editor, meaning)
     "relief": ("Personal relief (a period)", "taken off the tax, e.g. Kenya KES 2,400 a month"),
@@ -482,7 +497,7 @@ SITE_SETTINGS = {
     "mail_signature": ("E-mail", "Signature under every e-mail", "text", "The CalcWise team", ""),
     "qr_categories_off": ("QR codes", "QR categories switched off (comma between codes)", "text", "", "See the list on the QR codes page."),
     "qr_default_color": ("QR codes", "Default colour of new QR codes", "color", "#0f172a", ""),
-    # version 4
+    # version 1.4
     "qr_dynamic": ("QR codes", "Dynamic QR codes (short address, change the target later, scan counts)", "bool", "1", ""),
     "limit_api_key": ("Limits", "API calls a minute with a developer key", "int:10:100000", "600", ""),
     "max_api_keys": ("Accounts", "Most developer API keys per account", "int:0:20", "3", "0 = developers cannot make keys."),
@@ -589,7 +604,7 @@ class Store:
         self.seed_return_sets()
 
     def migrate(self):
-        """Add the columns of version 3 to a database made by version 2 (nothing is lost)."""
+        """Add the columns of version 1.3 to a database made by version 1.2 (nothing is lost)."""
         with self.connect() as c:
             have = {}
             for table, column, ddl in MIGRATIONS:
@@ -627,7 +642,7 @@ class Store:
                           "notes, rules, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                           (code, tx["name"], tx["period"], tx["currency"], json.dumps(tx["bands"]), json.dumps(tx["contributions"]),
                            tx["valid_from"], tx["source"], tx["notes"], json.dumps(tx.get("rules", {})), now()))
-        with self.connect() as c:                    # version 4: new rules for tables of an older database
+        with self.connect() as c:                    # version 1.4: new rules for tables of an older database
             if not c.execute("SELECT value FROM settings WHERE key = 'upgrade.v4_rules'").fetchone():
                 for code, add in V4_RULES.items():
                     r = c.execute("SELECT rules FROM tax_tables WHERE country = ?", (code,)).fetchone()
@@ -707,7 +722,7 @@ class Store:
             with self.connect() as c:
                 r = c.execute("SELECT value, status FROM content_tr WHERE kind = ? AND ref = ? AND field = ? AND lang = ?",
                               key).fetchone()
-            hide = r is not None and r["status"] == "review" and self._hide_review()     # version 4: not checked yet
+            hide = r is not None and r["status"] == "review" and self._hide_review()     # version 1.4: not checked yet
             self._cache[key] = r["value"] if r and not hide else None
         return self._cache[key] or value
 
@@ -720,7 +735,7 @@ class Store:
         return out
 
     def save_translation(self, kind, ref, lang, fields, who, review=False):
-        """review=True (version 4): an editor wrote it - it waits for an administrator before visitors see it."""
+        """review=True (version 1.4): an editor wrote it - it waits for an administrator before visitors see it."""
         if lang not in LANGS or lang == "en":
             raise StoreError("Please choose Russian or French.")
         status = "review" if review and self._hide_review() else "ok"
@@ -764,7 +779,7 @@ class Store:
                 self._history(c, "text", key, {"value": old[key]}, who)
                 c.execute("UPDATE site_texts SET value = ?, updated_at = ? WHERE key = ?", (value, now(), key))
                 c.execute("UPDATE content_tr SET status = 'review', by_who = 'English changed' WHERE kind = 'text' AND ref = ?",
-                          (key,))                                                        # version 4
+                          (key,))                                                        # version 1.4
                 changed += 1
         self._cache.clear()
         if changed:
@@ -823,7 +838,7 @@ class Store:
                 self._history(c, "page", slug, {k: old[k] for k in ("title", "body", "visible", "in_footer")}, who)
                 c.execute("UPDATE pages SET title = ?, body = ?, visible = ?, in_footer = ?, updated_at = ? WHERE slug = ?",
                           (title, body, visible, footer, now(), slug))
-                for field, value in (("title", title), ("body", body)):              # version 4: translations to check
+                for field, value in (("title", title), ("body", body)):              # version 1.4: translations to check
                     if value != old[field]:
                         c.execute("UPDATE content_tr SET status = 'review', by_who = 'English changed' WHERE kind = 'page' "
                                   "AND ref = ? AND field = ?", (slug, field))
@@ -1036,7 +1051,7 @@ class Store:
                       (name, json.dumps(bands), json.dumps(contributions), valid, source, notes, json.dumps(rules), now(), country))
         self.audit(who, "Tax table changed", country)
 
-    # ------------------------------------------------------------------ site settings (version 3)
+    # ------------------------------------------------------------------ site settings (version 1.3)
     def site(self, key=None):
         """All site settings (defaults + what the administrator changed), or one of them."""
         if "site" not in self._cache:
@@ -1153,7 +1168,7 @@ class Store:
         self._cache.pop("ui:" + lang, None)
         self.audit(who, "Interface translation changed", f"{lang}: {english[:60]}", value[:80])
 
-    # ------------------------------------------------------------------ e-mail outbox (version 3)
+    # ------------------------------------------------------------------ e-mail outbox (version 1.3)
     def queue_mail(self, to, subject, body, kind="", channel="email"):
         with self.connect() as c:
             return c.execute("INSERT INTO outbox (to_addr, subject, body, kind, created_at, channel) VALUES (?, ?, ?, ?, ?, ?)",
@@ -1167,7 +1182,7 @@ class Store:
         with self.connect() as c:
             c.execute("UPDATE outbox SET status = ?, error = ?, sent_at = ? WHERE id = ?", (status, error[:300], now(), mid))
 
-    # ------------------------------------------------------------------ password-reset links (version 3)
+    # ------------------------------------------------------------------ password-reset links (version 1.3)
     def new_reset_token(self, who, account_id, hours=1):
         import secrets, hashlib, time as _t
         token = secrets.token_urlsafe(32)
@@ -1189,7 +1204,7 @@ class Store:
                 c.execute("UPDATE reset_tokens SET used = 1 WHERE token_hash = ?", (h,))
         return r["who"], r["account_id"]
 
-    # ------------------------------------------------------------------ unique visitors (version 3)
+    # ------------------------------------------------------------------ unique visitors (version 1.3)
     def count_visitor(self, vid):
         """vid is already a hash of the browser code, so no personal data is kept."""
         day = datetime.now().strftime("%Y-%m-%d")
@@ -1211,7 +1226,7 @@ class Store:
             return {r["day"]: r["n"] for r in c.execute(
                 "SELECT day, COUNT(*) AS n FROM visitors WHERE day >= ? GROUP BY day ORDER BY day", (since,))}
 
-    # ------------------------------------------------------------------ saved QR codes (version 3)
+    # ------------------------------------------------------------------ saved QR codes (version 1.3)
     def qr_list(self, owner):
         with self.connect() as c:
             rows = [dict(r) for r in c.execute("SELECT * FROM qr_codes WHERE owner = ? ORDER BY id DESC", (owner,))]
@@ -1308,7 +1323,7 @@ class Store:
         with self.connect() as c:
             return [dict(r) for r in c.execute("SELECT * FROM error_log ORDER BY id DESC LIMIT ?", (limit,))]
 
-    # ================================================================== version 4
+    # ================================================================== version 1.4
     # ------------------------------------------------------------------ historical returns (investment calculator)
     def seed_return_sets(self):
         import return_data

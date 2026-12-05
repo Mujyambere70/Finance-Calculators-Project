@@ -1,5 +1,5 @@
 """
-jobs.py - work that runs in the background (version 4), so a visitor never waits for it:
+jobs.py - work that runs in the background (version 1.4), so a visitor never waits for it:
 
   - the outbox: e-mails and Telegram messages are sent one after another; when the mail server or Telegram does
     not answer, the message is tried again after 1, 5, 15, 60, 240 ... minutes (the administrator chooses how many

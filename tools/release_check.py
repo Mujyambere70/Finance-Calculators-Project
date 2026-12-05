@@ -1,5 +1,5 @@
 """
-tools/release_check.py - the check that runs before every release of CalcWise (version 2).
+tools/release_check.py - the check that runs before every release of CalcWise (version 1.2).
 
 It makes a new temporary site with the demo data, opens it as a visitor, a signed-in visitor, the website
 editor and the administrator, follows every link of every page and opens the pages again in Russian and
@@ -22,6 +22,9 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 os.chdir(HERE)
 os.environ.pop("DATABASE_URL", None)                   # never the real database
+# version 1.4: fake keys, so the "Continue with Google / Microsoft" buttons and their pages are opened too
+os.environ.update(GOOGLE_CLIENT_ID="check", GOOGLE_CLIENT_SECRET="check", MICROSOFT_CLIENT_ID="check",
+                  MICROSOFT_CLIENT_SECRET="check")
 logging.disable(logging.CRITICAL)
 
 from app import create_app  # noqa: E402

@@ -11,7 +11,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 os.environ.pop("DATABASE_URL", None)
-os.environ["CALCWISE_WORKER"] = "0"            # version 4: no background thread in tests (they call jobs directly)
+os.environ["CALCWISE_WORKER"] = "0"            # version 1.4: no background thread in tests (they call jobs directly)
 
 PG_URL = os.environ.get("TEST_DATABASE_URL", "")
 

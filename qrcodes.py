@@ -1,7 +1,7 @@
 """
-qrcodes.py - the QR code maker of CalcWise (version 3).
+qrcodes.py - the QR code maker of CalcWise (version 1.3).
 
-Version 2 could make a QR code for a link, a text or a Wi-Fi network. Version 3 knows 37 kinds of content in
+Version 1.2 could make a QR code for a link, a text or a Wi-Fi network. Version 1.3 knows 37 kinds of content in
 9 groups (contacts, messages, social networks, places and events, payments, apps, business ...). Every kind
 has its own fields, a check of the values and a function that writes the text inside the QR code in the
 format phones understand (vCard, MECARD, WIFI:, mailto:, SMSTO:, geo:, VEVENT, EPC / GiroCode, upi://, bitcoin: ...).

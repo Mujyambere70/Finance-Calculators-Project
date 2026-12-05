@@ -4,7 +4,7 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const csrf = $('meta[name=csrf-token]').content;
-  // translations (version 2): window.I18N comes from /i18n/<lang>.js; T('{0} months', 5) fills the gaps
+  // translations (version 1.2): window.I18N comes from /i18n/<lang>.js; T('{0} months', 5) fills the gaps
   const I18N = window.I18N || {};
   const T = (text, ...args) => args.reduce((o, a, i) => o.split('{' + i + '}').join(a), I18N[text] || text);
   window.T = T;
@@ -24,7 +24,7 @@
   const siteDefault = document.body.dataset.currency || 'RWF';
   let currency = store.get('cw_currency', siteDefault);
   if (!LOCALES[currency]) currency = LOCALES[siteDefault] ? siteDefault : 'RWF';
-  // version 3: a tax calculator always works in the currency of its tax table (KES for Kenya, INR for India ...)
+  // version 1.3: a tax calculator always works in the currency of its tax table (KES for Kenya, INR for India ...)
   const fixedCur = document.querySelector('#calcForm')?.dataset.fixedCurrency;
   if (fixedCur && LOCALES[fixedCur]) currency = fixedCur;
   // shillings, francs etc. have no cents: use the currency's own number of decimals
@@ -91,7 +91,7 @@
   applyCurrency();
   window.CW = { $, $$, T, csrf, fmtMoney, fmtShort, fmtDate, raw, prettify, toast, cur: () => currency };
 
-  // ------------------------------------------------------------------ version 4: dark mode, embed code, saved search
+  // ------------------------------------------------------------------ version 1.4: dark mode, embed code, saved search
   const themeBtn = $('#themeBtn');
   const showTheme = () => { if (themeBtn) themeBtn.textContent = document.documentElement.dataset.theme === 'dark' ? '☀' : '🌙'; };
   themeBtn?.addEventListener('click', () => {
@@ -179,11 +179,13 @@
     $$('.field').forEach(f => f.classList.remove('bad'));
     let r;
     try {
-      // version 4: an embedded calculator (on another website) uses the public API - it has no CalcWise session there
+      // version 1.4: an embedded calculator (on another website) uses the public API - it has no CalcWise session there
       const url = form.dataset.api === 'v1' ? `/api/v1/calc/${kind}` : `/api/calc/${kind}`;
       r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf, 'X-Count': my === 1 ? '1' : '0' }, body: JSON.stringify(readForm()) });
-    } catch (e) { toast(T('No connection to the server.')); return; }
+    } catch (e) { r = null; }
     if (my !== seq) return;                         // an older answer came late - ignore it
+    // version 1.4: no internet (or the server is down) - the same maths runs on this device (static/offline_calc.js)
+    if (!r || r.status >= 500) { calcHere(); return; }
     const data = await r.json();
     if (!r.ok) {
       for (const [field, msg] of Object.entries(data.errors || {})) {
@@ -197,6 +199,38 @@
     $('#results').classList.remove('stale');
     window.lastResult = data;
     render(data);
+  }
+
+  // version 1.4: a message of calculators.py in the visitor's language ("{0} must be at least {1}." and its gaps)
+  const TP = msg => {
+    if (I18N[msg]) return I18N[msg];
+    for (const [k, v] of Object.entries(I18N)) {
+      if (!k.includes('{0}')) continue;
+      const re = new RegExp('^' + k.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{(\d)\}/g, '(.+?)') + '$');
+      const m = re.exec(msg);
+      if (m) return m.slice(1).reduce((o, a, i) => o.split('{' + i + '}').join(I18N[a] || a), v);
+    }
+    return msg;
+  };
+  let toldOffline = false;
+  function calcHere() {
+    if (!window.OfflineCalc || !OfflineCalc.supports(kind) || form.dataset.api === 'v1') {
+      toast(T('No connection to the server.')); return;
+    }
+    $$('.field').forEach(f => f.classList.remove('bad'));
+    let data;
+    try { data = OfflineCalc.calculate(kind, readForm()); } catch (e) {
+      const f = e.field && ($(`.field[data-field="${e.field}"]`) || $(`.field[data-field="term"]`));
+      if (f) { f.classList.add('bad'); $('.err', f).textContent = TP(e.message); } else toast(TP(e.message));
+      $('#results').classList.add('stale');
+      return;
+    }
+    data.sentence = T(data.sentence);
+    data.offline = true;
+    $('#results').classList.remove('stale');
+    window.lastResult = data;
+    render(data);
+    if (!toldOffline) { toldOffline = true; toast(T('No internet: the answer was worked out on this device.')); }
   }
 
   // ------------------------------------------------------------------ what each calculator shows
@@ -309,7 +343,7 @@
       }),
       table: d => ({ title: 'Year by year', cols: [['year', 'Year'], ['price', 'Price', 'm'], ['buys', 'What the money buys', 'm']], rows: d.schedule }),
     },
-    // ---------------------------------------------------------------- version 4
+    // ---------------------------------------------------------------- version 1.4
     'debt-payoff': {
       big: 'payoff_months', label: 'Debt-free in', fmt: s => T('{0} months', s.payoff_months),
       kpis: s => [
@@ -453,7 +487,7 @@
       currentTable.rows.map(r => `<tr>${currentTable.cols.map(c => `<td class="${c[2] === 'm' ? 'num' : ''}">${esc(cell(r[c[0]], c[2]))}</td>`).join('')}</tr>`).join('') + '</tbody>';
   }
 
-  // ------------------------------------------------------------------ range of outcomes (Monte Carlo, version 2)
+  // ------------------------------------------------------------------ range of outcomes (Monte Carlo, version 1.2)
   function rangeCard(d) {
     const card = $('#rangeCard');
     if (!card) return;
@@ -617,7 +651,7 @@
     if (!data.updated) setTimeout(() => location.href = `${location.pathname}?saved=${data.id}`, 900);
   });
 
-  // ------------------------------------------------------------------ PDF report made on the server (version 2)
+  // ------------------------------------------------------------------ PDF report made on the server (version 1.2)
   $('#pdfBtn')?.addEventListener('click', () => {
     const f = document.createElement('form');
     f.method = 'post'; f.action = `/api/pdf/${kind}`; f.hidden = true;

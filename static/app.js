@@ -213,6 +213,12 @@
     return msg;
   };
   let toldOffline = false;
+  // version 1.5: the tax tables for the tax calculators without internet (the service worker keeps /tax-tables.json)
+  if (kind && kind.startsWith('tax-') && window.OfflineCalc && OfflineCalc.setTaxTables) {
+    fetch('/tax-tables.json').then(r => r.ok ? r.json() : Promise.reject(r.status))
+      .then(d => { OfflineCalc.setTaxTables(d); store.set('cw_tax_tables', JSON.stringify(d)); })
+      .catch(() => { try { OfflineCalc.setTaxTables(JSON.parse(store.get('cw_tax_tables') || 'null')); } catch (e) { /* none yet */ } });
+  }
   function calcHere() {
     if (!window.OfflineCalc || !OfflineCalc.supports(kind) || form.dataset.api === 'v1') {
       toast(T('No connection to the server.')); return;
@@ -664,4 +670,14 @@
   conditions();
   $$('.money-input').forEach(prettify);
   calc();
+})();
+
+/* version 1.5: an embedded calculator tells the page around it how tall it is, so widget.js can size the frame */
+(() => {
+  if (!document.body.classList.contains('embed') || window.parent === window || !window.ResizeObserver) return;
+  let last = 0;
+  new ResizeObserver(() => {
+    const h = Math.ceil(document.documentElement.scrollHeight);
+    if (Math.abs(h - last) > 2) { last = h; window.parent.postMessage({ calcwise: 'height', height: h, path: location.pathname }, '*'); }
+  }).observe(document.body);
 })();

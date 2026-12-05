@@ -87,7 +87,10 @@ class RateService:
         self.live = False                            # version 1.4: near-live Coinbase rates on top of the daily ones
         self.lock = threading.Lock()
         with self.db.connect() as con:
-            con.execute("CREATE TABLE IF NOT EXISTS fx_cache (key TEXT PRIMARY KEY, data TEXT NOT NULL, fetched_at REAL NOT NULL)")
+            real = "DOUBLE PRECISION" if self.db.is_postgres else "REAL"     # version 1.5: REAL is only 4 bytes in PostgreSQL
+            con.execute(f"CREATE TABLE IF NOT EXISTS fx_cache (key TEXT PRIMARY KEY, data TEXT NOT NULL, fetched_at {real} NOT NULL)")
+            if self.db.is_postgres:
+                con.execute("ALTER TABLE fx_cache ALTER COLUMN fetched_at TYPE DOUBLE PRECISION")
 
     def _load(self, key):
         with self.db.connect() as con:

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ LANG }}">
+<html lang="{{ LANG }}"{% if look and look.dark %} data-theme="dark"{% endif %}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,7 @@
 <title>{{ calc.title }} · {{ CFG.site_name }}</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body class="embed" style="--accent:{{ calc.color }}" data-currency="{{ DEFAULT_CURRENCY }}">
+<body class="embed{{ ' dark' if look.dark }}{{ ' own-font' if look.font }}" style="{{ look.style }}" data-currency="{{ DEFAULT_CURRENCY }}">
 <main id="main" class="wrap">
   <div class="embed-head">
     <span class="ch-icon sm">{{ calc.icon }}</span><h1>{{ calc.title }}</h1>

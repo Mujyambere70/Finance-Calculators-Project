@@ -25,6 +25,9 @@ os.environ.pop("DATABASE_URL", None)                   # never the real database
 # version 1.4: fake keys, so the "Continue with Google / Microsoft" buttons and their pages are opened too
 os.environ.update(GOOGLE_CLIENT_ID="check", GOOGLE_CLIENT_SECRET="check", MICROSOFT_CLIENT_ID="check",
                   MICROSOFT_CLIENT_SECRET="check")
+# version 1.5: fake SMS and WhatsApp keys, so the phone part of My account is checked too
+os.environ.update(AT_USERNAME="sandbox", AT_API_KEY="check", TWILIO_ACCOUNT_SID="AC0", TWILIO_AUTH_TOKEN="check",
+                  TWILIO_FROM="+15005550006", TWILIO_WHATSAPP_FROM="+14155238886")
 logging.disable(logging.CRITICAL)
 
 from app import create_app  # noqa: E402

@@ -1,0 +1,21 @@
+{% extends "admin/base.html" %}
+{% block title %}Launch checklist{% endblock %}
+{% block content %}
+<h1>Launch checklist</h1>
+<p class="lead">{{ score }} of {{ total }} checks are fine. Red items must be fixed before the website is announced; grey items are optional.</p>
+<section class="card">
+  <ul class="launch-list">{% for c in checks %}
+    <li><span aria-hidden="true">{{ {'ok': '✅', 'warn': '⚠️', 'bad': '❌'}.get(c.state, '➖') }}</span><span><b>{{ c.title }}</b> <span class="sr">{{ c.state }}</span></span>{% if c.how and c.state != 'ok' %}<span class="how">{{ c.how }}</span>{% endif %}</li>{% endfor %}
+  </ul>
+</section>
+<section class="card"><h2>Test the e-mail</h2>
+  <p class="small muted">Sends a short e-mail to your own address ({{ STAFF.email }}) and shows what happened.</p>
+  <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn">Send me a test e-mail</button></form>
+</section>
+<section class="card"><h2>Background jobs</h2>
+  <table class="list"><thead><tr><th scope="col">Job</th><th scope="col">Last time it did something</th></tr></thead><tbody>
+    {% for name, label in [('weekly_report', 'Weekly report to the administrators'), ('plan_emails', 'Monthly e-mails of tracked plans')] %}
+    <tr><td>{{ label }}</td><td translate="no">{{ jobs_state.get(name, '-') }}</td></tr>{% endfor %}
+  </tbody></table>
+</section>
+{% endblock %}

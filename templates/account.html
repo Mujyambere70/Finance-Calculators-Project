@@ -6,6 +6,8 @@
     <div><h1>My account</h1><p class="muted">{{ user.name }} · <span translate="no">{{ user.email }}</span> · {{ n_saved }} saved calculations</p></div>
     <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-light">Sign out</button></form>
   </div>
+  {% if V15.verify_on and not user.email_verified %}<div class="notice warning verify-note"><p>Please confirm your e-mail address: open the link we sent to <b translate="no">{{ user.email }}</b>. Until then rate alerts and plan e-mails are not sent.</p>
+    <form method="post" action="{{ url_for('account_phone') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="verify_email"><button class="btn btn-light sm">Send the link again</button></form></div>{% endif %}
   <div class="acct-grid">
     <section class="card" id="alerts">
       <h2>Exchange-rate alerts</h2>
@@ -44,6 +46,29 @@
           <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="telegram_code">
             <p class="small muted">Get your rate alerts in Telegram, a few seconds after the rate crosses your target.</p>
             <button class="btn btn-light sm">Connect Telegram</button></form>
+        {% endif %}
+      </div>{% endif %}
+      {% if V15.sms_on or V15.wa_on %}<div class="tg-box phone-box" id="phone">
+        <h3>SMS{% if V15.wa_on %} and WhatsApp{% endif %}</h3>
+        {% if user.phone and user.phone_verified %}
+          <p class="small"><span class="badge good">Confirmed</span> <span translate="no">{{ V15.masked(user.phone) }}</span></p>
+          <form method="post" action="{{ url_for('account_phone') }}" class="row-inline"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="alerts">
+            {% if V15.sms_on %}<label class="check"><input type="checkbox" name="sms" value="1" {{ 'checked' if user.sms_alerts }}> Alerts by SMS</label>{% endif %}
+            {% if V15.wa_on %}<label class="check"><input type="checkbox" name="whatsapp" value="1" {{ 'checked' if user.whatsapp_alerts }}> Alerts by WhatsApp</label>{% endif %}
+            <button class="btn btn-light sm">Save</button></form>
+          <form method="post" action="{{ url_for('account_phone') }}" data-confirm="Remove your phone number?"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="remove"><button class="linkbtn small">Remove the number</button></form>
+        {% elif user.phone %}
+          <p class="small">We sent a 6-digit code to <span translate="no">{{ V15.masked(user.phone) }}</span>.</p>
+          <form method="post" action="{{ url_for('account_phone') }}" class="row-inline"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="verify">
+            <label for="phCode" class="sr">6-digit code</label><input id="phCode" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="123456">
+            <button class="btn btn-primary sm">Confirm</button></form>
+          <form method="post" action="{{ url_for('account_phone') }}" class="row-inline"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="code"><button class="linkbtn small">Send a new code</button></form>
+          <form method="post" action="{{ url_for('account_phone') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="remove"><button class="linkbtn small">Use another number</button></form>
+        {% else %}
+          <p class="small muted">Get your rate alerts as a text message, even without internet on the phone.</p>
+          <form method="post" action="{{ url_for('account_phone') }}" class="row-inline"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="set">
+            <label for="phNum" class="sr">Mobile number</label><input id="phNum" name="phone" type="tel" autocomplete="tel" required placeholder="+250 788 123 456">
+            <button class="btn btn-light sm">Send me a code</button></form>
         {% endif %}
       </div>{% endif %}
       <form method="post" class="stack">
@@ -93,6 +118,16 @@
         <div class="row2"><div><label for="fPw">Password</label><input id="fPw" name="password" type="password" autocomplete="new-password" minlength="8" required></div>
           <div><label for="fPw2">Password again</label><input id="fPw2" name="password2" type="password" autocomplete="new-password" minlength="8" required></div></div>
         <button class="btn btn-light">Save the password</button></form>
+      {% endif %}
+      {% if V15.passkeys_on %}
+      <h3>Passkeys</h3>
+      <p class="small muted">Sign in with your fingerprint, your face or the screen lock of this phone or computer - no password to type.</p>
+      {% set keys = PASSKEYS(user.id) %}
+      {% if keys %}<ul class="plain-list">{% for k in keys %}<li class="row-inline"><span aria-hidden="true">🔑</span> {{ k.name }} <span class="small muted">· <span>last used</span> <span translate="no">{{ (k.last_used or k.created_at)[:10] }}</span></span>
+        <form method="post" action="{{ url_for('passkey_delete', pid=k.id) }}" class="mini-form" data-confirm="Remove this passkey?"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="linkbtn">Remove</button></form></li>{% endfor %}</ul>{% endif %}
+      <div class="row-inline pk-add"><label for="pkName" class="sr">Name of the passkey</label><input id="pkName" maxlength="60" placeholder="My phone">
+        <button type="button" class="btn btn-light sm" id="pkAdd">🔑 Add a passkey</button></div>
+      <p class="small err-text" id="pkMsg" role="status"></p>
       {% endif %}
     </section>
     <section class="card">

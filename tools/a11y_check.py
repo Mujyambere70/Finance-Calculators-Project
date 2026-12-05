@@ -24,6 +24,9 @@ os.environ.pop("DATABASE_URL", None)
 # version 1.4: fake provider keys, so the sign-in buttons are checked too
 os.environ.update(GOOGLE_CLIENT_ID="check", GOOGLE_CLIENT_SECRET="check", MICROSOFT_CLIENT_ID="check",
                   MICROSOFT_CLIENT_SECRET="check", APPLE_CLIENT_ID="", GITHUB_CLIENT_ID="check", GITHUB_CLIENT_SECRET="check")
+# version 1.5: fake SMS and WhatsApp keys, so the phone part of My account is checked too
+os.environ.update(AT_USERNAME="sandbox", AT_API_KEY="check", TWILIO_ACCOUNT_SID="AC0", TWILIO_AUTH_TOKEN="check",
+                  TWILIO_FROM="+15005550006", TWILIO_WHATSAPP_FROM="+14155238886")
 logging.disable(logging.CRITICAL)
 
 PAGES = [("guest", u) for u in ("/", "/calculator/investment", "/calculator/bond", "/calculator/loan",
@@ -43,7 +46,8 @@ PAGES = [("guest", u) for u in ("/", "/calculator/investment", "/calculator/bond
                                 "/admin/users", "/admin/staff", "/admin/backup", "/admin/audit", "/admin/me",
                                 "/admin/settings", "/admin/translations", "/admin/outbox", "/admin/qr", "/admin/saved",
                                 "/admin/users/1", "/admin/staff/2", "/admin/taxes/IN", "/admin/returns",
-                                "/admin/returns/sp500", "/admin/returns/new", "/admin/review", "/admin/taxes/NG")] + \
+                                "/admin/returns/sp500", "/admin/returns/new", "/admin/review", "/admin/taxes/NG",
+                                "/admin/launch")] + \
         [("guest-ru", u) for u in ("/", "/calculator/tax-ru")] + [("guest-fr", u) for u in ("/", "/faq", "/qr/whatsapp", "/calculator/debt-payoff")]
 USERS = {"user": ("/login", "demo@calcwise.example", "demo2026"), "admin": ("/admin/login", "admin@calcwise.example", "admin2026")}
 
@@ -57,6 +61,14 @@ def main(axe_path, out=None):
     from playwright.sync_api import sync_playwright
     from app import create_app
     app = create_app(os.path.join(tempfile.mkdtemp(), "a11y.db"), rate_fetch=no_net)
+    with app.store.connect() as c:                       # version 1.5: a tracked plan of the demo visitor
+        uid = c.execute("SELECT id FROM users WHERE email = 'demo@calcwise.example'").fetchone()[0]
+        month = __import__("datetime").date.today().strftime("%Y-%m")
+        sid = c.execute("INSERT INTO saved (owner, kind, name, inputs, summary, currency, created_at, updated_at, track_start) "
+                        "VALUES (?, 'savings-goal', 'Car fund', ?, '{}', 'RWF', ?, ?, ?)",
+                        (f"u:{uid}", '{"target": "1200000", "years": "2", "rate": "6"}', month, month, month)).lastrowid
+        c.execute("INSERT INTO plan_entries (saved_id, month, deposit, created_at) VALUES (?, ?, 30000, ?)", (sid, month, month))
+    PAGES.append(("user", f"/saved/{sid}/track"))
     s = socket.socket()
     s.bind(("127.0.0.1", 0))
     port = s.getsockname()[1]

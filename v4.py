@@ -1,5 +1,5 @@
 """
-v4.py - the public pages and actions added in CalcWise version 4.
+v4.py - the public pages and actions added in CalcWise version 1.4.
 
   /q/<code>                    dynamic QR codes: a short CalcWise address that sends the visitor to a target the
                                owner can change at any time; every scan is counted per day
@@ -15,6 +15,7 @@ None of these pages keeps personal data that version 1.3 did not keep already.
 
 import io
 import json
+import re
 
 import segno
 from flask import Response, abort, flash, g, jsonify, redirect, render_template, request, url_for
@@ -25,6 +26,31 @@ import telegram
 from forms import SUMMARY
 from i18n import T
 from store import StoreError
+
+
+HEX = re.compile(r"^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
+FONTS = {"system": 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', "serif": 'Georgia, "Times New Roman", serif',
+         "inter": 'Inter, system-ui, sans-serif'}
+
+
+def embed_look(args, accent):
+    """Version 1.5: the host website chooses the colours (?accent=0d9488&bg=ffffff&card=f8fafc&text=1e293b&radius=8&font=serif
+    &theme=dark). Only colours, a number and a font name from a fixed list are accepted - nothing else reaches the page."""
+    def col(name):
+        m = HEX.match(args.get(name, "") or "")
+        return "#" + m.group(1) if m else None
+    style = [f"--accent:{col('accent') or accent}"]
+    if col("bg"):
+        style.append(f"--bg:{col('bg')}")
+    if col("card"):
+        style.append(f"--card:{col('card')}")
+    if col("text"):
+        style += [f"--text:{col('text')}", f"--ink:{col('text')}"]
+    if (args.get("radius") or "").isdigit():
+        style.append(f"--r:{min(int(args['radius']), 30)}px")
+    if args.get("font") in FONTS:
+        style.append(f"--font:{FONTS[args['font']]}")
+    return {"style": ";".join(style), "dark": args.get("theme") == "dark", "font": args.get("font") in FONTS}
 
 
 def register(app, store, acc, calcs, run, visible_calcs):
@@ -137,7 +163,8 @@ def register(app, store, acc, calcs, run, visible_calcs):
         values.update({k: v for k, v in request.args.items() if k in values})
         table = store.tax_tables().get(calc["tax"]) if calc.get("tax") else None
         g.embed = True
-        return render_template("embed.html", kind=kind, calc=calc, values=values, saved=None, tax_table=table)
+        return render_template("embed.html", kind=kind, calc=calc, values=values, saved=None, tax_table=table,
+                               look=embed_look(request.args, calc["color"]))
 
     # ---------------------------------------------------------------- Telegram
     @app.route("/telegram/<secret>", methods=["POST"])

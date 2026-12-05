@@ -51,7 +51,7 @@ def texts_of_page(page):
 
 def code_messages():
     out = []
-    py = re.compile(r'(?:StoreError|CalcError|GenError|SciError|QRError|\bT|\bdone)\(\s*(?:"[a-z_:]+",\s*)?(f?)"((?:[^"\\]|\\.)+)"')
+    py = re.compile(r'(?:StoreError|CalcError|GenError|SciError|QRError|SmsError|PasskeyError|\bT|\bdone|translate_text|\btr)\(\s*(?:"[a-z_:]+",\s*)?(f?)"((?:[^"\\]|\\.)+)"')
     js = re.compile(r"\bT\(\s*'((?:[^'\\]|\\.)+)'")
     for name in sorted(os.listdir(HERE)):
         if name.endswith(".py") and name != "demo_data.py":
@@ -95,6 +95,12 @@ def code_messages():
         except Exception as e:                                     # pragma: no cover
             print("example failed", kind, e, file=sys.stderr)
     out.append(income_tax({"amount": 1}, DEFAULT_TAXES["RW"])["sentence"])
+    import tracking                                                    # version 1.5: the monthly plan e-mail
+    seen = []
+    for st in ("ahead", "behind", "on_track"):
+        tracking.reminder_text("x", {"status": st, "difference": 1, "monthly_needed": 1, "planned_balance": 1, "balance": 1},
+                               "RWF", "l", lambda t: seen.append(t) or t)
+    out += seen
     return out
 
 
@@ -110,7 +116,9 @@ def _first_saved(app):
 
 def crawl():
     os.environ.update(TELEGRAM_BOT_TOKEN="1:x", TELEGRAM_BOT_NAME="CalcWiseBot", CALCWISE_WORKER="0",
-                      GOOGLE_CLIENT_ID="g", GOOGLE_CLIENT_SECRET="s", MICROSOFT_CLIENT_ID="m", MICROSOFT_CLIENT_SECRET="s")
+                      GOOGLE_CLIENT_ID="g", GOOGLE_CLIENT_SECRET="s", MICROSOFT_CLIENT_ID="m", MICROSOFT_CLIENT_SECRET="s",
+                      AT_USERNAME="sandbox", AT_API_KEY="k", TWILIO_ACCOUNT_SID="AC1", TWILIO_AUTH_TOKEN="t",
+                      TWILIO_FROM="+15005550006", TWILIO_WHATSAPP_FROM="+14155238886")       # version 1.5: SMS and WhatsApp
     from app import create_app
     tmp = tempfile.mkdtemp()
     app = create_app(os.path.join(tmp, "c.db"), rate_fetch=lambda *a, **k: {})
@@ -154,6 +162,25 @@ def crawl():
     c.post("/account", data={"csrf_token": t, "action": "telegram_code"})
     c.post("/account", data={"csrf_token": t, "action": "api_key_new", "name": "App"})
     walk(c, ["/account", "/saved", f"/qr/saved/{qid}/dynamic", f"/s/{sid['share_token']}" if sid else "/saved"], "/account", 12)
+    # version 1.5: goal tracking, phone states, passkeys, e-mail check
+    gid = c.post("/api/saved", json={"kind": "savings-goal", "name": "Car fund", "inputs": {"target": "1200000", "years": "2", "rate": "6"}},
+                 headers=h).get_json()["id"]
+    seen.discard("/saved")
+    walk(c, [f"/saved/{gid}/track", "/saved"], "/saved", 3)
+    c.post(f"/saved/{gid}/track", data={"csrf_token": t, "action": "start", "month": __import__("datetime").date.today().strftime("%Y-%m")})
+    seen.discard(f"/saved/{gid}/track")
+    walk(c, [f"/saved/{gid}/track"], "/saved", 1)
+    demo = app.accounts.users()[-1]["id"]
+    for state in ("UPDATE users SET phone = '+250788123456', email_verified = 0 WHERE id = ?",
+                  "UPDATE users SET phone_verified = 1 WHERE id = ?"):
+        with app.store.connect() as con:
+            con.execute(state, (demo,))
+            con.execute("INSERT INTO user_passkeys (user_id, cred_id, public_key, alg, created_at) VALUES (?, ?, 'x', -7, '2026-12-06') "
+                        "ON CONFLICT (cred_id) DO NOTHING", (demo, "cred-1"))
+        os.environ.update(SMTP_HOST="smtp.example", MAIL_FROM="no-reply@calcwise.example")
+        seen.discard("/account")
+        walk(c, ["/account"], "/account", 1)
+        os.environ.pop("SMTP_HOST"); os.environ.pop("MAIL_FROM")
     s = app.test_client()                                              # version 1.4: an account made with Google
     uid = app.social.register("google", {"subject": "g-1", "email": "new.google@calcwise.example", "verified": True,
                                          "name": "New Person"})
@@ -171,7 +198,8 @@ def crawl():
     uid = app.accounts.users()[0]["id"]
     walk(a, ["/admin", "/admin/me", "/admin/settings", "/admin/translations", "/admin/outbox", "/admin/qr", "/admin/saved",
              f"/admin/users/{uid}", "/admin/staff/2", "/admin/taxes/KE", "/admin/taxes/IN", "/admin/taxes/NG",
-             "/admin/taxes/IN-OLD", "/admin/returns", "/admin/returns/sp500", "/admin/returns/new", "/admin/review"], "/admin", 200)
+             "/admin/taxes/IN-OLD", "/admin/returns", "/admin/returns/sp500", "/admin/returns/new", "/admin/review",
+             "/admin/launch"], "/admin", 200)
     return found
 
 

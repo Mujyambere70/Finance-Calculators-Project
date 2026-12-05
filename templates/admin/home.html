@@ -2,6 +2,7 @@
 {% block title %}Dashboard{% endblock %}
 {% block content %}
 <h1>Dashboard</h1><p class="lead">Hello {{ STAFF.name.split(' ')[0] }}. Everything on the website can be changed from the menu on the left.</p>
+{% if not mail_ok %}<p class="notice warning">No mail server is set, so password-reset links and alerts are kept in the outbox and not sent.{% if STAFF.role == 'admin' %} See the <a href="{{ url_for('admin_launch') }}">launch checklist</a>.{% endif %}</p>{% endif %}
 <div class="adm-cards">
   <div class="kpi"><small>Calculations (30 days)</small><b>{{ '{:,}'.format(use.total) }}</b></div>
   <div class="kpi"><small>Accounts</small><b>{{ counts.users }}</b><em>{{ counts.saved }} saved calculations</em></div>

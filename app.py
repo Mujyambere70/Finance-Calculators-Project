@@ -1,5 +1,5 @@
 """
-CalcWise - finance calculators web app (Flask), version 4.
+CalcWise - finance calculators web app (Flask), version 1.5.
 
 Run:  pip install -r requirements.txt
       python app.py      ->  http://127.0.0.1:5000        back office: /admin
@@ -50,13 +50,15 @@ from scientific import SciError, convert, evaluate
 from store import LANGS, Store, StoreError, now
 from taxes import income_tax
 import jobs
+import sms
 import social
 import telegram
 import v4
+import v15
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 OWNER_COOKIE = "cw_owner"
-VERSION = "1.4"
+VERSION = "1.5"
 LIMITS = {"api": (120, 60), "login": (10, 600), "register": (5, 3600), "contact": (5, 3600), "pdf": (20, 60),
           "api_key": (600, 60)}
 GZIP_TYPES = ("text/html", "text/css", "application/javascript", "application/json", "image/svg+xml", "text/csv",
@@ -98,7 +100,15 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
                 to_tg = channel in ("telegram", "both") and u.get("telegram_chat") and store.site("telegram_alerts")
                 if to_tg:                                      # version 1.4: Telegram, through the same outbox
                     telegram.queue(store, u["telegram_chat"], subject, body)
-                if u.get("email_alerts", 1) and (channel in ("email", "both") or not to_tg):
+                phone = u.get("phone") if u.get("phone_verified") else ""          # version 1.5: SMS and WhatsApp
+                to_sms = bool(phone and u.get("sms_alerts") and store.site("sms_alerts") and sms.sms_configured())
+                to_wa = bool(phone and u.get("whatsapp_alerts") and store.site("whatsapp_alerts") and sms.whatsapp_configured())
+                if to_sms:
+                    sms.queue(store, phone, subject, body, "sms")
+                if to_wa:
+                    sms.queue(store, phone, subject, body, "whatsapp")
+                if u.get("email_alerts", 1) and u.get("email_verified", 1) and \
+                        (channel in ("email", "both") or not (to_tg or to_sms or to_wa)):
                     mailer.send(store, u["email"], subject, body, "alert")
         return True
 
@@ -485,6 +495,10 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
                 return render_template("register.html", form=request.form), 429
             try:
                 uid, moved = acc.register(request.form, g.owner_cookie)
+                if store.site("email_verify"):                     # version 1.5: confirm the e-mail address
+                    with store.connect() as c:
+                        c.execute("UPDATE users SET email_verified = 0 WHERE id = ?", (uid,))
+                    app.send_verify(acc.user(uid))
             except StoreError as e:
                 flash(T(str(e)), "error")
                 return render_template("register.html", form=request.form), 400
@@ -523,7 +537,9 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
             flash(T("Welcome back, {0}!", user["name"]) + (" " + T("{0} saved calculation(s) moved into your account.", moved) if moved else ""), "success")
             nxt = request.args.get("next", "")
             return redirect(nxt if nxt.startswith("/") and not nxt.startswith("//") else url_for("saved_list"))
-        return render_template("login.html", need_code=False, email="")
+        pending = session.get("pending_login")             # version 1.5: a passkey without fingerprint still asks the code
+        need = bool(request.args.get("code") and pending and time.time() - pending["t"] < 300)
+        return render_template("login.html", need_code=need, email="")
 
     @app.route("/logout", methods=["POST"])
     def logout():
@@ -1017,12 +1033,14 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
         with store.connect() as con:
             if con.execute("DELETE FROM saved WHERE id = ? AND owner = ?", (sid, g.owner)).rowcount == 0:
                 abort(404)
+            con.execute("DELETE FROM plan_entries WHERE saved_id = ?", (sid,))         # version 1.5
         flash(T("Calculation deleted."), "success")
         return redirect(url_for("saved_list"))
 
     @app.route("/saved/delete-all", methods=["POST"])
     def saved_delete_all():
         with store.connect() as con:
+            con.execute("DELETE FROM plan_entries WHERE saved_id IN (SELECT id FROM saved WHERE owner = ?)", (g.owner,))
             n = con.execute("DELETE FROM saved WHERE owner = ?", (g.owner,)).rowcount
         flash(T("{0} calculations deleted.", n), "success")
         return redirect(url_for("saved_list"))
@@ -1036,7 +1054,9 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
 
     v4.register(app, store, acc, calcs, run, visible_calcs)                # version 1.4 pages
     social.register(app, store, acc, limited, current_user, login_required)  # version 1.4: Google, Microsoft & co
-    app.worker = jobs.start(store, fx)                                     # e-mails, Telegram, weekly report
+    v15.register(app, store, acc, limited, current_user, login_required, calcs)  # version 1.5
+    app.scheduled = [("plan_emails", app.monthly_plan_emails, 3600)]        # version 1.5: monthly e-mails of tracked plans
+    app.worker = jobs.start(store, fx, app.scheduled)                      # e-mails, Telegram, SMS, weekly report
 
     # ---------------------------------------------------------------- errors
     @app.errorhandler(404)

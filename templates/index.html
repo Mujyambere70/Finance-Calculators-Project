@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% block jsonld %}<script type="application/ld+json">{{ JSONLD_APP()|tojson }}</script>{% endblock %}
 {% block content %}
 <section class="hero">
   <div class="wrap hero-grid">

@@ -12,6 +12,8 @@ Version 1.1 kept only the saved calculations. Version 1.2 keeps:
 The same SQL runs on SQLite (computer) and PostgreSQL / Neon (online) through db.py.
 """
 
+import hashlib
+import hmac
 import html
 import json
 import re
@@ -253,6 +255,30 @@ CREATE TABLE IF NOT EXISTS user_logins (
     UNIQUE (provider, subject)
 );
 CREATE INDEX IF NOT EXISTS idx_user_logins_user ON user_logins (user_id);
+-- version 1.5: goal tracking (the real money put aside each month for a saved plan)
+CREATE TABLE IF NOT EXISTS plan_entries (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    saved_id   INTEGER NOT NULL REFERENCES saved(id) ON DELETE CASCADE,
+    month      TEXT NOT NULL,
+    deposit    REAL NOT NULL DEFAULT 0,
+    balance    REAL,
+    note       TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    UNIQUE (saved_id, month)
+);
+-- version 1.5: passkeys (WebAuthn) - only the public key is kept
+CREATE TABLE IF NOT EXISTS user_passkeys (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    cred_id     TEXT NOT NULL UNIQUE,
+    public_key  TEXT NOT NULL,
+    alg         INTEGER NOT NULL,
+    sign_count  INTEGER NOT NULL DEFAULT 0,
+    name        TEXT NOT NULL DEFAULT '',
+    created_at  TEXT NOT NULL,
+    last_used   TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_user_passkeys_user ON user_passkeys (user_id);
 """
 # indexes on columns added by MIGRATIONS (made after the columns exist)
 INDEXES_V4 = [
@@ -291,6 +317,19 @@ MIGRATIONS = [
     ("content_tr", "by_who", "TEXT NOT NULL DEFAULT ''"),
     # version 1.4: 0 = the account was made with Google & co and has no password of its own yet
     ("users", "password_set", "INTEGER NOT NULL DEFAULT 1"),
+    # version 1.5: SMS / WhatsApp alerts, e-mail check, new-device notice, goal tracking
+    ("users", "phone", "TEXT NOT NULL DEFAULT ''"),
+    ("users", "phone_verified", "INTEGER NOT NULL DEFAULT 0"),
+    ("users", "phone_code", "TEXT NOT NULL DEFAULT ''"),
+    ("users", "phone_code_at", "REAL NOT NULL DEFAULT 0"),
+    ("users", "phone_tries", "INTEGER NOT NULL DEFAULT 0"),
+    ("users", "sms_alerts", "INTEGER NOT NULL DEFAULT 0"),
+    ("users", "whatsapp_alerts", "INTEGER NOT NULL DEFAULT 0"),
+    ("users", "email_verified", "INTEGER NOT NULL DEFAULT 1"),
+    ("users", "known_devices", "TEXT NOT NULL DEFAULT ''"),
+    ("saved", "track_start", "TEXT NOT NULL DEFAULT ''"),
+    ("saved", "track_remind", "INTEGER NOT NULL DEFAULT 0"),
+    ("saved", "track_mailed", "TEXT NOT NULL DEFAULT ''"),
 ]
 
 LANGS = {"en": "English", "ru": "Русский", "fr": "Français"}
@@ -510,6 +549,19 @@ SITE_SETTINGS = {
                             "Until approved, visitors see the English text."),
     "share_links": ("Accounts", "Visitors can share a read-only link to a saved calculation", "bool", "1", ""),
     "embed_widgets": ("Brand", "Other websites can embed the calculators", "bool", "1", "Shows the embed code under every calculator."),
+    # version 1.5
+    "sms_alerts": ("Alerts", "Rate alerts can go by SMS", "bool", "1", "Needs the keys of Africa's Talking or Twilio."),
+    "whatsapp_alerts": ("Alerts", "Rate alerts can go by WhatsApp", "bool", "1", "Needs the Twilio keys and TWILIO_WHATSAPP_FROM."),
+    "sms_month_limit": ("Alerts", "Most SMS and WhatsApp messages a month", "int:0:100000", "300",
+                        "SMS cost money: above this number they are kept, not sent. 0 = none."),
+    "goal_tracking": ("Accounts", "Visitors can track a saved plan with their real deposits", "bool", "1", ""),
+    "goal_reminders": ("Accounts", "Monthly e-mail with the progress of a tracked plan", "bool", "1", "Sent on the 1st of each month to people who asked for it."),
+    "passkeys": ("Accounts", "Visitors can sign in with a passkey (fingerprint, face or screen lock)", "bool", "1", ""),
+    "email_verify": ("Accounts", "New accounts confirm their e-mail address", "bool", "1",
+                     "A link is e-mailed after sign-up. Alerts and reminders go out only to confirmed addresses."),
+    "signin_notice": ("Accounts", "E-mail people when their account is used on a new device", "bool", "1", ""),
+    "offline_taxes": ("Exchange rates", "Tax calculators work without internet", "bool", "1",
+                      "The tax tables are kept on the device of the visitor."),
 }
 DEFAULT_RETURN_SETS = [
     # (code, name, source, notes, column of tools data) - filled from return_data.py
@@ -611,10 +663,16 @@ class Store:
                 if table not in have:
                     have[table] = set(c.columns(table))
                 if column not in have[table]:
+                    if self.db.is_postgres:          # version 1.5: REAL is a 4-byte float in PostgreSQL - too rough for times
+                        ddl = re.sub(r"\bREAL\b", "DOUBLE PRECISION", re.sub(r"\bINTEGER\b", "BIGINT", ddl))
                     c.execute(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}")  # nosec B608 - fixed names from MIGRATIONS
                     have[table].add(column)
             for sql in INDEXES_V4:
                 c.execute(sql)
+            if self.db.is_postgres:                  # version 1.5: repair the columns that versions 1.3-1.4 added as REAL
+                for r in c.execute("SELECT table_name, column_name FROM information_schema.columns "
+                                   "WHERE table_schema = current_schema() AND data_type = 'real'").fetchall():
+                    c.execute(f'ALTER TABLE "{r["table_name"]}" ALTER COLUMN "{r["column_name"]}" TYPE DOUBLE PRECISION')  # nosec B608 - names from the catalog
 
     def connect(self):
         return self.db.connect()
@@ -1610,6 +1668,169 @@ class Store:
         out["top"] = list(self.usage(7)["by_kind"].items())[:5]
         out["since"] = since
         return out
+
+    # ------------------------------------------------------------------ version 1.5: phone, SMS and WhatsApp
+    def set_phone(self, uid, number):
+        with self.connect() as c:
+            c.execute("UPDATE users SET phone = ?, phone_verified = 0, phone_code = '', phone_tries = 0, sms_alerts = 0, "
+                      "whatsapp_alerts = 0 WHERE id = ?", (number, uid))
+
+    def new_phone_code(self, uid):
+        """A 6-digit code for the phone; only its SHA-256 is kept, it is valid 10 minutes."""
+        import secrets as _s
+        if not self.rate_ok(f"phonecode:{uid}", 3, 3600):
+            raise StoreError("Too many codes were sent. Please wait an hour.")
+        code = f"{_s.randbelow(1000000):06d}"
+        with self.connect() as c:
+            c.execute("UPDATE users SET phone_code = ?, phone_code_at = ?, phone_tries = 0 WHERE id = ?",
+                      (hashlib.sha256(code.encode()).hexdigest(), time.time(), uid))
+        return code
+
+    def verify_phone(self, uid, code):
+        with self.connect() as c:
+            u = c.execute("SELECT phone_code, phone_code_at, phone_tries FROM users WHERE id = ?", (uid,)).fetchone()
+        if not u or not u["phone_code"] or time.time() - u["phone_code_at"] > 600:
+            raise StoreError("The code is too old. Ask for a new one.")
+        if u["phone_tries"] >= 5:
+            raise StoreError("Too many wrong codes. Ask for a new one.")
+        if not hmac.compare_digest(u["phone_code"], hashlib.sha256((code or "").strip().encode()).hexdigest()):
+            with self.connect() as c:                  # its own transaction: the error below must not undo the count
+                c.execute("UPDATE users SET phone_tries = phone_tries + 1 WHERE id = ?", (uid,))
+            raise StoreError("The code is not right.")
+        with self.connect() as c:
+            c.execute("UPDATE users SET phone_verified = 1, phone_code = '', sms_alerts = 1 WHERE id = ?", (uid,))
+
+    def set_phone_alerts(self, uid, sms_on, wa_on):
+        with self.connect() as c:
+            c.execute("UPDATE users SET sms_alerts = ?, whatsapp_alerts = ? WHERE id = ? AND phone_verified = 1",
+                      (int(bool(sms_on)), int(bool(wa_on)), uid))
+
+    def remove_phone(self, uid):
+        with self.connect() as c:
+            c.execute("UPDATE users SET phone = '', phone_verified = 0, phone_code = '', sms_alerts = 0, whatsapp_alerts = 0 "
+                      "WHERE id = ?", (uid,))
+
+    def sms_sent_this_month(self):
+        start = datetime.now().strftime("%Y-%m-01")
+        with self.connect() as c:
+            return c.execute("SELECT COUNT(*) FROM outbox WHERE channel IN ('sms', 'whatsapp') AND status = 'sent' "
+                             "AND sent_at >= ?", (start,)).fetchone()[0]
+
+    # ------------------------------------------------------------------ version 1.5: goal tracking
+    def track_get(self, owner, sid):
+        with self.connect() as c:
+            r = c.execute("SELECT * FROM saved WHERE id = ? AND owner = ?", (sid, owner)).fetchone()
+            if not r:
+                return None
+            item = dict(r)
+            item["entries"] = [dict(e) for e in c.execute("SELECT * FROM plan_entries WHERE saved_id = ? ORDER BY month", (sid,))]
+        return item
+
+    def track_start(self, owner, sid, month):
+        if not re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", month or ""):
+            raise StoreError("Please choose the month when the plan started.")
+        with self.connect() as c:
+            if not c.execute("UPDATE saved SET track_start = ? WHERE id = ? AND owner = ?", (month, sid, owner)).rowcount:
+                raise StoreError("This calculation was not found.")
+
+    def track_stop(self, owner, sid):
+        with self.connect() as c:
+            if c.execute("UPDATE saved SET track_start = '', track_remind = 0 WHERE id = ? AND owner = ?", (sid, owner)).rowcount:
+                c.execute("DELETE FROM plan_entries WHERE saved_id = ?", (sid,))
+
+    def track_remind(self, owner, sid, on):
+        with self.connect() as c:
+            c.execute("UPDATE saved SET track_remind = ? WHERE id = ? AND owner = ?", (int(bool(on)), sid, owner))
+
+    def track_entry(self, owner, sid, month, deposit, balance=None, note=""):
+        if not re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", month or ""):
+            raise StoreError("Please choose the month.")
+        try:
+            dep = float(str(deposit).replace(",", "").replace(" ", "") or 0)
+            bal = None if balance in (None, "") else float(str(balance).replace(",", "").replace(" ", ""))
+        except ValueError:
+            raise StoreError("Please write the amounts as numbers.")
+        if not -1e13 < dep < 1e13 or (bal is not None and not 0 <= bal < 1e14):
+            raise StoreError("Please write the amounts as numbers.")
+        with self.connect() as c:
+            r = c.execute("SELECT track_start FROM saved WHERE id = ? AND owner = ?", (sid, owner)).fetchone()
+            if not r or not r["track_start"]:
+                raise StoreError("Start tracking this plan first.")
+            if month < r["track_start"] or month > datetime.now().strftime("%Y-%m"):
+                raise StoreError("The month must be between the start of the plan and this month.")
+            c.execute("DELETE FROM plan_entries WHERE saved_id = ? AND month = ?", (sid, month))
+            c.execute("INSERT INTO plan_entries (saved_id, month, deposit, balance, note, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                      (sid, month, dep, bal, clean(note, "Note", 200, required=False), now()))
+
+    def track_entry_delete(self, owner, sid, eid):
+        with self.connect() as c:
+            if c.execute("SELECT 1 FROM saved WHERE id = ? AND owner = ?", (sid, owner)).fetchone():
+                c.execute("DELETE FROM plan_entries WHERE id = ? AND saved_id = ?", (eid, sid))
+
+    def tracked_for_reminders(self, month):
+        """Tracked plans of accounts with reminders on that did not get the e-mail of this month yet."""
+        with self.connect() as c:
+            return [dict(r) for r in c.execute(
+                "SELECT s.*, u.id AS uid, u.email, u.name AS uname, u.lang FROM saved s JOIN users u ON s.owner = 'u:' || u.id "
+                "WHERE s.track_start <> '' AND s.track_remind = 1 AND s.track_mailed <> ? AND u.disabled = 0 "
+                "AND u.email_verified = 1", (month,))]
+
+    def track_mailed(self, sid, month):
+        with self.connect() as c:
+            c.execute("UPDATE saved SET track_mailed = ? WHERE id = ?", (month, sid))
+
+    # ------------------------------------------------------------------ version 1.5: passkeys
+    def passkeys(self, uid):
+        with self.connect() as c:
+            return [dict(r) for r in c.execute("SELECT id, name, created_at, last_used FROM user_passkeys WHERE user_id = ? "
+                                               "ORDER BY id", (uid,))]
+
+    def passkey_ids(self, uid):
+        with self.connect() as c:
+            return [r["cred_id"] for r in c.execute("SELECT cred_id FROM user_passkeys WHERE user_id = ?", (uid,))]
+
+    def passkey_add(self, uid, cred, name):
+        with self.connect() as c:
+            if c.execute("SELECT COUNT(*) FROM user_passkeys WHERE user_id = ?", (uid,)).fetchone()[0] >= 10:
+                raise StoreError("You can keep at most 10 passkeys.")
+            if c.execute("SELECT 1 FROM user_passkeys WHERE cred_id = ?", (cred["cred_id"],)).fetchone():
+                raise StoreError("This passkey is already saved.")
+            c.execute("INSERT INTO user_passkeys (user_id, cred_id, public_key, alg, sign_count, name, created_at) "
+                      "VALUES (?, ?, ?, ?, ?, ?, ?)", (uid, cred["cred_id"], cred["public_key"], cred["alg"], cred["sign_count"],
+                                                       clean(name or "Passkey", "Name", 60), now()))
+
+    def passkey_by_cred(self, cred_id):
+        with self.connect() as c:
+            r = c.execute("SELECT * FROM user_passkeys WHERE cred_id = ?", (cred_id,)).fetchone()
+        return dict(r) if r else None
+
+    def passkey_used(self, pid, sign_count):
+        with self.connect() as c:
+            c.execute("UPDATE user_passkeys SET sign_count = ?, last_used = ? WHERE id = ?", (sign_count, now(), pid))
+
+    def passkey_delete(self, uid, pid):
+        with self.connect() as c:
+            return c.execute("DELETE FROM user_passkeys WHERE id = ? AND user_id = ?", (pid, uid)).rowcount
+
+    # ------------------------------------------------------------------ version 1.5: devices, background work
+    def remember_device(self, uid, device_hash):
+        """True when this device was new and the account had other devices before (then a notice is e-mailed)."""
+        with self.connect() as c:
+            r = c.execute("SELECT known_devices FROM users WHERE id = ?", (uid,)).fetchone()
+            if not r:
+                return False
+            known = [x for x in (r["known_devices"] or "").split(",") if x]
+            if device_hash in known:
+                return False
+            c.execute("UPDATE users SET known_devices = ? WHERE id = ?", (",".join((known + [device_hash])[-10:]), uid))
+        return bool(known)
+
+    def job_ran(self, name):
+        self.set_setting("job." + name, now())
+
+    def jobs_state(self):
+        with self.connect() as c:
+            return {r["key"][4:]: r["value"] for r in c.execute("SELECT key, value FROM settings WHERE key LIKE 'job.%'")}
 
 
 def parse_returns(text):

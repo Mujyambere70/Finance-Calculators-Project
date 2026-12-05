@@ -16,7 +16,18 @@
     <li><a href="{{ url_for('calculator', kind='budget') }}">Budget 50/30/20</a></li>
     <li><a href="{{ url_for('calculator', kind='vat') }}">VAT / GST</a></li>
   </ul>
-  <p class="muted small" style="margin:10px 0">Salary tax, live exchange rates, saving, PDF reports and the range of outcomes need the internet. Pages you opened before open again; your saved calculations are safe.</p>
+  {% if CFG.offline_taxes %}<h2 class="offline-sub">Salary tax</h2>
+  <ul class="offline-list">
+    <li><a href="{{ url_for('calculator', kind='tax-rw') }}">Rwanda</a></li>
+    <li><a href="{{ url_for('calculator', kind='tax-ru') }}">Russia</a></li>
+    <li><a href="{{ url_for('calculator', kind='tax-ke') }}">Kenya</a></li>
+    <li><a href="{{ url_for('calculator', kind='tax-ug') }}">Uganda</a></li>
+    <li><a href="{{ url_for('calculator', kind='tax-in') }}">India</a></li>
+    <li><a href="{{ url_for('calculator', kind='tax-tz') }}">Tanzania</a></li>
+    <li><a href="{{ url_for('calculator', kind='tax-ng') }}">Nigeria</a></li>
+  </ul>
+  <p class="muted small" style="margin:10px 0">The tax tables are the ones of your last visit with internet.</p>{% endif %}
+  <p class="muted small" style="margin:10px 0">Live exchange rates, saving, PDF reports and the range of outcomes need the internet. Pages you opened before open again; your saved calculations are safe.</p>
   <p><a class="btn btn-primary" href="{{ url_for('index') }}">Try again</a></p>
 </div></div>
 {% endblock %}

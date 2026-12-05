@@ -135,7 +135,9 @@ class Accounts:
         if not self.confirms(u, password):
             raise StoreError("Your password is wrong - nothing was deleted.")
         with self.s.connect() as c:
+            c.execute("DELETE FROM plan_entries WHERE saved_id IN (SELECT id FROM saved WHERE owner = ?)", (owner_of(uid),))
             c.execute("DELETE FROM saved WHERE owner = ?", (owner_of(uid),))
+            c.execute("DELETE FROM user_passkeys WHERE user_id = ?", (uid,))
             c.execute("DELETE FROM rate_alerts WHERE user_id = ?", (uid,))
             c.execute("DELETE FROM user_logins WHERE user_id = ?", (uid,))
             c.execute("DELETE FROM users WHERE id = ?", (uid,))
@@ -430,13 +432,48 @@ class Accounts:
                 c.execute("UPDATE users SET password_set = 1 WHERE id = ?", (uid,))
 
     def ensure_admin(self, email, password, name="Administrator"):
-        """The first administrator (demo data, or ADMIN_EMAIL / ADMIN_PASSWORD online)."""
+        """The first administrator (demo data, or ADMIN_EMAIL / ADMIN_PASSWORD online).
+
+        Version 1.5: the secrets are also the way back in. When ADMIN_EMAIL or ADMIN_PASSWORD changes (fly secrets set ...),
+        the next start gives that administrator the new password, switches the account on again and signs it out
+        everywhere. Only a salted hash of the secrets is kept, so an unchanged secret never overwrites a password that
+        the administrator chose later in the back office. Returns "created", "reset" or "".
+        """
+        email = (email or "").strip().lower()
+        if not email or not password:
+            return ""
         with self.s.connect() as c:
-            if c.execute("SELECT COUNT(*) FROM staff").fetchone()[0]:
-                return False
-            c.execute("INSERT INTO staff (email, name, role, password_hash, created_at) VALUES (?, ?, 'admin', ?, ?)",
-                      (email.lower(), name, generate_password_hash(password), now()))
-        return True
+            if not c.execute("SELECT COUNT(*) FROM staff").fetchone()[0]:
+                c.execute("INSERT INTO staff (email, name, role, password_hash, created_at) VALUES (?, ?, 'admin', ?, ?)",
+                          (email, name, generate_password_hash(password), now()))
+                done = "created"
+            else:
+                seen = c.execute("SELECT value FROM settings WHERE key = 'admin.secret_fp'").fetchone()
+                if seen and check_password_hash(seen["value"], email + "\n" + password):
+                    return ""
+                if seen is None and c.execute("SELECT COUNT(*) FROM staff WHERE email = ? AND role = 'admin' AND active = 1",
+                                              (email,)).fetchone()[0] and self._password_is(c, email, password):
+                    done = "same"                       # first start of 1.5: the secret is already the password
+                else:
+                    st = c.execute("SELECT id FROM staff WHERE email = ?", (email,)).fetchone()
+                    if st:
+                        c.execute("UPDATE staff SET password_hash = ?, role = 'admin', active = 1, "
+                                  "session_ver = session_ver + 1 WHERE id = ?", (generate_password_hash(password), st["id"]))
+                    else:
+                        c.execute("INSERT INTO staff (email, name, role, password_hash, created_at) VALUES (?, ?, 'admin', ?, ?)",
+                                  (email, name, generate_password_hash(password), now()))
+                    done = "reset"
+            c.execute("DELETE FROM settings WHERE key = 'admin.secret_fp'")
+            c.execute("INSERT INTO settings (key, value) VALUES ('admin.secret_fp', ?)",
+                      (generate_password_hash(email + "\n" + password),))
+        if done == "reset":
+            self.s.audit("server", "Administrator password set from the ADMIN_PASSWORD secret", email)
+        return "" if done == "same" else done
+
+    @staticmethod
+    def _password_is(c, email, password):
+        r = c.execute("SELECT password_hash FROM staff WHERE email = ?", (email,)).fetchone()
+        return bool(r and check_password_hash(r["password_hash"], password))
 
 
 def new_totp_secret():

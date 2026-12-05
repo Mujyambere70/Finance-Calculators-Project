@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Questions and answers{% endblock %}
+{% block jsonld %}{% if items %}<script type="application/ld+json">{{ JSONLD_FAQ(items)|tojson }}</script>{% endif %}{% endblock %}
 {% block content %}
 <div class="wrap page">
   <div class="calc-head"><span class="ch-icon">❓</span><div><h1>Questions and answers</h1><p class="muted">Short answers about the calculators, taxes, exchange rates and your data.</p></div></div>

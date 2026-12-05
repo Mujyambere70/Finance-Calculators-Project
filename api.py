@@ -17,6 +17,9 @@ The API keeps nothing: calculations sent here are not saved.
 
 from flask import jsonify, request
 
+import i18n
+from forms import SUMMARY
+
 from i18n import T
 from rates import RatesUnavailable
 
@@ -31,16 +34,26 @@ def register(app, store, calcs, run, fx):
         resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
         return resp
 
-    def public(c):
-        return {"kind": c["kind"], "title": c["title"], "short": c["short"],
-                "fields": [{k: f.get(k) for k in ("name", "label", "type", "default", "min", "max", "help") if f.get(k) is not None}
-                           | ({"options": [o[0] for o in f["options"]]} if f.get("options") else {})
+    def lang_arg():
+        """Version 1.5: ?lang=ru or fr translates titles, labels, sentences and messages (for widget.js)."""
+        lang = request.args.get("lang", "en")
+        return lang if lang in ("en", "ru", "fr") else "en"
+
+    def public(c, lang="en"):
+        tr = lambda t: i18n.translate_text(t, lang) if isinstance(t, str) else t
+        return {"kind": c["kind"], "title": tr(c["title"]), "short": tr(c["short"]), "color": c.get("color"),
+                "fields": [{k: (tr(f.get(k)) if k in ("label", "help") else f.get(k))
+                            for k in ("name", "label", "type", "default", "min", "max", "help") if f.get(k) is not None}
+                           | ({"options": [o[0] for o in f["options"]], "option_labels": [tr(o[1]) for o in f["options"]]}
+                              if f.get("options") else {})
                            for f in c["fields"]]}
 
     @app.route("/api/v1/calculators")
     def api_v1_list():
-        out = [public(dict(c, kind=k)) for k, c in calcs().items() if not c["hidden"]]
-        return cors(jsonify(version=VERSION, calculators=out))
+        lang = lang_arg()
+        out = [public(dict(c, kind=k), lang) for k, c in calcs().items() if not c["hidden"]]
+        labels = {k: [i18n.translate_text(v[0], lang), v[1]] for k, v in SUMMARY.items()}
+        return cors(jsonify(version=VERSION, calculators=out, labels=labels))
 
     @app.route("/api/v1/calc/<kind>", methods=["POST", "OPTIONS"])
     def api_v1_calc(kind):
@@ -53,9 +66,12 @@ def register(app, store, calcs, run, fx):
         if not isinstance(data, dict):
             return cors(jsonify(error=T("Please send the fields as a JSON object."))), 400
         result, errors = run(kind, data)
+        lang = lang_arg()
         if errors:
-            return cors(jsonify(errors=errors)), 400
+            return cors(jsonify(errors={k: i18n.translate_text(v, lang) for k, v in errors.items()})), 400
         store.count_use("api")
+        if lang != "en" and isinstance(result.get("sentence"), str):
+            result = dict(result, sentence=i18n.translate_text(result["sentence"], lang))
         return cors(jsonify(result))
 
     @app.route("/api/v1/tax/<country>")

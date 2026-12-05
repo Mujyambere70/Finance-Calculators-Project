@@ -1,0 +1,218 @@
+# CalcWise version 1.5 - SMS and WhatsApp, goal tracking, passkeys, widget, offline taxes, launch (English <TAB> Russian <TAB> French)
+🔑 Sign in with a passkey	🔑 Войти с ключом доступа	🔑 Se connecter avec une clé d'accès
+Passkeys	Ключи доступа	Clés d'accès
+Passkey	Ключ доступа	Clé d'accès
+My phone	Мой телефон	Mon téléphone
+Name of the passkey	Название ключа	Nom de la clé
+🔑 Add a passkey	🔑 Добавить ключ доступа	🔑 Ajouter une clé d'accès
+Remove this passkey?	Удалить этот ключ доступа?	Supprimer cette clé d'accès ?
+Sign in with your fingerprint, your face or the screen lock of this phone or computer - no password to type.	Входите по отпечатку пальца, лицу или блокировке экрана этого телефона или компьютера - пароль вводить не нужно.	Connectez-vous avec votre empreinte, votre visage ou le verrouillage d'écran de ce téléphone ou ordinateur - sans mot de passe.
+Your passkey is saved. Next time, sign in with it.	Ключ доступа сохранён. В следующий раз входите с ним.	Votre clé d'accès est enregistrée. La prochaine fois, connectez-vous avec elle.
+The passkey was removed.	Ключ доступа удалён.	La clé d'accès a été supprimée.
+You can keep at most 10 passkeys.	Можно хранить не больше 10 ключей доступа.	Vous pouvez garder au plus 10 clés d'accès.
+This passkey is already saved.	Этот ключ доступа уже сохранён.	Cette clé d'accès est déjà enregistrée.
+Please sign in first.	Сначала войдите.	Connectez-vous d'abord.
+This passkey is not known here. Sign in another way and add it on My account.	Этот ключ доступа здесь неизвестен. Войдите другим способом и добавьте его в «Мой аккаунт».	Cette clé d'accès n'est pas connue ici. Connectez-vous autrement et ajoutez-la dans Mon compte.
+The answer of the browser cannot be read.	Ответ браузера не удаётся прочитать.	La réponse du navigateur est illisible.
+The answer of the browser is of the wrong kind.	Ответ браузера неверного типа.	La réponse du navigateur n'est pas du bon type.
+The answer of the device cannot be read.	Ответ устройства не удаётся прочитать.	La réponse de l'appareil est illisible.
+The answer of the device does not match.	Ответ устройства не совпадает.	La réponse de l'appareil ne correspond pas.
+The answer of the device is cut off.	Ответ устройства обрезан.	La réponse de l'appareil est incomplète.
+The device did not confirm that you are there.	Устройство не подтвердило, что это вы.	L'appareil n'a pas confirmé votre présence.
+The device did not send a key.	Устройство не прислало ключ.	L'appareil n'a pas envoyé de clé.
+The key of the device is not valid.	Ключ устройства недействителен.	La clé de l'appareil n'est pas valide.
+The passkey request is too old. Please try again.	Запрос ключа устарел. Попробуйте ещё раз.	La demande de clé est trop ancienne. Réessayez.
+The signature of the passkey is not right.	Подпись ключа доступа неверна.	La signature de la clé d'accès n'est pas correcte.
+This answer does not belong to this sign-in. Please try again.	Этот ответ не относится к этому входу. Попробуйте ещё раз.	Cette réponse n'appartient pas à cette connexion. Réessayez.
+This kind of passkey is not supported. Please use another device.	Такой ключ доступа не поддерживается. Используйте другое устройство.	Ce type de clé d'accès n'est pas pris en charge. Utilisez un autre appareil.
+This passkey belongs to another account.	Этот ключ доступа принадлежит другому аккаунту.	Cette clé d'accès appartient à un autre compte.
+This passkey belongs to another website.	Этот ключ доступа принадлежит другому сайту.	Cette clé d'accès appartient à un autre site.
+This passkey was copied. Please remove it and make a new one.	Этот ключ доступа был скопирован. Удалите его и создайте новый.	Cette clé d'accès a été copiée. Supprimez-la et créez-en une nouvelle.
+This passkey was used on another website.	Этот ключ доступа использовали на другом сайте.	Cette clé d'accès a été utilisée sur un autre site.
+Something went wrong. Please try again.	Что-то пошло не так. Попробуйте ещё раз.	Une erreur s'est produite. Réessayez.
+This device could not use a passkey. Sign in another way.	Это устройство не смогло использовать ключ доступа. Войдите другим способом.	Cet appareil n'a pas pu utiliser de clé d'accès. Connectez-vous autrement.
+This device already has a passkey for your account.	На этом устройстве уже есть ключ доступа к вашему аккаунту.	Cet appareil a déjà une clé d'accès pour votre compte.
+This device could not make a passkey.	Это устройство не смогло создать ключ доступа.	Cet appareil n'a pas pu créer de clé d'accès.
+SMS and WhatsApp	SMS и WhatsApp	SMS et WhatsApp
+SMS	SMS	SMS
+We sent a 6-digit code to	Мы отправили 6-значный код на	Nous avons envoyé un code à 6 chiffres au
+6-digit code	6-значный код	Code à 6 chiffres
+Confirm	Подтвердить	Confirmer
+Send a new code	Отправить новый код	Envoyer un nouveau code
+Use another number	Указать другой номер	Utiliser un autre numéro
+Confirmed	Подтверждён	Confirmé
+Alerts by SMS	Уведомления по SMS	Alertes par SMS
+Alerts by WhatsApp	Уведомления в WhatsApp	Alertes par WhatsApp
+Remove the number	Удалить номер	Supprimer le numéro
+Remove your phone number?	Удалить ваш номер телефона?	Supprimer votre numéro de téléphone ?
+Get your rate alerts as a text message, even without internet on the phone.	Получайте уведомления о курсе по SMS, даже без интернета на телефоне.	Recevez vos alertes de taux par SMS, même sans internet sur le téléphone.
+Mobile number	Мобильный номер	Numéro de mobile
+Send me a code	Прислать код	M'envoyer un code
+Please type your phone number.	Введите номер телефона.	Saisissez votre numéro de téléphone.
+This is not a phone number. Write it with the country code, e.g. +250 788 123 456.	Это не номер телефона. Напишите его с кодом страны, например +250 788 123 456.	Ce n'est pas un numéro de téléphone. Écrivez-le avec l'indicatif du pays, p. ex. +250 788 123 456.
+Please use a mobile number - SMS cannot go to a landline.	Укажите мобильный номер - SMS не приходят на стационарный телефон.	Utilisez un numéro mobile - un SMS ne peut pas aller vers un fixe.
+Too many codes were sent. Please wait an hour.	Отправлено слишком много кодов. Подождите час.	Trop de codes envoyés. Attendez une heure.
+The code is too old. Ask for a new one.	Код устарел. Запросите новый.	Le code est trop ancien. Demandez-en un nouveau.
+Too many wrong codes. Ask for a new one.	Слишком много неверных кодов. Запросите новый.	Trop de codes faux. Demandez-en un nouveau.
+The code is not right.	Код неверный.	Le code n'est pas correct.
+SMS are not switched on for this website yet.	SMS на этом сайте пока не включены.	Les SMS ne sont pas encore activés sur ce site.
+Your CalcWise code is {0}. It is valid 10 minutes.	Ваш код CalcWise: {0}. Он действует 10 минут.	Votre code CalcWise est {0}. Il est valable 10 minutes.
+We sent a 6-digit code to your phone. Type it here.	Мы отправили 6-значный код на ваш телефон. Введите его здесь.	Nous avons envoyé un code à 6 chiffres sur votre téléphone. Saisissez-le ici.
+A new code is on the way.	Новый код уже отправлен.	Un nouveau code est en route.
+Your phone number is confirmed. Rate alerts will also come by SMS.	Ваш номер подтверждён. Уведомления о курсе будут приходить и по SMS.	Votre numéro est confirmé. Les alertes de taux arriveront aussi par SMS.
+Your phone number was removed.	Ваш номер телефона удалён.	Votre numéro de téléphone a été supprimé.
+Rate alert	Уведомление о курсе	Alerte de taux
+Your rate alert was reached: 1 {0} = {1} {2} ({3} {4}).	Ваше уведомление сработало: 1 {0} = {1} {2} ({3} {4}).	Votre alerte est atteinte : 1 {0} = {1} {2} ({3} {4}).
+Please confirm your e-mail address: open the link we sent to	Подтвердите ваш e-mail: откройте ссылку, которую мы отправили на	Confirmez votre adresse e-mail : ouvrez le lien envoyé à
+. Until then rate alerts and plan e-mails are not sent.	. До этого уведомления о курсе и письма о плане не отправляются.	. En attendant, les alertes de taux et les e-mails de plan ne sont pas envoyés.
+Send the link again	Отправить ссылку ещё раз	Renvoyer le lien
+Please confirm your e-mail address for CalcWise by opening this link:	Подтвердите ваш e-mail для CalcWise, открыв эту ссылку:	Confirmez votre adresse e-mail pour CalcWise en ouvrant ce lien :
+Confirm your e-mail	Подтвердите e-mail	Confirmez votre e-mail
+This link is not valid any more. Sign in and ask for a new one on My account.	Эта ссылка больше не действует. Войдите и запросите новую в «Мой аккаунт».	Ce lien n'est plus valable. Connectez-vous et demandez-en un nouveau dans Mon compte.
+Thank you - your e-mail address is confirmed.	Спасибо - ваш e-mail подтверждён.	Merci - votre adresse e-mail est confirmée.
+Your e-mail address is already confirmed.	Ваш e-mail уже подтверждён.	Votre adresse e-mail est déjà confirmée.
+Too many e-mails were sent. Please wait an hour.	Отправлено слишком много писем. Подождите час.	Trop d'e-mails envoyés. Attendez une heure.
+We sent you a new link. Please look in your e-mail.	Мы отправили новую ссылку. Проверьте почту.	Nous vous avons envoyé un nouveau lien. Regardez vos e-mails.
+Your CalcWise account was just used on a new device or browser.	В ваш аккаунт CalcWise только что вошли с нового устройства или браузера.	Votre compte CalcWise vient d'être utilisé sur un nouvel appareil ou navigateur.
+If this was not you, change your password and press "Sign out everywhere" on My account.	Если это были не вы, смените пароль и нажмите «Выйти на всех устройствах» в «Мой аккаунт».	Si ce n'était pas vous, changez votre mot de passe et appuyez sur « Se déconnecter partout » dans Mon compte.
+New sign-in to your CalcWise account	Новый вход в ваш аккаунт CalcWise	Nouvelle connexion à votre compte CalcWise
+Progress: {0}	Прогресс: {0}	Progression : {0}
+your real savings against the plan	ваши реальные накопления по сравнению с планом	votre épargne réelle face au plan
+Track this plan	Отслеживать этот план	Suivre ce plan
+The plan says: put aside	По плану: откладывать	Le plan dit : mettre de côté
+every month for 24 months. Each month you write what you really put aside, and CalcWise tells you if you are on track.	каждый месяц в течение 24 месяцев. Каждый месяц вы пишете, сколько реально отложили, а CalcWise показывает, идёте ли вы по плану.	chaque mois pendant 24 mois. Chaque mois vous écrivez ce que vous avez vraiment mis de côté, et CalcWise vous dit si vous êtes dans les temps.
+every month for {0} months. Each month you write what you really put aside, and CalcWise tells you if you are on track.	каждый месяц в течение {0} месяцев. Каждый месяц вы пишете, сколько реально отложили, а CalcWise показывает, идёте ли вы по плану.	chaque mois pendant {0} mois. Chaque mois vous écrivez ce que vous avez vraiment mis de côté, et CalcWise vous dit si vous êtes dans les temps.
+The plan started in	План начался в	Le plan a commencé en
+Start tracking	Начать отслеживание	Commencer le suivi
+📊 Track my real savings	📊 Следить за реальными накоплениями	📊 Suivre mon épargne réelle
+📊 Progress	📊 Прогресс	📊 Progression
+✅ You are ahead of your plan	✅ Вы опережаете план	✅ Vous êtes en avance sur votre plan
+⚠️ You are behind your plan	⚠️ Вы отстаёте от плана	⚠️ Vous êtes en retard sur votre plan
+✅ You are on track	✅ Вы идёте по плану	✅ Vous êtes dans les temps
+Planned by now	По плану к этому времени	Prévu à ce jour
+You have	У вас есть	Vous avez
+Difference	Разница	Différence
+Months left	Осталось месяцев	Mois restants
+To still reach the planned end, put aside	Чтобы всё же дойти до цели плана, откладывайте	Pour atteindre quand même la fin prévue, mettez de côté
+a month from now on (the plan says	в месяц с этого момента (по плану	par mois à partir de maintenant (le plan dit
+At the end ({0}) the plan gives	В конце ({0}) по плану будет	À la fin ({0}) le plan donne
+; if you put aside the planned amount from now on you will have	; если с этого момента откладывать плановую сумму, у вас будет	 ; si vous mettez de côté le montant prévu à partir de maintenant, vous aurez
+Plan and real balance	План и реальный остаток	Plan et solde réel
+plan ·	план ·	plan ·
+you	вы	vous
+Add a month	Добавить месяц	Ajouter un mois
+Month	Месяц	Mois
+I put aside	Я отложил(а)	J'ai mis de côté
+Balance of the account (optional)	Остаток на счёте (необязательно)	Solde du compte (facultatif)
+Leave empty if you do not know	Оставьте пустым, если не знаете	Laissez vide si vous ne savez pas
+If you write it, it is used instead of our estimate - it also includes the interest your bank really paid.	Если вы его укажете, он заменит нашу оценку - в нём уже есть проценты, которые реально начислил банк.	Si vous l'écrivez, il remplace notre estimation - il comprend aussi les intérêts vraiment payés par votre banque.
+Note (optional)	Заметка (необязательно)	Note (facultatif)
+Save the month	Сохранить месяц	Enregistrer le mois
+Monthly e-mail with my progress:	Ежемесячное письмо о моём прогрессе:	E-mail mensuel avec ma progression :
+Sign in to get a monthly e-mail with your progress.	Войдите, чтобы получать ежемесячное письмо о прогрессе.	Connectez-vous pour recevoir un e-mail mensuel avec votre progression.
+Stop tracking	Остановить отслеживание	Arrêter le suivi
+Stop tracking and delete the months you typed?	Остановить отслеживание и удалить введённые месяцы?	Arrêter le suivi et supprimer les mois saisis ?
+Month by month	По месяцам	Mois par mois
+Plan: put aside	План: отложить	Plan : mettre de côté
+You put aside	Вы отложили	Vous avez mis de côté
+Plan: balance	План: остаток	Plan : solde
+Your balance	Ваш остаток	Votre solde
+from the bank	по данным банка	de la banque
+Total deposits	Всего взносов	Total des versements
+Please choose the month when the plan started.	Выберите месяц, когда начался план.	Choisissez le mois où le plan a commencé.
+This calculation was not found.	Этот расчёт не найден.	Ce calcul est introuvable.
+Please choose the month.	Выберите месяц.	Choisissez le mois.
+Please write the amounts as numbers.	Укажите суммы числами.	Écrivez les montants en chiffres.
+Start tracking this plan first.	Сначала начните отслеживать этот план.	Commencez d'abord le suivi de ce plan.
+The month must be between the start of the plan and this month.	Месяц должен быть между началом плана и текущим месяцем.	Le mois doit être entre le début du plan et ce mois-ci.
+Only savings goal, investment and retirement plans can be tracked.	Отслеживать можно только планы накоплений, инвестиций и пенсии.	Seuls les plans d'épargne, d'investissement et de retraite peuvent être suivis.
+Saved.	Сохранено.	Enregistré.
+Sign in to get a monthly e-mail.	Войдите, чтобы получать ежемесячное письмо.	Connectez-vous pour recevoir un e-mail mensuel.
+Tracking stopped. The plan itself is still saved.	Отслеживание остановлено. Сам план сохранён.	Suivi arrêté. Le plan lui-même reste enregistré.
+Your plan this month	Ваш план в этом месяце	Votre plan ce mois-ci
+Your plan "{0}":	Ваш план «{0}»:	Votre plan « {0} » :
+You are ahead of your plan by {0}. Well done!	Вы опережаете план на {0}. Отлично!	Vous êtes en avance sur votre plan de {0}. Bravo !
+You are behind your plan by {0}.	Вы отстаёте от плана на {0}.	Vous êtes en retard sur votre plan de {0}.
+To still reach the planned end, put aside {0} a month from now on.	Чтобы всё же дойти до цели плана, откладывайте {0} в месяц с этого момента.	Pour atteindre quand même la fin prévue, mettez de côté {0} par mois à partir de maintenant.
+You are on track. Keep going!	Вы идёте по плану. Так держать!	Vous êtes dans les temps. Continuez !
+Planned so far: {0}. You have: {1}.	По плану к этому времени: {0}. У вас: {1}.	Prévu à ce jour : {0}. Vous avez : {1}.
+Add what you put aside this month: {0}	Добавьте, сколько вы отложили в этом месяце: {0}	Ajoutez ce que vous avez mis de côté ce mois-ci : {0}
+1. A small widget in the colours of your site	1. Маленький виджет в цветах вашего сайта	1. Un petit widget aux couleurs de votre site
+(no frame; change data-accent, data-theme, data-lang and data-currency):	(без рамки; меняйте data-accent, data-theme, data-lang и data-currency):	(sans cadre ; changez data-accent, data-theme, data-lang et data-currency) :
+Widget code	Код виджета	Code du widget
+2. The full calculator	2. Полный калькулятор	2. Le calculateur complet
+(a frame; add ?accent=0d9488&bg=ffffff&text=1e293b&radius=8&font=serif&theme=dark to use your colours):	(в рамке; добавьте ?accent=0d9488&bg=ffffff&text=1e293b&radius=8&font=serif&theme=dark, чтобы задать свои цвета):	(dans un cadre ; ajoutez ?accent=0d9488&bg=ffffff&text=1e293b&radius=8&font=serif&theme=dark pour vos couleurs) :
+Salary tax	Налог на зарплату	Impôt sur le salaire
+The tax tables are the ones of your last visit with internet.	Налоговые таблицы - с вашего последнего визита с интернетом.	Les barèmes d'impôt sont ceux de votre dernière visite avec internet.
+Live exchange rates, saving, PDF reports and the range of outcomes need the internet. Pages you opened before open again; your saved calculations are safe.	Для живых курсов, сохранения, PDF-отчётов и диапазона результатов нужен интернет. Открытые раньше страницы откроются снова; ваши сохранённые расчёты в безопасности.	Les taux en direct, l'enregistrement, les rapports PDF et la fourchette de résultats ont besoin d'internet. Les pages déjà ouvertes s'ouvrent à nouveau ; vos calculs enregistrés sont en sécurité.
+Visitors can track a saved plan with their real deposits	Посетители могут сверять сохранённый план со своими реальными взносами	Les visiteurs peuvent suivre un plan enregistré avec leurs vrais versements
+Monthly e-mail with the progress of a tracked plan	Ежемесячное письмо о прогрессе отслеживаемого плана	E-mail mensuel avec la progression d'un plan suivi
+Sent on the 1st of each month to people who asked for it.	Отправляется 1-го числа каждого месяца тем, кто его запросил.	Envoyé le 1er de chaque mois aux personnes qui l'ont demandé.
+Visitors can sign in with a passkey (fingerprint, face or screen lock)	Посетители могут входить с ключом доступа (отпечаток, лицо или блокировка экрана)	Les visiteurs peuvent se connecter avec une clé d'accès (empreinte, visage ou verrouillage d'écran)
+New accounts confirm their e-mail address	Новые аккаунты подтверждают свой e-mail	Les nouveaux comptes confirment leur adresse e-mail
+A link is e-mailed after sign-up. Alerts and reminders go out only to confirmed addresses.	После регистрации приходит ссылка. Уведомления и напоминания отправляются только на подтверждённые адреса.	Un lien est envoyé après l'inscription. Les alertes et rappels ne partent que vers les adresses confirmées.
+E-mail people when their account is used on a new device	Сообщать по e-mail о входе в аккаунт с нового устройства	Prévenir par e-mail quand un compte est utilisé sur un nouvel appareil
+Tax calculators work without internet	Налоговые калькуляторы работают без интернета	Les calculateurs d'impôt fonctionnent sans internet
+The tax tables are kept on the device of the visitor.	Налоговые таблицы хранятся на устройстве посетителя.	Les barèmes d'impôt sont gardés sur l'appareil du visiteur.
+Alerts	Уведомления	Alertes
+Rate alerts can go by SMS	Уведомления о курсе могут приходить по SMS	Les alertes de taux peuvent partir par SMS
+Needs the keys of Africa's Talking or Twilio.	Нужны ключи Africa's Talking или Twilio.	Nécessite les clés d'Africa's Talking ou de Twilio.
+Rate alerts can go by WhatsApp	Уведомления о курсе могут приходить в WhatsApp	Les alertes de taux peuvent partir par WhatsApp
+Needs the Twilio keys and TWILIO_WHATSAPP_FROM.	Нужны ключи Twilio и TWILIO_WHATSAPP_FROM.	Nécessite les clés Twilio et TWILIO_WHATSAPP_FROM.
+Most SMS and WhatsApp messages a month	Не больше SMS и сообщений WhatsApp в месяц	Nombre maximum de SMS et messages WhatsApp par mois
+SMS cost money: above this number they are kept, not sent. 0 = none.	SMS стоят денег: сверх этого числа они хранятся, но не отправляются. 0 = ни одного.	Les SMS coûtent de l'argent : au-delà de ce nombre ils sont gardés, pas envoyés. 0 = aucun.
+Launch checklist	Проверка перед запуском	Liste de lancement
+No mail server is set, so password-reset links and alerts are kept in the outbox and not sent.	Почтовый сервер не настроен, поэтому ссылки для сброса пароля и уведомления остаются в исходящих и не отправляются.	Aucun serveur de messagerie n'est défini : les liens de réinitialisation et les alertes restent dans la boîte d'envoi.
+See the	Смотрите	Voir la
+launch checklist	проверку перед запуском	liste de lancement
+{0} of {1} checks are fine. Red items must be fixed before the website is announced; grey items are optional.	{0} из {1} проверок в порядке. Красные пункты нужно исправить до объявления сайта; серые - по желанию.	{0} vérifications sur {1} sont bonnes. Les points rouges doivent être corrigés avant d'annoncer le site ; les points gris sont facultatifs.
+ok	в порядке	ok
+warn	внимание	attention
+bad	ошибка	erreur
+info	по желанию	facultatif
+Administrator from the secrets ADMIN_EMAIL and ADMIN_PASSWORD	Администратор из секретов ADMIN_EMAIL и ADMIN_PASSWORD	Administrateur depuis les secrets ADMIN_EMAIL et ADMIN_PASSWORD
+If you forget the password: fly secrets set ADMIN_PASSWORD="a-new-one" - the next start gives you the new password.	Если забудете пароль: fly secrets set ADMIN_PASSWORD="новый" - при следующем запуске будет новый пароль.	Si vous oubliez le mot de passe : fly secrets set ADMIN_PASSWORD="un-nouveau" - le prochain démarrage vous donne le nouveau mot de passe.
+Demo data switched off (CALCWISE_DEMO=0)	Демо-данные выключены (CALCWISE_DEMO=0)	Données de démo désactivées (CALCWISE_DEMO=0)
+The demo staff accounts and messages must not exist on the real website.	Демо-аккаунтов сотрудников и демо-сообщений не должно быть на настоящем сайте.	Les comptes et messages de démo ne doivent pas exister sur le vrai site.
+No demo staff accounts are active	Нет активных демо-аккаунтов сотрудников	Aucun compte de démo du personnel n'est actif
+{0} staff account(s) with a .example address - switch them off on the Staff page.	{0} аккаунт(а) сотрудников с адресом .example - выключите их на странице «Сотрудники».	{0} compte(s) du personnel avec une adresse .example - désactivez-les sur la page Personnel.
+SECRET_KEY secret set	Секрет SECRET_KEY задан	Secret SECRET_KEY défini
+Without it the key is kept in the database; a secret is safer: fly secrets set SECRET_KEY="long-random-text".	Без него ключ хранится в базе; секрет надёжнее: fly secrets set SECRET_KEY="длинный-случайный-текст".	Sans lui la clé est gardée dans la base ; un secret est plus sûr : fly secrets set SECRET_KEY="long-texte-aleatoire".
+Data in PostgreSQL (DATABASE_URL)	Данные в PostgreSQL (DATABASE_URL)	Données dans PostgreSQL (DATABASE_URL)
+With SQLite on Fly.io the data is lost when the machine is replaced.	С SQLite на Fly.io данные теряются при замене машины.	Avec SQLite sur Fly.io les données sont perdues quand la machine est remplacée.
+SITE_URL secret set	Секрет SITE_URL задан	Secret SITE_URL défini
+Used in e-mail links, the sitemap and passkeys, e.g. https://calcwise.fly.dev	Используется в ссылках писем, карте сайта и ключах доступа, например https://calcwise.fly.dev	Utilisé dans les liens des e-mails, le plan du site et les clés d'accès, p. ex. https://calcwise.fly.dev
+Mail server (SMTP_* and MAIL_FROM)	Почтовый сервер (SMTP_* и MAIL_FROM)	Serveur de messagerie (SMTP_* et MAIL_FROM)
+Without it nobody gets password-reset links, alerts or e-mail checks. Brevo has a free plan.	Без него никто не получает ссылки для сброса пароля, уведомления и проверки e-mail. У Brevo есть бесплатный тариф.	Sans lui personne ne reçoit les liens de réinitialisation, les alertes ou les vérifications d'e-mail. Brevo a une offre gratuite.
+No failed e-mails	Нет неотправленных писем	Aucun e-mail en échec
+{0} failed - see the E-mails page.	{0} не отправлено - смотрите страницу «Письма».	{0} en échec - voir la page E-mails.
+Telegram bot (optional)	Telegram-бот (по желанию)	Bot Telegram (facultatif)
+SMS provider (optional)	SMS-провайдер (по желанию)	Fournisseur SMS (facultatif)
+WhatsApp (optional)	WhatsApp (по желанию)	WhatsApp (facultatif)
+Sign-in with other accounts: {0} provider(s)	Вход через другие аккаунты: провайдеров - {0}	Connexion avec d'autres comptes : {0} fournisseur(s)
+Background worker is running	Фоновый обработчик работает	Le travail en arrière-plan tourne
+Privacy notice and terms of use are published	Политика конфиденциальности и условия использования опубликованы	La politique de confidentialité et les conditions d'utilisation sont publiées
+Pages -> privacy and terms; read them once and add your name.	Страницы -> privacy и terms; прочитайте их и добавьте своё имя.	Pages -> privacy et terms ; lisez-les une fois et ajoutez votre nom.
+Contact details on the contact page	Контакты на странице контактов	Coordonnées sur la page de contact
+Settings -> Contact	Настройки -> Контакты	Paramètres -> Contact
+Description for search engines	Описание для поисковых систем	Description pour les moteurs de recherche
+Settings -> Brand	Настройки -> Бренд	Paramètres -> Marque
+Content backup downloaded in the last month	Резервная копия скачана за последний месяц	Sauvegarde du contenu téléchargée le mois dernier
+Backup -> Download. Neon also keeps 7 days of history.	Резервная копия -> Скачать. Neon тоже хранит 7 дней истории.	Sauvegarde -> Télécharger. Neon garde aussi 7 jours d'historique.
+New accounts confirm their e-mail	Новые аккаунты подтверждают e-mail	Les nouveaux comptes confirment leur e-mail
+Settings -> Accounts	Настройки -> Аккаунты	Paramètres -> Comptes
+New visitors can make an account	Новые посетители могут создать аккаунт	Les nouveaux visiteurs peuvent créer un compte
+No server errors in the last 24 hours	Нет ошибок сервера за последние 24 часа	Aucune erreur du serveur ces dernières 24 heures
+{0} error(s) - see the dashboard.	Ошибок: {0} - смотрите панель.	{0} erreur(s) - voir le tableau de bord.
+Test the e-mail	Проверить почту	Tester l'e-mail
+Sends a short e-mail to your own address ({0}) and shows what happened.	Отправляет короткое письмо на ваш адрес ({0}) и показывает результат.	Envoie un court e-mail à votre adresse ({0}) et montre ce qui s'est passé.
+Send me a test e-mail	Отправить мне тестовое письмо	M'envoyer un e-mail de test
+Background jobs	Фоновые задачи	Tâches en arrière-plan
+Job	Задача	Tâche
+Last time it did something	Когда последний раз что-то сделала	Dernière fois qu'elle a fait quelque chose
+Weekly report to the administrators	Еженедельный отчёт администраторам	Rapport hebdomadaire aux administrateurs
+Monthly e-mails of tracked plans	Ежемесячные письма об отслеживаемых планах	E-mails mensuels des plans suivis
+No mail server is set, so password-reset links and alerts are kept in the outbox and not sent. See the	Почтовый сервер не настроен, поэтому ссылки для сброса пароля и уведомления остаются в исходящих и не отправляются. Смотрите	Aucun serveur de messagerie n'est défini : les liens de réinitialisation et les alertes restent dans la boîte d'envoi. Voir la
+It last reported {0} On Fly.io a stopped machine sends e-mails when it wakes; see worker.py for an always-on worker.	Последний отчёт: {0} На Fly.io остановленная машина отправляет письма, когда просыпается; для постоянной работы смотрите worker.py.	Dernier signe de vie : {0} Sur Fly.io une machine arrêtée envoie les e-mails à son réveil ; voir worker.py pour un travail permanent.
+never.	никогда.	jamais.
+{0} minutes ago.	{0} мин назад.	il y a {0} minutes.

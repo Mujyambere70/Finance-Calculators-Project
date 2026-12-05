@@ -20,6 +20,8 @@ old version can be restored with one click.
 import base64
 import io
 import json
+import os
+import time
 from datetime import datetime, timedelta
 from functools import wraps
 
@@ -29,6 +31,7 @@ from flask import Response, abort, flash, g, redirect, render_template, request,
 import i18n
 import jobs
 import mailer
+import sms
 import telegram
 import qrcodes
 from accounts import new_totp_secret, owner_of
@@ -48,7 +51,7 @@ MENU = [  # (endpoint, label, admin only)
     ("admin_messages", "Messages", False), ("admin_rates", "Exchange rates", False), ("admin_usage", "Usage", False),
     ("admin_users", "Accounts", True), ("admin_saved", "Saved data", True), ("admin_staff", "Staff", True),
     ("admin_settings", "Settings", True), ("admin_outbox", "E-mails", True), ("admin_backup", "Backup", True),
-    ("admin_audit", "Audit log", True),
+    ("admin_audit", "Audit log", True), ("admin_launch", "Launch checklist", True),
 ]
 
 
@@ -282,7 +285,8 @@ def register(app, store, acc, fx, calcs):
         chart = {"days": days, "calcs": [use["by_day"].get(d, 0) for d in days], "visitors": [vis.get(d, 0) for d in days]}
         return view("home.html", use=use, counts=counts, rates=rates, messages=store.messages("New")[:5],
                     audit=store.audit_log(8), errors=store.errors(5) if me()["role"] == "admin" else [],
-                    calcs=calcs(), chart=chart, mail=store.outbox_stats(), week=store.week_report())
+                    calcs=calcs(), chart=chart, mail=store.outbox_stats(), week=store.week_report(),
+                    mail_ok=mailer.configured())
 
     # ---------------------------------------------------------------- short texts
     @app.route("/admin/texts", methods=["GET", "POST"])
@@ -796,6 +800,71 @@ def register(app, store, acc, fx, calcs):
         return view("outbox.html", rows=store.outbox(200), smtp=mailer.configured(), stats=store.outbox_stats(),
                     telegram=telegram.configured())
 
+    # ---------------------------------------------------------------- launch checklist (version 1.5)
+    def launch_checks():
+        """Everything a real launch needs, each with ok / warn / bad and what to do. Nothing secret is shown."""
+        env = os.environ
+        site = store.site()
+        out = []
+
+        def add(state, title, how=""):
+            out.append({"state": state, "title": title, "how": how})
+        add("ok" if env.get("ADMIN_EMAIL") and env.get("ADMIN_PASSWORD") else "warn", "Administrator from the secrets ADMIN_EMAIL and ADMIN_PASSWORD",
+            "If you forget the password: fly secrets set ADMIN_PASSWORD=\"a-new-one\" - the next start gives you the new password.")
+        add("ok" if env.get("CALCWISE_DEMO", "1") == "0" else "bad", "Demo data switched off (CALCWISE_DEMO=0)",
+            "The demo staff accounts and messages must not exist on the real website.")
+        with store.connect() as c:
+            demo_staff = c.execute("SELECT COUNT(*) FROM staff WHERE email LIKE '%.example' AND active = 1").fetchone()[0]
+        add("ok" if not demo_staff else "bad", "No demo staff accounts are active",
+            f"{demo_staff} staff account(s) with a .example address - switch them off on the Staff page." if demo_staff else "")
+        add("ok" if env.get("SECRET_KEY") else "warn", "SECRET_KEY secret set",
+            "Without it the key is kept in the database; a secret is safer: fly secrets set SECRET_KEY=\"long-random-text\".")
+        add("ok" if store.db.is_postgres else "warn", "Data in PostgreSQL (DATABASE_URL)",
+            "With SQLite on Fly.io the data is lost when the machine is replaced.")
+        add("ok" if env.get("SITE_URL") else "warn", "SITE_URL secret set", "Used in e-mail links, the sitemap and passkeys, e.g. https://calcwise.fly.dev")
+        mail_ok = mailer.configured()
+        add("ok" if mail_ok else "bad", "Mail server (SMTP_* and MAIL_FROM)",
+            "Without it nobody gets password-reset links, alerts or e-mail checks. Brevo has a free plan." if not mail_ok else "")
+        stats = store.outbox_stats()
+        add("ok" if not stats.get("failed") else "warn", "No failed e-mails", f"{stats.get('failed', 0)} failed - see the E-mails page." if stats.get("failed") else "")
+        add("ok" if telegram.configured() else "info", "Telegram bot (optional)", "TELEGRAM_BOT_TOKEN, TELEGRAM_BOT_NAME, TELEGRAM_WEBHOOK_SECRET")
+        add("ok" if sms.sms_configured() else "info", "SMS provider (optional)", "Africa's Talking (AT_USERNAME, AT_API_KEY) or Twilio (TWILIO_*)")
+        add("ok" if sms.whatsapp_configured() else "info", "WhatsApp (optional)", "Twilio with TWILIO_WHATSAPP_FROM")
+        n_sso = len(app.social.providers())
+        add("ok" if n_sso else "info", f"Sign-in with other accounts: {n_sso} provider(s)", "e.g. GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET")
+        beat = (store.setting("worker.beat") or "0|").split("|")
+        age = time.time() - float(beat[0] or 0)
+        add("ok" if age < 900 else "warn", "Background worker is running" + (f" ({beat[1]})" if beat[1] else ""),
+            "It last reported " + (f"{int(age // 60)} minutes ago." if beat[0] != "0" else "never.") +
+            " On Fly.io a stopped machine sends e-mails when it wakes; see worker.py for an always-on worker.")
+        with store.connect() as c:
+            errs = c.execute("SELECT COUNT(*) FROM error_log WHERE at >= ?",
+                             ((datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d %H:%M:%S"),)).fetchone()[0]
+            pages = {r["slug"]: r for r in c.execute("SELECT slug, body, visible FROM pages WHERE slug IN ('privacy', 'terms')")}
+        add("ok" if not errs else "warn", "No server errors in the last 24 hours", f"{errs} error(s) - see the dashboard." if errs else "")
+        legal = all(p in pages and pages[p]["visible"] and len(pages[p]["body"]) > 200 for p in ("privacy", "terms"))
+        add("ok" if legal else "bad", "Privacy notice and terms of use are published", "Pages -> privacy and terms; read them once and add your name.")
+        add("ok" if site.get("contact_phone") or site.get("contact_address") else "info", "Contact details on the contact page", "Settings -> Contact")
+        add("ok" if site.get("meta_description") else "warn", "Description for search engines", "Settings -> Brand")
+        last = store.setting("backup.last")
+        add("ok" if last and last >= (datetime.now() - timedelta(days=31)).strftime("%Y-%m-%d") else "warn",
+            "Content backup downloaded in the last month", ("Last: " + last) if last else "Backup -> Download. Neon also keeps 7 days of history.")
+        add("ok" if site.get("email_verify") else "info", "New accounts confirm their e-mail", "Settings -> Accounts")
+        add("ok" if site.get("registration_open") else "info", "New visitors can make an account", "Settings -> Accounts")
+        return out
+
+    @app.route("/admin/launch", methods=["GET", "POST"])
+    @staff_only(admin=True)
+    def admin_launch():
+        if request.method == "POST":
+            status = mailer.send(store, me()["email"], store.site("site_name") + " - test", T("This is a test e-mail from the back office."), "test")
+            jobs.process_outbox(store)
+            store.audit(who(), "Test e-mail", me()["email"], status)
+            return done("Test e-mail: {0}".replace("{0}", T(status)), "admin_launch")
+        checks = launch_checks()
+        return view("launch.html", checks=checks, jobs_state=store.jobs_state(),
+                    score=sum(1 for c in checks if c["state"] == "ok"), total=len(checks))
+
     # ---------------------------------------------------------------- QR categories (version 1.3)
     @app.route("/admin/qr", methods=["GET", "POST"])
     @staff_only()
@@ -850,6 +919,7 @@ def register(app, store, acc, fx, calcs):
                 tables[t] = [dict(r) for r in c.execute(f"SELECT * FROM {t}")]  # nosec B608 - fixed names
             tables["site_settings"] = [dict(r) for r in c.execute("SELECT key, value FROM settings WHERE key LIKE 'site.%'")]
         store.audit(who(), "Backup downloaded")
+        store.set_setting("backup.last", now())                          # version 1.5: shown on the launch checklist
         body = json.dumps({"app": "CalcWise", "version": 3, "made": now(), "tables": tables}, ensure_ascii=False, indent=1)
         resp = Response(body, mimetype="application/json")
         resp.headers["Content-Disposition"] = f"attachment; filename=calcwise-content-{datetime.now():%Y-%m-%d}.json"

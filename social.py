@@ -131,15 +131,16 @@ class Social:
             rows = [dict(r) for r in c.execute("SELECT id, provider, email, created_at, last_used FROM user_logins "
                                                "WHERE user_id = ? ORDER BY id", (user_id,))]
             u = c.execute("SELECT password_set FROM users WHERE id = ?", (user_id,)).fetchone()
+            keys = c.execute("SELECT COUNT(*) FROM user_passkeys WHERE user_id = ?", (user_id,)).fetchone()[0]
         for r in rows:
             r["name"] = sso.PROVIDERS.get(r["provider"], {}).get("name", r["provider"])
-        return {"logins": rows, "password": bool(u and u["password_set"])}
+        return {"logins": rows, "password": bool(u and u["password_set"]), "passkeys": keys}
 
     def unlink(self, user_id, login_id):
         m = self.methods(user_id)
         if not any(r["id"] == int(login_id) for r in m["logins"]):
             raise StoreError("This sign-in method is not yours.")
-        if not m["password"] and len(m["logins"]) <= 1:
+        if not m["password"] and len(m["logins"]) <= 1 and not m["passkeys"]:      # version 1.5: a passkey is a way in too
             raise StoreError("Choose a password first, so you can still sign in.")
         with self.s.connect() as c:
             c.execute("DELETE FROM user_logins WHERE id = ? AND user_id = ?", (int(login_id), user_id))
@@ -253,6 +254,8 @@ def register(app, store, acc, limited, current_user, login_required):
         with store.connect() as c:
             c.execute("UPDATE users SET last_login = ? WHERE id = ?", (now(), user["id"]))
         return moved
+
+    app.base_url, app.start_session, app.finish_login = base_url, start_session, finish_login   # used by v15.py (passkeys)
 
     @app.route("/auth/complete", methods=["GET", "POST"])
     def auth_complete():

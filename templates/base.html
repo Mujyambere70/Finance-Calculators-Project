@@ -7,6 +7,16 @@
 <title>{% block title %}Finance Calculators{% endblock %} · {{ CFG.site_name }}</title>
 <meta name="description" content="{{ CFG.meta_description }}">
 <meta name="theme-color" content="#0f172a">
+<link rel="canonical" href="{{ BASE_URL }}{{ request.path }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ CFG.site_name }}">
+<meta property="og:title" content="{{ self.title() }} · {{ CFG.site_name }}">
+<meta property="og:description" content="{{ CFG.meta_description }}">
+<meta property="og:url" content="{{ BASE_URL }}{{ request.path }}">
+<meta property="og:image" content="{{ BASE_URL }}/static/img/og.png">
+<meta property="og:locale" content="{{ {'ru': 'ru_RU', 'fr': 'fr_FR'}.get(LANG, 'en_US') }}">
+<meta name="twitter:card" content="summary_large_image">
+{% block jsonld %}{% endblock %}
 <link rel="icon" href="{{ url_for('static', filename='img/favicon.png') }}">
 <link rel="manifest" href="{{ url_for('manifest') }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -82,6 +92,7 @@
 <script src="{{ url_for('i18n_js', lang=LANG) }}"></script>
 <script src="{{ url_for('static', filename='offline_calc.js') }}"></script>
 <script src="{{ url_for('static', filename='app.js') }}"></script>
+{% if V15.passkeys_on and request.endpoint in ('login', 'account') %}<script src="{{ url_for('static', filename='passkeys.js') }}"></script>{% endif %}
 {% block scripts %}{% endblock %}
 <script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
 </body>

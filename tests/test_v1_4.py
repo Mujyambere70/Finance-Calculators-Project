@@ -479,11 +479,11 @@ class TestOfflineCalculators(unittest.TestCase):
 class TestOfflinePages(Base):
     def test_calculator_page_loads_the_offline_maths(self):
         page = self.c.get("/calculator/loan").get_data(as_text=True)
-        self.assertRegex(page, r'src="/static/offline_calc.js\?v=1\.4"')
+        self.assertIn(f'src="/static/offline_calc.js?v={app_module.VERSION}"', page)
 
     def test_service_worker_keeps_the_calculators(self):
         sw = self.c.get("/sw.js").get_data(as_text=True)
-        self.assertIn("calcwise-1.4", sw)
+        self.assertIn("calcwise-" + app_module.VERSION, sw)
         self.assertIn("/static/offline_calc.js", sw)
         for kind in ("investment", "bond", "loan", "savings-goal", "retirement", "inflation", "debt-payoff",
                      "rent-vs-buy", "budget", "vat"):
@@ -498,9 +498,9 @@ class TestOfflinePages(Base):
 # ====================================================================== 4. version names
 class TestVersionNames(Base):
     def test_version_1_4(self):
-        self.assertEqual(app_module.VERSION, "1.4")
-        self.assertIn("· 1.4 ·", self.c.get("/").get_data(as_text=True))
-        self.assertEqual(self.c.get("/health").get_json()["version"], "1.4")
+        self.assertRegex(app_module.VERSION, r"^1\.[4-9]$")             # the 1.x series (1.4, 1.5 ...)
+        self.assertIn(f"· {app_module.VERSION} ·", self.c.get("/").get_data(as_text=True))
+        self.assertEqual(self.c.get("/health").get_json()["version"], app_module.VERSION)
 
     def test_no_old_names_left_in_the_code(self):
         bad = re.compile(r"\b[Vv]ersion [2-4]\b(?![.\d])|\bCalcWise [2-4]\b(?![.\d])")

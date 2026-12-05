@@ -13,6 +13,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_v2 import Base  # noqa: E402
 
+import app as app_module  # noqa: E402
 import calculators  # noqa: E402
 import jobs  # noqa: E402
 import mailer  # noqa: E402
@@ -641,8 +642,8 @@ class TestSpeedAndApp(Base):
 
     def test_static_cache_and_versions(self):
         page = self.c.get("/").get_data(as_text=True)
-        self.assertIn("/static/app.js?v=1.4", page)
-        r = self.c.get("/static/app.js?v=1.4")
+        self.assertIn("/static/app.js?v=" + app_module.VERSION, page)
+        r = self.c.get("/static/app.js?v=" + app_module.VERSION)
         self.assertIn("max-age=604800", r.headers["Cache-Control"])
         r.close()
 
@@ -651,7 +652,7 @@ class TestSpeedAndApp(Base):
         m = json.loads(self.c.get("/manifest.webmanifest").data)
         self.assertEqual(len(m["shortcuts"]), 4)
         sw = self.c.get("/sw.js")
-        self.assertIn(b"calcwise-1.4", sw.data)
+        self.assertIn(("calcwise-" + app_module.VERSION).encode(), sw.data)
         self.assertIn(b"/offline", sw.data)
         sw.close()
 

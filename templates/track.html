@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Progress: {{ item.name }}{% endblock %}
+{% block accent %}--accent:{{ calc.color }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="calc-head"><span class="ch-icon">📊</span>
+    <div><h1>{{ item.name }}</h1><p class="muted"><span>{{ calc.title }}</span> · <span>your real savings against the plan</span></p></div>
+    <a class="btn btn-light" href="{{ url_for('saved_list') }}">← My calculations</a>
+  </div>
+  {% if not item.track_start %}
+  <section class="card form-card saved-item" data-currency="{{ item.currency }}">
+    <h2>Track this plan</h2>
+    <p class="muted">The plan says: put aside <b class="money" data-value="{{ plan.monthly }}">{{ plan.monthly }}</b> every month for {{ plan.months }} months.
+      Each month you write what you really put aside, and CalcWise tells you if you are on track.</p>
+    <form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="start">
+      <div><label for="tStart">The plan started in</label><input id="tStart" name="month" type="month" value="{{ this_month }}" max="{{ this_month }}" required></div>
+      <button class="btn btn-primary">Start tracking</button></form>
+  </section>
+  {% else %}{% set s = prog.summary %}
+  <div class="track-grid">
+    <section class="card saved-item" data-currency="{{ item.currency }}">
+      <p class="track-status st-{{ s.status }}">{% if s.status == 'ahead' %}✅ You are ahead of your plan{% elif s.status == 'behind' %}⚠️ You are behind your plan{% else %}✅ You are on track{% endif %}</p>
+      <div class="si-nums">
+        <div><small>Planned by now</small><b class="money" data-value="{{ s.planned_balance }}">{{ s.planned_balance }}</b></div>
+        <div><small>You have</small><b class="money" data-value="{{ s.balance }}">{{ s.balance }}</b></div>
+        <div><small>Difference</small><b class="money" data-value="{{ s.difference }}">{{ s.difference }}</b></div>
+        <div><small>Months left</small><b>{{ s.months_left }}</b></div>
+      </div>
+      {% if s.status == 'behind' and s.months_left %}<p class="notice warning small">To still reach the planned end, put aside <b class="money" data-value="{{ s.monthly_needed }}">{{ s.monthly_needed }}</b> a month from now on (the plan says <b class="money" data-value="{{ s.monthly_plan }}">{{ s.monthly_plan }}</b>).</p>{% endif %}
+      <p class="small muted">At the end ({{ s.end_month }}) the plan gives <b class="money" data-value="{{ s.final_plan }}">{{ s.final_plan }}</b>; if you put aside the planned amount from now on you will have <b class="money" data-value="{{ s.final_now }}">{{ s.final_now }}</b>.</p>
+      {{ chart|safe }}
+      <p class="small muted"><span class="legend-dash"></span> plan · <span class="legend-line"></span> you</p>
+    </section>
+    <section class="card">
+      <h2>Add a month</h2>
+      <form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="entry">
+        <div class="row2"><div><label for="eMonth">Month</label><input id="eMonth" name="month" type="month" value="{{ this_month }}" min="{{ item.track_start }}" max="{{ this_month }}" required></div>
+          <div><label for="eDep">I put aside</label><input id="eDep" name="deposit" inputmode="decimal" required placeholder="{{ '%.0f'|format(plan.monthly) }}"></div></div>
+        <div><label for="eBal">Balance of the account (optional)</label><input id="eBal" name="balance" inputmode="decimal" placeholder="Leave empty if you do not know">
+          <small class="help">If you write it, it is used instead of our estimate - it also includes the interest your bank really paid.</small></div>
+        <div><label for="eNote">Note (optional)</label><input id="eNote" name="note" maxlength="200"></div>
+        <button class="btn btn-primary">Save the month</button></form>
+      {% if user %}<form method="post" class="stack" style="margin-top:14px"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="remind"><input type="hidden" name="on" value="{{ '0' if item.track_remind else '1' }}">
+        <p class="small">Monthly e-mail with my progress: <b>{{ 'on' if item.track_remind else 'off' }}</b> <button class="linkbtn">{{ 'Switch off' if item.track_remind else 'Switch on' }}</button></p></form>
+      {% else %}<p class="small muted"><a href="{{ url_for('login') }}">Sign in</a> to get a monthly e-mail with your progress.</p>{% endif %}
+      <form method="post" data-confirm="Stop tracking and delete the months you typed?"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="stop"><button class="linkbtn small">Stop tracking</button></form>
+    </section>
+  </div>
+  <section class="card saved-item" data-currency="{{ item.currency }}">
+    <h2>Month by month</h2>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Month by month"><table class="list"><thead><tr><th scope="col">Month</th><th scope="col">Plan: put aside</th><th scope="col">You put aside</th><th scope="col">Plan: balance</th><th scope="col">Your balance</th><th scope="col"><span class="sr">Delete</span></th></tr></thead><tbody>
+      {% set ids = {} %}{% for e in item.entries %}{% set _ = ids.update({e.month: e}) %}{% endfor %}
+      {% for r in prog.rows|reverse %}<tr><td translate="no">{{ r.month }}</td><td class="money" data-value="{{ r.planned_deposit }}">{{ r.planned_deposit }}</td>
+        <td>{% if r.deposit is none %}<span class="muted">-</span>{% else %}<span class="money" data-value="{{ r.deposit }}">{{ r.deposit }}</span>{% endif %}</td>
+        <td class="money" data-value="{{ r.planned_balance }}">{{ r.planned_balance }}</td><td><span class="money" data-value="{{ r.balance }}">{{ r.balance }}</span>{% if r.given %} <span class="badge">from the bank</span>{% endif %}</td>
+        <td>{% if r.month in ids %}<form method="post" class="mini-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ ids[r.month].id }}"><button class="linkbtn">Delete</button></form>{% endif %}</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+  {% endif %}
+</div>
+<div class="toast" id="toast"></div>
+{% endblock %}

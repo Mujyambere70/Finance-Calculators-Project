@@ -1,13 +1,17 @@
-/* CalcWise service worker (version 1.4).
+/* CalcWise service worker (version 1.5).
    Static files: from the cache first. Pages: from the network, the cache when offline, and the /offline page when a
    page was never opened before. The cache name changes with every version, so old files are removed.
    Version 1.4: the ten calculators that work without internet (static/offline_calc.js) are kept at install, so they
-   open and calculate in the bus, on a plane or in a village without network, even if they were never opened. */
-const CACHE = 'calcwise-1.4';
-const V = '?v=1.4';
+   open and calculate in the bus, on a plane or in a village without network, even if they were never opened.
+   Version 1.5: the seven salary tax calculators and /tax-tables.json too. */
+const CACHE = 'calcwise-1.5';
+const V = '?v=1.5';
 const CALCS = ['/calculator/investment', '/calculator/bond', '/calculator/loan', '/calculator/savings-goal',
   '/calculator/retirement', '/calculator/inflation', '/calculator/debt-payoff', '/calculator/rent-vs-buy',
-  '/calculator/budget', '/calculator/vat'];
+  '/calculator/budget', '/calculator/vat',
+  // version 1.5: the salary tax calculators and their tables
+  '/calculator/tax-rw', '/calculator/tax-ru', '/calculator/tax-ke', '/calculator/tax-ug', '/calculator/tax-in',
+  '/calculator/tax-tz', '/calculator/tax-ng', '/tax-tables.json'];
 const SHELL = ['/', '/offline', '/static/style.css' + V, '/static/app.js' + V, '/static/theme.js' + V, '/static/pwa.js' + V,
   '/static/offline_calc.js' + V, '/static/conv.js' + V, '/static/sci.js' + V, '/static/gen.js' + V, '/static/compare.js' + V,
   '/static/img/logo.png' + V, '/static/img/favicon.png' + V];
@@ -26,7 +30,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/')
       || url.pathname.startsWith('/admin') || url.pathname.startsWith('/account') || url.pathname.startsWith('/q/')
-      || url.pathname.startsWith('/embed/') || url.pathname.startsWith('/auth/')) return;
+      || url.pathname.startsWith('/embed/') || url.pathname.startsWith('/auth/') || url.pathname.startsWith('/passkeys/')
+      || url.pathname.startsWith('/verify/') || url.pathname === '/widget.js') return;
   if (url.pathname.startsWith('/static/')) {
     e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(r => {
       if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
@@ -34,7 +39,7 @@ self.addEventListener('fetch', e => {
     })));
     return;
   }
-  const keep = url.pathname.startsWith('/i18n/');           // the translations of the calculators (JavaScript)
+  const keep = url.pathname.startsWith('/i18n/') || url.pathname === '/tax-tables.json';   // translations, tax tables (1.5)
   e.respondWith(fetch(e.request).then(r => {
     if (r.ok && (keep || r.headers.get('content-type')?.includes('text/html'))) {
       const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy));

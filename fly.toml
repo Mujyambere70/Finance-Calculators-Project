@@ -1,4 +1,4 @@
-# Fly.io settings for CalcWise (version 1.3).
+# Fly.io settings for CalcWise (version 1.5).
 # The data lives in Neon PostgreSQL. Type these in your own terminal (never paste them in a chat or a file):
 #     fly secrets set DATABASE_URL="postgresql://..." --app calcwise
 #     fly secrets set ADMIN_EMAIL="you@yourmail" ADMIN_PASSWORD="a-long-password" --app calcwise
@@ -9,6 +9,18 @@
 #     fly secrets set GOOGLE_CLIENT_ID="..." GOOGLE_CLIENT_SECRET="..." --app calcwise
 #     fly secrets set MICROSOFT_CLIENT_ID="..." MICROSOFT_CLIENT_SECRET="..." --app calcwise
 # (also APPLE_*, FACEBOOK_*, YANDEX_*, GITHUB_*; see sso.py). Redirect address: https://calcwise.fly.dev/auth/<provider>/callback
+# Version 1.5 - forgot the administrator password? Set new secrets; the next start gives that account the new password:
+#     fly secrets set ADMIN_EMAIL="you@yourmail" ADMIN_PASSWORD="a-new-long-password" --app calcwise
+# Optional (version 1.5, SMS and WhatsApp alerts; SMS cost money, the back office sets a monthly limit):
+#     fly secrets set AT_USERNAME="..." AT_API_KEY="..." --app calcwise                      (Africa's Talking)
+#     fly secrets set TWILIO_ACCOUNT_SID="..." TWILIO_AUTH_TOKEN="..." TWILIO_FROM="+1..." TWILIO_WHATSAPP_FROM="+1..." --app calcwise
+#     fly secrets set SITE_URL="https://calcwise.fly.dev" SECURITY_CONTACT="you@yourmail" --app calcwise
+# Optional (version 1.5): a separate always-on worker, so e-mails and alerts leave even when nobody visits.
+# Uncomment the [processes] block, add CALCWISE_WORKER = '0' under [env] for the app (the worker sets it itself),
+# change processes = ['app'] below if needed, deploy, then:  fly scale count worker=1   (a small extra machine).
+# [processes]
+#   app = "gunicorn app:create_app() --bind 0.0.0.0:8080 --workers 2 --threads 4 --timeout 60"
+#   worker = "python worker.py"
 
 app = 'calcwise'
 primary_region = 'sin'

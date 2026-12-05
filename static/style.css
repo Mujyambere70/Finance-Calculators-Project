@@ -661,5 +661,18 @@ body.embed { background: transparent; } body.embed .wrap { padding: 12px; }
 .sso-or::before, .sso-or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
 .plain-list { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 8px; }
 .plain-list li.row-inline { align-items: center; flex-wrap: wrap; }
-.offline-list { columns: 2; margin: 8px 0 4px; padding-left: 20px; } .offline-list li { margin: 3px 0; }
-@media (max-width: 520px) { .offline-list { columns: 1; } }
+.offline-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 28px; max-width: 440px;
+  margin: 12px auto 8px; padding: 0; list-style: none; text-align: left; }
+.offline-list li::before { content: "✓ "; color: var(--accent); font-weight: 700; }
+@media (max-width: 520px) { .offline-list { grid-template-columns: 1fr; } }
+/* version 1.4: on a phone the header was wider than the screen (the menu button was outside it) */
+@media (max-width: 640px) {
+  .top-row { gap: 6px; }
+  .brand { font-size: 18px; gap: 6px; } .brand img { width: 28px; height: 28px; }
+  .currency select { width: 92px; padding: 7px 6px; }
+  .lang-drop > summary { padding-left: 6px; padding-right: 6px; }
+  .theme-btn { width: 34px; height: 34px; }
+}
+@media (max-width: 360px) { .brand span { display: none; } }
+.calc-grid > *, .conv-grid > *, .conv-row > *, .form .field { min-width: 0; }
+@media (max-width: 640px) { .card-head .actions { flex-wrap: wrap; min-width: 0; max-width: 100%; } .card-head .actions > * { min-width: 0; max-width: 100%; } }

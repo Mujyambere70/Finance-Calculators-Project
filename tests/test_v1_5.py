@@ -228,6 +228,9 @@ class TestSmsOutbox(Base):
         chans = [r["channel"] for r in outbox(self.store) if r["kind"] == "alert"]
         self.assertIn("sms", chans)
         self.assertIn("whatsapp", chans)
+        page = self.staff().get("/admin/outbox").get_data(as_text=True)          # the back office shows the number masked
+        self.assertIn("+2507 ••••• 456", page)
+        self.assertNotIn(PHONE, page)
 
 
 # ====================================================================== 3. goal tracking and scheduled jobs
@@ -426,7 +429,10 @@ class TestPasskeys(Base):
         dev = Device()
         r = self.add(c, dev)
         self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
-        self.assertIn("My phone", c.get("/account").get_data(as_text=True))
+        page = c.get("/account").get_data(as_text=True)
+        self.assertIn("My phone", page)
+        api_part = page.split("Developer API keys", 1)[1] if "Developer API keys" in page else ""
+        self.assertNotIn("My phone", api_part)                       # the passkey must not appear among the API keys
         c2, r = self.login(dev)
         self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
         self.assertEqual(r.get_json()["next"], "/saved")

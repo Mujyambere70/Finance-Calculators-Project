@@ -216,3 +216,4 @@ No mail server is set, so password-reset links and alerts are kept in the outbox
 It last reported {0} On Fly.io a stopped machine sends e-mails when it wakes; see worker.py for an always-on worker.	Последний отчёт: {0} На Fly.io остановленная машина отправляет письма, когда просыпается; для постоянной работы смотрите worker.py.	Dernier signe de vie : {0} Sur Fly.io une machine arrêtée envoie les e-mails à son réveil ; voir worker.py pour un travail permanent.
 never.	никогда.	jamais.
 {0} minutes ago.	{0} мин назад.	il y a {0} minutes.
+The one-time code is hidden.	Одноразовый код скрыт.	Le code à usage unique est masqué.

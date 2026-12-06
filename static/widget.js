@@ -111,7 +111,9 @@
       }
       res.style.opacity = 1;
       const s = out.summary || {};
-      const sentence = (out.sentence || '').replace(/\{(\w+)\}/g, (_, k) => show(s[k], (data.labels[k] || [])[1], cur, lang));
+      // a sentence can also name an input (e.g. {months}): then the value typed in the form is shown
+      const sentence = (out.sentence || '').replace(/\{(\w+)\}/g, (_, k) => k in s ? show(s[k], (data.labels[k] || [])[1], cur, lang)
+        : (body[k] !== undefined ? Number(String(body[k]).replace(/[ ,]/g, '')).toLocaleString(lang) : ''));
       const nums = Object.keys(s).filter(k => data.labels[k] && s[k] !== null && typeof s[k] !== 'object' && typeof s[k] !== 'boolean').slice(0, 4);
       res.innerHTML = `<p>${esc(sentence)}</p><div class="nums">${nums.map(k =>
         `<div><small>${esc(data.labels[k][0])}</small><b>${esc(show(s[k], data.labels[k][1], cur, lang))}</b></div>`).join('')}</div>`;

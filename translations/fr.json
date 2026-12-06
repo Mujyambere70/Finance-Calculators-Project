@@ -1630,6 +1630,7 @@
  "The month must be between the start of the plan and this month.": "Le mois doit être entre le début du plan et ce mois-ci.",
  "The numbers typed": "Les chiffres saisis",
  "The old version was restored.": "L'ancienne version a été restaurée.",
+ "The one-time code is hidden.": "Le code à usage unique est masqué.",
  "The order must be a number.": "L'ordre doit être un nombre.",
  "The passkey request is too old. Please try again.": "La demande de clé est trop ancienne. Réessayez.",
  "The passkey was removed.": "La clé d'accès a été supprimée.",

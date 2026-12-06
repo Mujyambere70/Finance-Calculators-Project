@@ -122,8 +122,8 @@
       {% if V15.passkeys_on %}
       <h3>Passkeys</h3>
       <p class="small muted">Sign in with your fingerprint, your face or the screen lock of this phone or computer - no password to type.</p>
-      {% set keys = PASSKEYS(user.id) %}
-      {% if keys %}<ul class="plain-list">{% for k in keys %}<li class="row-inline"><span aria-hidden="true">🔑</span> {{ k.name }} <span class="small muted">· <span>last used</span> <span translate="no">{{ (k.last_used or k.created_at)[:10] }}</span></span>
+      {% set pkeys = PASSKEYS(user.id) %}
+      {% if pkeys %}<ul class="plain-list">{% for k in pkeys %}<li class="row-inline"><span aria-hidden="true">🔑</span> {{ k.name }} <span class="small muted">· <span>last used</span> <span translate="no">{{ (k.last_used or k.created_at)[:10] }}</span></span>
         <form method="post" action="{{ url_for('passkey_delete', pid=k.id) }}" class="mini-form" data-confirm="Remove this passkey?"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="linkbtn">Remove</button></form></li>{% endfor %}</ul>{% endif %}
       <div class="row-inline pk-add"><label for="pkName" class="sr">Name of the passkey</label><input id="pkName" maxlength="60" placeholder="My phone">
         <button type="button" class="btn btn-light sm" id="pkAdd">🔑 Add a passkey</button></div>

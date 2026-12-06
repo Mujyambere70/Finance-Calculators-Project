@@ -1630,6 +1630,7 @@
  "The month must be between the start of the plan and this month.": "Месяц должен быть между началом плана и текущим месяцем.",
  "The numbers typed": "Введённые числа",
  "The old version was restored.": "Старая версия восстановлена.",
+ "The one-time code is hidden.": "Одноразовый код скрыт.",
  "The order must be a number.": "Порядок должен быть числом.",
  "The passkey request is too old. Please try again.": "Запрос ключа устарел. Попробуйте ещё раз.",
  "The passkey was removed.": "Ключ доступа удалён.",

@@ -1,4 +1,4 @@
-# CalcWise 1.4 — Finance Calculators (Python + Flask)
+# CalcWise 1.5 — Finance Calculators (Python + Flask)
 
 A real-life finance calculator website: **investment, home loan (bond), personal/car loan (EMI), savings goal,
 retirement, inflation, debt payoff, rent or buy, budget (50/30/20) and VAT / GST** calculators, **salary tax for
@@ -16,9 +16,20 @@ GitHub**, **ten calculators that work without internet**, four new calculators, 
 codes, notes, tags and share links, calculators other websites can embed, developer API keys, translation review,
 dark mode, an installable app, a weekly report, gzip and browser caching. Nothing in it needs a paid service.
 
-**Version names.** The releases are counted in series: the first CalcWise is now called **1.1**, then **1.2**, **1.3**
-and this one, **1.4**. Smaller steps go on inside the series (1.5, 1.6 …); a big redesign starts a new series
-(2.1, 2.2 …). The file and test names keep their short form (`v4.py` and `tests/test_v4.py` belong to 1.4).
+**Version 1.5** is a smaller step inside the same series and gets the site ready for a real launch. It does
+everything that the 1.4 report left for later: **SMS and WhatsApp alerts** (Africa's Talking or Twilio, with a
+monthly limit), **goal tracking** of saved plans with a **monthly progress e-mail**, **scheduled jobs** and an
+optional **separate worker**, **passkeys** (fingerprint, face or screen lock), a **widget without a frame** and
+embedded calculators **in the colours of the host site**, and the **seven salary tax calculators without internet**.
+It also adds what a launch needs: the **administrator password comes back from the Fly secrets** (fix for "wrong
+password"), **e-mail check of new accounts**, an **e-mail on a new device**, **robots.txt, sitemap.xml,
+security.txt, share pictures and structured data** for search engines, and a **launch checklist** for the
+administrator.
+
+**Version names.** The releases are counted in series: the first CalcWise is now called **1.1**, then **1.2**, **1.3**,
+**1.4** and this one, **1.5**. Smaller steps go on inside the series (1.6 …); a big redesign starts a new series
+(2.1, 2.2 …). The file and test names keep their short form (`v4.py` and `tests/test_v4.py` belong to 1.4,
+`v15.py` and `tests/test_v1_5.py` to 1.5).
 
 > This project started as the **Finance Calculator** capstone of the HyperionDev Software Engineering Bootcamp —
 > a console program with an investment calculator and a bond repayment calculator. The original formulas are
@@ -26,6 +37,40 @@ and this one, **1.4**. Smaller steps go on inside the series (1.5, 1.6 …); a b
 >
 > Designed and developed by **Jean Michel Mujyambere** · [github.com/Mujyambere70](https://github.com/Mujyambere70)
 > · live: **https://calcwise.fly.dev**
+
+## What is new in version 1.5
+
+| | Version 1.5 |
+|---|---|
+| **Administrator sign-in fixed** | Before, the `ADMIN_EMAIL` / `ADMIN_PASSWORD` secrets were used only for an **empty** database, so a later secret was ignored and the sign-in said "wrong password". Now a **new secret resets that account's password on the next start** (an unchanged secret changes nothing, so a password chosen in the back office stays). Forgot it? `fly secrets set ADMIN_PASSWORD="a-new-long-password" --app calcwise` |
+| **SMS and WhatsApp alerts** | `sms.py`. *My account → SMS and WhatsApp*: the number is checked with a **6-digit SMS code** (only its SHA-256 is kept, 10 minutes, 5 tries, 3 codes an hour). Rate alerts then go by SMS and/or WhatsApp too. **Africa's Talking** (`AT_USERNAME`, `AT_API_KEY`, good prices in East and West Africa, free sandbox) or **Twilio** (`TWILIO_*`, also WhatsApp). The messages go through the same outbox with retries; above the **monthly limit** set on the Settings page they are kept, not sent. The back office shows the numbers masked and never shows a code |
+| **Goal tracking** | `tracking.py`. A saved **savings goal, investment or retirement** plan gets *📊 Track my real savings*: each month you type what you really put aside (and, if you want, the real balance of the account). The page says **ahead / on track / behind**, by how much, **how much a month is needed from now on** to still reach the planned end, and draws plan and reality. A **monthly e-mail** with the progress is sent to those who ask for it |
+| **Scheduled jobs and a separate worker** | `jobs.run_scheduled()` runs daily and monthly jobs (the plan e-mails; the weekly report) and remembers when they last did something. `worker.py` runs the same work as its own always-on process (`[processes]` in `fly.toml`, `fly scale count worker=1`); without it nothing changes. The launch checklist shows whether the worker lives |
+| **Passkeys** | `passkeys.py` + `static/passkeys.js`. *My account → Passkeys → Add a passkey*; then *Sign in with a passkey*. Only the public key is kept. Checked: a one-time challenge (5 minutes), type, origin, the hash of the site name, "user present", the **ES256 or RS256 signature** and the counter (a copied passkey is refused). Without fingerprint / PIN the two-step code is still asked |
+| **Widget and colours of the host site** | `/widget.js`: `<div data-calcwise="loan" data-lang="fr" data-currency="RWF" data-accent="#c2410c" data-theme="dark">` – a calculator **without a frame**, in a Shadow DOM, using the public API (which now speaks Russian and French with `?lang=`). The frame (`/embed/...`) takes `?accent=&bg=&card=&text=&radius=&font=&theme=` (only colours, a number and a font from a fixed list are accepted) and tells the page its height |
+| **Salary tax without internet** | `static/offline_calc.js` now has the tax engine of `taxes.py`, line by line (bands, caps, before-tax contributions, reliefs, rebate and marginal relief, surcharge with relief, cess, net → gross, India's two regimes). The tables come from `/tax-tables.json` (with an ETag), which the service worker keeps. A test compares **284 salaries in 7 countries** with Python |
+| **Launch** | E-mail check of new accounts (signed link, 7 days; alerts and plan e-mails only to confirmed addresses) · an e-mail when the account is used on a **new device** · `robots.txt`, `sitemap.xml`, `/.well-known/security.txt`, Open Graph pictures, `WebApplication` and `FAQPage` data · *Back office → Launch checklist* (20 checks: secrets, demo data, PostgreSQL, mail, SMS, worker, errors, legal pages, backup … and a test e-mail) |
+| **Fixes** | On PostgreSQL the columns added by an upgrade as `REAL` were 4-byte floats (times rounded to about 2 minutes, e.g. the next try of an e-mail); they are now `DOUBLE PRECISION` and old ones are repaired at start · a wrong phone code was counted inside the transaction that its error undid (endless guessing) · a hidden label made the tracking table wider than a phone · GitHub Actions on Node.js 24 versions |
+| **Checks** | **309 tests** (44 new) on SQLite and PostgreSQL; release check **1,515 pages, 0 problems**; axe **88 pages, 0 problems**; `tools/phone_check.py` **29 pages, none wider than a 390-pixel phone**; bandit: no medium or high issue |
+
+Optional secrets of 1.5 (all free to leave out):
+
+```bash
+fly secrets set ADMIN_EMAIL="you@yourmail" ADMIN_PASSWORD="a-new-long-password" --app calcwise
+fly secrets set SITE_URL="https://calcwise.fly.dev" SECURITY_CONTACT="you@yourmail" --app calcwise
+fly secrets set AT_USERNAME="..." AT_API_KEY="..." --app calcwise                              # SMS (Africa's Talking)
+fly secrets set TWILIO_ACCOUNT_SID="..." TWILIO_AUTH_TOKEN="..." TWILIO_FROM="+1..." TWILIO_WHATSAPP_FROM="+1..." --app calcwise
+```
+
+## Screenshots (version 1.5)
+
+| | |
+|---|---|
+| ![SMS and WhatsApp alerts on My account](screenshots/v1_5/account_sms.jpg) | ![Goal tracking: behind the plan, with the chart](screenshots/v1_5/track_progress.jpg) |
+| ![Goal tracking month by month](screenshots/v1_5/track_months.jpg) | ![Start tracking a saved plan](screenshots/v1_5/track_start.jpg) |
+| ![Passkeys on My account](screenshots/v1_5/account_passkeys.jpg) | ![Sign in with a passkey](screenshots/v1_5/login_passkey.jpg) |
+| ![Two widgets on a made-up shop website](screenshots/v1_5/widget_host.jpg) | ![Kenya salary tax without internet](screenshots/v1_5/tax_offline.jpg) |
+| ![Launch checklist](screenshots/v1_5/admin_launch.jpg) | ![SMS and WhatsApp in the outbox, numbers masked](screenshots/v1_5/admin_outbox_sms.jpg) |
 
 ## Last part of version 1.4: sign-in with other accounts and calculators without internet
 
@@ -366,10 +411,11 @@ python tools/build_catalogs.py                # add tools/tr/*.tsv (English, Rus
 ## Tests and checks
 
 ```bash
-python -m unittest discover -s tests          # 265 tests (SQLite)
+python -m unittest discover -s tests          # 309 tests (SQLite)
 TEST_DATABASE_URL=postgresql://user@host/testdb python -m unittest discover -s tests   # the same on PostgreSQL
 python tools/release_check.py                 # opens every page as 4 kinds of user, also in Russian and French
 python tools/a11y_check.py path/to/axe.min.js # accessibility audit (axe-core, WCAG 2.1 AA)
+python tools/phone_check.py                   # (1.5) no page wider than a 390-pixel phone
 ```
 
 | Test file | Tests | What |
@@ -384,8 +430,11 @@ python tools/a11y_check.py path/to/axe.min.js # accessibility audit (axe-core, W
 | test_v3.py | 41 | Kenya / Uganda / India examples, caps and rules, fat tails, 37 QR kinds, payloads, formats, logo, batch, saving, settings, logo upload, maintenance, limits, backup, e-mail rules, reset links, replies, own profile and photo, sign out everywhere, staff and account pages, saved data, translations, What if?, visitors, upgrade of a v1.2 database |
 | test_v1_4.py | 30 | sign-in with Google & co: buttons only with keys, state, nonce, PKCE, new account without password, link only a checked e-mail and tell the owner, forged and expired answers, wrong signature, `alg: none`, GitHub and Yandex profiles, Apple's ES256 secret, last way in, two-step still asked, switched-off accounts, Apple's POST, closed sign-up; the ten calculators without internet against Python (Node.js), errors and rounding; the service worker; the version names |
 
-Results of version 1.4: **265 tests pass on SQLite and on PostgreSQL**, release check **1,512 pages, 0 problems**,
-accessibility **86 pages, 0 problems** (and 6 pages in dark mode), bandit **no medium or high issue**.
+| test_v1_5.py | 44 | administrator password from the secrets; SMS rules, Africa's Talking and Twilio requests, outbox, limit, test numbers, phone code (wrong, old, 5 tries), alerts by SMS and WhatsApp, masked numbers; goal tracking maths and pages, monthly e-mail once and only to confirmed addresses, scheduled jobs, worker; passkeys with a fake ES256 and RS256 device (other site, other origin, no user, false signature, copied counter, replay, other account, two-step); widget, API languages, embed colours; tax without internet against Python (Node.js); e-mail check, new device; exact times on PostgreSQL; robots, sitemap, security.txt, share tags, launch page |
+
+Results of version 1.5: **309 tests pass on SQLite and on PostgreSQL**, release check **1,515 pages, 0 problems**,
+accessibility **88 pages, 0 problems** (and 6 pages in dark mode), phone check **29 pages, 0 too wide**, bandit
+**no medium or high issue**.
 
 ## Project structure
 
@@ -403,6 +452,11 @@ calcwise/
 ├── v4.py               (v1.4) dynamic QR codes, notes / share links, embed, Telegram webhook, offline page
 ├── sso.py              (v1.4) Google, Microsoft, Apple (OpenID Connect) and Facebook, Yandex, GitHub (OAuth 2): start, check the answer
 ├── social.py           (v1.4) sign-in pages, new accounts without password, linking, sign-in methods
+├── v15.py              (v1.5) phone / SMS, goal tracking pages, passkeys, e-mail check, new device, widget, tax tables, robots, sitemap
+├── sms.py              (v1.5) Africa's Talking and Twilio (SMS and WhatsApp), phone numbers
+├── passkeys.py         (v1.5) WebAuthn: CBOR, COSE keys, registration and sign-in checks
+├── tracking.py         (v1.5) plan against reality, catch-up amount, chart, monthly e-mail
+├── worker.py           (v1.5) the background work as its own always-on process
 ├── return_data.py      (v1.4) real yearly returns 1928-2025 (S&P 500, bills, bonds)
 ├── db.py               one database layer for SQLite and PostgreSQL (Neon), connection pool
 ├── calculators.py      finance maths (investment + Monte Carlo normal / fat tails, bond, loan, goal, retirement, inflation, compare)
@@ -411,10 +465,10 @@ calcwise/
 ├── i18n.py             English / Russian / French, staff changes, CLDR names
 ├── rates.py, scientific.py, generators.py, forms.py, countries.py, currencies.py, demo_data.py
 ├── templates/          public pages (+ qr, whatif, forgot, reset, maintenance) + admin/ (+ settings, translations, outbox, qr, saved, user and staff pages)
-├── static/             style.css, app.js, offline_calc.js (v1.4), qr.js, whatif.js, compare.js, conv.js, sci.js, gen.js, admin.js, pwa.js, sw.js, fonts, img
+├── static/             style.css, app.js, offline_calc.js (v1.4, taxes v1.5), widget.js, passkeys.js (v1.5), qr.js, whatif.js, compare.js, conv.js, sci.js, gen.js, admin.js, pwa.js, sw.js, fonts, img
 ├── translations/       ru.json, fr.json
-├── tools/              release_check, a11y_check, collect_strings, build_catalogs, tr/*.tsv
-├── tests/              235 tests
+├── tools/              release_check, a11y_check, phone_check (v1.5), collect_strings, build_catalogs, tr/*.tsv
+├── tests/              309 tests
 ├── Dockerfile, fly.toml, .dockerignore, .github/workflows/fly-deploy.yml
 └── console_version/    improved console program + original capstone
 ```
@@ -435,21 +489,24 @@ site (`frame-ancestors *`), every other page sends `X-Frame-Options: DENY` · a 
 daily rate is not trusted. Version 1.4: provider keys only in Fly secrets · the ID token's signature, issuer,
 audience, expiry and nonce are checked, `alg: none` is refused · a random `state` and PKCE on every sign-in · an
 e-mail that the provider did not check never links to an existing account · two-step sign-in is still asked after
-Google & co · the last way into an account cannot be removed.
+Google & co · the last way into an account cannot be removed. Version 1.5: passkeys keep only the public key; the
+challenge is used once; origin, site name, signature and counter are checked · phone codes and e-mail-check links are
+stored as hashes or signed, short-lived and limited · phone numbers are masked in the back office and codes never
+shown · `security.txt` for people who find a problem · the administrator password can always be reset from the
+Fly secrets.
 
-## Limitations of version 1.4
+## Limitations of version 1.5
 
-- SMS alerts need a paid provider (Africa's Talking, Twilio); Telegram and e-mail are free.
-- The background worker runs inside the web processes; when Fly.io stops idle machines, waiting e-mails are sent
-  when the next visitor wakes the site (a separate always-on worker machine would cost money).
-- Real past returns exist only for US markets in US dollars; the Nairobi, Kigali or Indian index can be added by the
-  administrator when a free, reliable yearly series is found.
+- SMS and WhatsApp cost money at the provider; WhatsApp messages started by a business need an approved template
+  outside the 24-hour window (the Twilio sandbox is fine for testing).
+- The separate worker is ready but not switched on (an always-on machine, and Neon then never rests).
+- Real past returns exist only for US markets in US dollars.
 - Tax: India's surcharge on capital gains and the new-regime deductions for employers' NPS, Kenya's mortgage-interest
-  and insurance reliefs, and Nigeria's NHF / NHIS (optional for private staff) are not modelled.
-- Dynamic QR codes count scans per day only (no country or device, on purpose for privacy).
-- Without internet only the ten main calculators work; salary tax, live rates, saving, PDF reports and the range of
-  outcomes still need the server.
-- Sign-in with Google & co works only after the owner registers the site with each provider and sets its keys; Apple
-  also needs a paid Apple developer account.
+  and insurance reliefs, and Nigeria's NHF / NHIS are not modelled.
+- Goal tracking follows savings goal, investment and retirement plans; a debt payoff plan cannot be tracked yet.
+- Without internet: live rates, saving, PDF reports and the range of outcomes still need the server; the tax tables
+  are those of the last visit with internet.
+- Sign-in with Google & co works only after the owner registers the site with each provider; Apple needs a paid
+  developer account. Passkeys need a browser and device that support them (all current ones do).
 
 *CalcWise gives estimates for planning and learning — it is not financial advice.*

@@ -1,0 +1,1 @@
+{% if RELATED %}<nav class="related" aria-label="Works with"><span class="rel-label">Works with</span>{% for it, text in RELATED %}<a href="{{ it.url }}"><span aria-hidden="true">{{ it.icon }}</span> {{ text }} →</a>{% endfor %}</nav>{% endif %}

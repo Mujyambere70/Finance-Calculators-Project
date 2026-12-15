@@ -1,4 +1,4 @@
-# CalcWise 1.6 — the finance super app (Python + Flask)
+# CalcWise 1.6 — one finance website in eight sections (Python + Flask)
 
 A real-life finance calculator website: **investment, home loan (bond), personal/car loan (EMI), savings goal,
 retirement, inflation, debt payoff, rent or buy, budget (50/30/20) and VAT / GST** calculators, **salary tax for
@@ -26,16 +26,14 @@ password"), **e-mail check of new accounts**, an **e-mail on a new device**, **r
 security.txt, share pictures and structured data** for search engines, and a **launch checklist** for the
 administrator.
 
-**Version 1.6** turns CalcWise into a **super app**: one account and one site for the finance calculators and
-six new parts that work together. **Everyday tools** (split a bill, GPA, BMI, exact age, break-even, IPv4 subnets,
-home price from nearby sales, **amount in words** with Indian lakh and crore, Russian and French, and **maths with
-every step**: linear systems, inverse matrix, quadratic equations). A **Money tracker** that compares each month with
-the 50/30/20 rule. **MarketPulse**: watch list, price charts, four learning models and the money news of the Federal
-Reserve and the ECB with a mood score. **ScanIt**: scan pages and receipts with the phone, read the text (OCR), decode
-QR codes, make a PDF, and send a receipt into the Money tracker. **EventPass**: events with QR tickets, answers,
-tables and seats, guest chat and a door scanner. **VisionLab**: a computer-vision playground with OpenCV.js. The
-camera, OCR and computer vision all run **inside the browser**: photos never leave the phone (only the pages of a PDF
-are sent to be joined, and nothing is kept).
+**Version 1.6** makes CalcWise **one website for everyday money and more**, organised in **eight sections** with one
+account: Save & invest · Loans & home · Budget & spending · Tax · Markets & currency · QR codes & scanning · Events &
+tickets · Tools & learning. New services: everyday tools (split a bill, GPA, BMI, age, break-even, IPv4 subnets, home
+price from nearby sales, **amount in words** with Indian lakh and crore, Russian and French, and **maths with every
+step**), a **money tracker** against the 50/30/20 rule, **prices & watch list** with four learning models and the money
+news of the Federal Reserve and the ECB, a **document & receipt scanner**, a **QR reader**, **events with QR tickets** and a
+door scanner, and a **computer vision lab** with OpenCV.js. The camera, OCR and computer vision run **inside the
+browser**: photos never leave the phone (only the pages of a PDF are sent to be joined, and nothing is kept).
 
 **Version names.** The releases are counted in series: the first CalcWise is now called **1.1**, then **1.2**, **1.3**,
 **1.4**, **1.5** and this one, **1.6**. Smaller steps go on inside the series (1.7 …); a big redesign starts a new series
@@ -48,6 +46,41 @@ are sent to be joined, and nothing is kept).
 >
 > Designed and developed by **Jean Michel Mujyambere** · [github.com/Mujyambere70](https://github.com/Mujyambere70)
 > · live: **https://calcwise.fly.dev**
+
+## Version 1.6: one website in eight sections
+
+CalcWise is one website, not a set of apps. After the first 1.6 release some services were in two or three places
+(QR codes in the QR maker, in the Generators and in the scanner; currency in the converter and in MarketPulse; the
+50/30/20 budget in the calculator and in the money tracker), and the menu had an "Apps" list next to the calculators.
+The redesign puts **every service in exactly one section** (`sections.py`), and the menu, the home page, the section
+pages, the search, the footer and the bar of the current section are all made from that one list.
+
+| Section | Services |
+|---|---|
+| 💰 **Save & invest** | investment, savings goal, retirement, inflation, compare two plans, What if? |
+| 🏠 **Loans & home** | home loan, personal & car loan, debt payoff, rent or buy, home price from nearby sales |
+| 👛 **Budget & spending** | money tracker, budget planner (50/30/20), split a bill, break-even for a small shop |
+| 🧾 **Tax** | salary tax for Rwanda, Russia, Kenya, Uganda, Tanzania, Nigeria, India; VAT / GST |
+| 📈 **Markets & currency** | currency converter, prices & watch list (with a small converter), money news |
+| 🔳 **QR codes & scanning** | make a QR code, read a QR code or barcode (`/qr/read`), document & receipt scanner |
+| 🎟️ **Events & tickets** | my events, tickets, the door scanner |
+| 🧰 **Tools & learning** | scientific calculator, linear equations, matrix, quadratic; amount in words, GPA, BMI, age, subnets; passwords, OTP & test data; computer vision lab |
+
+- **Menu:** Money (four sections in one big menu) · Markets & currency · QR & scan · Events · Tools · Find.
+- **Home:** a search box that finds any service while you type, popular shortcuts and one tile per section.
+- **`/services`:** all 41 services with a filter; **`/services/<section>`:** a page for each section.
+- **Section bar:** on every service page, the other services of the same section are one click away.
+- **Works with:** links between services that belong together (budget planner ↔ money tracker, rent or buy ↔ home
+  price, converter ↔ prices, loans → compare, salary tax → budget, scanner → money tracker).
+- **Merged:** the QR reader left the scanner and the second QR maker left the Generators (one place for QR codes);
+  the prices page has a converter; any month of the money tracker opens in the budget planner with its real numbers.
+- **Old addresses still work:** `/apps` → `/services`, `/tools` → `/services/tools`, `/scan?mode=qr` → `/qr/read`,
+  `/generators/qr` → `/qr` (301).
+- Plain names instead of app names (Prices & watch list, Document & receipt scanner, Events & tickets, Computer vision
+  lab), new styles in `static/site.css`, search in `static/sections.js`, light and dark mode, translated into Russian
+  and French. Files have a new cache version (`?v=1.6.1`), so browsers load the new design at once.
+- **Checks after the redesign:** 376 tests on SQLite and PostgreSQL, release check 1,905 pages, axe 129 pages, phone
+  check 53 pages, all with 0 problems.
 
 ## What is new in version 1.6
 
@@ -78,12 +111,14 @@ the browser downloads them only on the pages that use them.
 
 | | |
 |---|---|
-| ![The super app page](screenshots/v1_6/apps.jpg) | ![Everyday tools](screenshots/v1_6/tools.jpg) |
+| ![Home: search and the eight sections](screenshots/v1_6/home.jpg) | ![The Money menu with four sections](screenshots/v1_6/menu_money.jpg) |
+| ![All services with a filter](screenshots/v1_6/services.jpg) | ![Section bar and "works with" on a tax page](screenshots/v1_6/section_bar.jpg) |
+| ![Tools & learning section](screenshots/v1_6/section_tools.jpg) | ![Read a QR code or barcode](screenshots/v1_6/qr_read.jpg) |
 | ![Amount in words with lakh and crore](screenshots/v1_6/tool_words.jpg) | ![Linear system with every step](screenshots/v1_6/tool_equations.jpg) |
-| ![Money tracker against 50/30/20](screenshots/v1_6/money.jpg) | ![MarketPulse with live prices and news](screenshots/v1_6/markets.jpg) |
-| ![Bitcoin chart and learning models](screenshots/v1_6/market_btc.jpg) | ![ScanIt reads a receipt](screenshots/v1_6/scan_receipt.jpg) |
-| ![EventPass for the organizer](screenshots/v1_6/event_admin.jpg) | ![A guest's ticket with QR code and chat](screenshots/v1_6/ticket.jpg) |
-| ![The door scanner lets a guest in](screenshots/v1_6/door.jpg) | ![VisionLab measures objects on A4 paper](screenshots/v1_6/vision_measure.jpg) |
+| ![Money tracker against 50/30/20](screenshots/v1_6/money.jpg) | ![Prices, watch list, converter and news](screenshots/v1_6/markets.jpg) |
+| ![Bitcoin chart and learning models](screenshots/v1_6/market_btc.jpg) | ![The scanner reads a receipt](screenshots/v1_6/scan_receipt.jpg) |
+| ![An event for the organizer](screenshots/v1_6/event_admin.jpg) | ![A guest's ticket with QR code and chat](screenshots/v1_6/ticket.jpg) |
+| ![The door scanner lets a guest in](screenshots/v1_6/door.jpg) | ![Computer vision lab measures objects on A4 paper](screenshots/v1_6/vision_measure.jpg) |
 
 ## What is new in version 1.5
 
@@ -458,7 +493,7 @@ python tools/build_catalogs.py                # add tools/tr/*.tsv (English, Rus
 ## Tests and checks
 
 ```bash
-python -m unittest discover -s tests          # 369 tests (SQLite)
+python -m unittest discover -s tests          # 376 tests (SQLite)
 TEST_DATABASE_URL=postgresql://user@host/testdb python -m unittest discover -s tests   # the same on PostgreSQL
 python tools/release_check.py                 # opens every page as 4 kinds of user, also in Russian and French
 python tools/a11y_check.py path/to/axe.min.js # accessibility audit (axe-core, WCAG 2.1 AA)
@@ -478,10 +513,10 @@ python tools/phone_check.py                   # (1.5) no page wider than a 390-p
 | test_v1_4.py | 30 | sign-in with Google & co: buttons only with keys, state, nonce, PKCE, new account without password, link only a checked e-mail and tell the owner, forged and expired answers, wrong signature, `alg: none`, GitHub and Yandex profiles, Apple's ES256 secret, last way in, two-step still asked, switched-off accounts, Apple's POST, closed sign-up; the ten calculators without internet against Python (Node.js), errors and rounding; the service worker; the version names |
 
 | test_v1_5.py | 44 | administrator password from the secrets; SMS rules, Africa's Talking and Twilio requests, outbox, limit, test numbers, phone code (wrong, old, 5 tries), alerts by SMS and WhatsApp, masked numbers; goal tracking maths and pages, monthly e-mail once and only to confirmed addresses, scheduled jobs, worker; passkeys with a fake ES256 and RS256 device (other site, other origin, no user, false signature, copied counter, replay, other account, two-step); widget, API languages, embed colours; tax without internet against Python (Node.js); e-mail check, new device; exact times on PostgreSQL; robots, sitemap, security.txt, share tags, launch page |
-| test_v1_6.py | 60 | amounts in words (Indian grouping, Russian endings, French rules, limits); linear systems with one / no / many solutions, inverse, determinant, quadratic; bill split to the cent, GPA scales and honours, BMI, leap-day age, break-even, subnets, home price; receipt totals in English, Russian and French with every number format; spreadsheet-safe CSV; market maths by calendar days, Coinbase in two parts, models, chart, mood with "not", RSS and Atom (and an XML entity bomb refused); scan PDF (pages, size, password, bad pictures, limits); every page of the super app, switching parts off; money pages and moving entries at sign-in; markets with a fake source; events: tickets, answers, seats, sign-up, chat, door check-in once, wrong event, CSV, PDF, `.ics`, reminders, other people's events refused |
+| test_v1_6.py | 67 | amounts in words (Indian grouping, Russian endings, French rules, limits); linear systems with one / no / many solutions, inverse, determinant, quadratic; bill split to the cent, GPA scales and honours, BMI, leap-day age, break-even, subnets, home price; receipt totals in English, Russian and French with every number format; spreadsheet-safe CSV; market maths by calendar days, Coinbase in two parts, models, chart, mood with "not", RSS and Atom (and an XML entity bomb refused); scan PDF (pages, size, password, bad pictures, limits); every page of the super app, switching parts off; money pages and moving entries at sign-in; markets with a fake source; events: tickets, answers, seats, sign-up, chat, door check-in once, wrong event, CSV, PDF, `.ics`, reminders, other people's events refused |
 
-Results of version 1.6: **369 tests pass on SQLite and on PostgreSQL**, release check **1,809 pages, 0 problems**,
-accessibility **119 pages, 0 problems**, phone check **50 pages, 0 too wide**, bandit **no medium or high issue**.
+Results of version 1.6: **376 tests pass on SQLite and on PostgreSQL**, release check **1,905 pages, 0 problems**,
+accessibility **129 pages, 0 problems**, phone check **53 pages, 0 too wide**, bandit **no medium or high issue**.
 
 ## Project structure
 
@@ -504,6 +539,7 @@ calcwise/
 ├── passkeys.py         (v1.5) WebAuthn: CBOR, COSE keys, registration and sign-in checks
 ├── tracking.py         (v1.5) plan against reality, catch-up amount, chart, monthly e-mail
 ├── worker.py           (v1.5) the background work as its own always-on process
+├── sections.py         (v1.6) the eight sections: menu, home, section pages, search, section bar, works-with links
 ├── v16.py              (v1.6) the super app: apps page, tools, money, markets, scan, events, door, vision, vendor files, back office page
 ├── quick.py            (v1.6) bill split, GPA, BMI, age, break-even, IPv4 subnets, home price from sales
 ├── words.py            (v1.6) amounts in words: English, Indian English (lakh, crore), Russian, French
@@ -524,7 +560,7 @@ calcwise/
 │                       style.css, app.js, offline_calc.js (v1.4, taxes v1.5), widget.js, passkeys.js (v1.5), qr.js, whatif.js, compare.js, conv.js, sci.js, gen.js, admin.js, pwa.js, sw.js, fonts, img
 ├── translations/       ru.json, fr.json
 ├── tools/              release_check, a11y_check, phone_check (v1.5), collect_strings, build_catalogs, tr/*.tsv
-├── tests/              369 tests
+├── tests/              376 tests
 ├── Dockerfile, fly.toml, .dockerignore, .github/workflows/fly-deploy.yml
 └── console_version/    improved console program + original capstone
 ```

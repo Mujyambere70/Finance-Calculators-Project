@@ -1,15 +1,15 @@
 {% extends "base.html" %}
-{% block title %}ScanIt{% endblock %}
+{% block title %}Document & receipt scanner{% endblock %}
 {% block accent %}--accent:#f59e0b{% endblock %}
 {% block content %}
 <div class="wrap" id="scanApp" data-mode="{{ mode }}" data-money="{{ 1 if money_on else 0 }}">
   <div class="calc-head"><span class="ch-icon" aria-hidden="true">📄</span>
-    <div><h1>ScanIt</h1><p class="muted">Scan pages and receipts with your phone. The page is found and straightened, the text is read and QR codes are decoded, all inside your browser.</p></div></div>
+    <div><h1>Document &amp; receipt scanner</h1><p class="muted">Scan pages and receipts with your phone. The page is found and straightened and the text is read, all inside your browser.</p></div></div>
+  {% include "v16/_related.html" %}
 
   <div class="vl-tabs" role="tablist" aria-label="What to scan">
     <button role="tab" data-mode="document" aria-selected="false">📄 Document</button>
     <button role="tab" data-mode="receipt" aria-selected="false">🧾 Receipt</button>
-    <button role="tab" data-mode="qr" aria-selected="false">🔳 QR code or barcode</button>
   </div>
 
   <div class="v16-grid">
@@ -73,11 +73,6 @@
         </div>
       </div>
 
-      <div class="card" id="qrCard" hidden>
-        <h2>QR code or barcode</h2>
-        <p class="muted small">Use the live camera, or a photo. Links are shown, never opened by themselves: check the address first.</p>
-        <div id="qrOut" class="stack" style="margin-top:6px" aria-live="polite"><p class="muted">Nothing read yet.</p></div>
-      </div>
     </section>
   </div>
 </div>

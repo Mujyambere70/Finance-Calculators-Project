@@ -168,7 +168,7 @@ class TestPublic(Base):
     def test_new_pages(self):
         for url in ["/", "/calculator/inflation", "/calculator/tax-rw", "/calculator/tax-ru", "/compare", "/compare/bond",
                     "/faq", "/faq?q=APR", "/page/privacy", "/page/terms", "/contact", "/status", "/developers",
-                    "/register", "/login", "/generators/qr"]:
+                    "/register", "/login", "/generators/password"]:
             self.assertEqual(self.c.get(url).status_code, 200, url)
         self.assertEqual(self.c.get("/compare/inflation").status_code, 404)
         self.assertEqual(self.c.get("/page/nope").status_code, 404)

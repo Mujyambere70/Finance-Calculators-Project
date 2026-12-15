@@ -1,10 +1,21 @@
 {% extends "base.html" %}
-{% block title %}MarketPulse{% endblock %}
+{% block title %}Prices & watch list{% endblock %}
 {% block accent %}--accent:#2563eb{% endblock %}
 {% block content %}
 <div class="wrap">
   <div class="calc-head"><span class="ch-icon" aria-hidden="true">📊</span>
-    <div><h1>MarketPulse</h1><p class="muted">Your watch list, price charts, four simple learning models and the money news of official sources with a mood score. For learning, not advice.</p></div></div>
+    <div><h1>Prices &amp; watch list</h1><p class="muted">Convert any currency, follow crypto and share prices with charts and four simple learning models, and read the money news of official sources. For learning, not advice.</p></div></div>
+
+  <form class="card conv-strip" method="get" action="{{ url_for('markets_page') }}">
+    <h2><span aria-hidden="true">💱</span> Convert</h2>
+    <div><label for="cvAmt">Amount</label><input id="cvAmt" class="inp" name="amount" value="{{ conv.amount }}" inputmode="decimal" maxlength="20"></div>
+    <div><label for="cvFrom">From</label><select id="cvFrom" name="from" translate="no">{% for grp, items in CURRENCY_GROUPS.items() %}<optgroup label="{{ grp }}">{% for c in items %}<option value="{{ c.code }}" {{ 'selected' if c.code == conv['from'] }}>{{ c.flag }} {{ c.code }}</option>{% endfor %}</optgroup>{% endfor %}</select></div>
+    <div><label for="cvTo">To</label><select id="cvTo" name="to" translate="no">{% for grp, items in CURRENCY_GROUPS.items() %}<optgroup label="{{ grp }}">{% for c in items %}<option value="{{ c.code }}" {{ 'selected' if c.code == conv['to'] }}>{{ c.flag }} {{ c.code }}</option>{% endfor %}</optgroup>{% endfor %}</select></div>
+    <button class="btn btn-primary">Convert</button>
+    <div class="conv-out" aria-live="polite">{% if conv.result is not none %}<b translate="no">{{ '{:,.2f}'.format(conv.result) }} {{ conv['to'] }}</b>
+      <small translate="no">1 {{ conv['from'] }} = {{ '%.6g'|format(conv.rate) }} {{ conv['to'] }}{% if conv.day %} · {{ conv.day }}{% endif %}</small>{% else %}<small>{{ conv.error }}</small>{% endif %}
+      <a class="small" href="{{ url_for('converter') }}">Full converter with charts →</a></div>
+  </form>
 
   <div class="v16-grid wide-left">
     <section class="stack" style="margin-top:0">

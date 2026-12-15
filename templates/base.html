@@ -23,6 +23,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='v16.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
 <script src="{{ url_for('static', filename='theme.js') }}"></script>
 </head>
 <body style="--accent:{{ CFG.accent }};{% block accent %}{% endblock %}" data-currency="{{ DEFAULT_CURRENCY }}">
@@ -31,30 +32,28 @@
   <div class="wrap top-row">
     <a class="brand" href="{{ url_for('index') }}"><img src="{{ url_for('brand_logo') }}" alt="" width="34" height="34"><span translate="no">{% if CFG.site_name == 'CalcWise' %}Calc<b>Wise</b>{% else %}{{ CFG.site_name }}{% endif %}</span></a>
     <nav class="nav" id="nav" aria-label="Main">
-      {% set ep = request.endpoint %}
-      <details class="drop {{ 'on' if ep == 'calculator' and not request.view_args.kind.startswith('tax-') }}">
-        <summary>Calculators</summary>
-        <div class="drop-menu">{% for k, c in CALCS.items() if not k.startswith('tax-') %}<a href="{{ url_for('calculator', kind=k) }}"><span aria-hidden="true">{{ c.icon }}</span> {{ c.title }}</a>{% endfor %}
-          <a href="{{ url_for('scientific') }}"><span aria-hidden="true">🧮</span> Scientific calculator</a>
-          <a href="{{ url_for('what_if') }}"><span aria-hidden="true">📈</span> What if? (change one value)</a></div>
-      </details>
-      {% set taxes = CALCS.items()|selectattr('0', 'in', TAX_KINDS)|list %}
-      {% if taxes %}<details class="drop {{ 'on' if ep == 'calculator' and request.view_args.kind.startswith('tax-') }}">
-        <summary>Taxes</summary>
-        <div class="drop-menu">{% for k, c in taxes %}<a href="{{ url_for('calculator', kind=k) }}"><span aria-hidden="true">{{ c.icon }}</span> {{ c.title }}</a>{% endfor %}</div>
+      {% for code, label, secs in MENUS %}
+      {% set is_on = CUR_SECTION and CUR_SECTION.menu == code %}
+      {% if code == 'events' %}<a href="{{ secs[0].url }}" class="{{ 'on' if is_on }}">{{ label }}</a>
+      {% else %}<details class="drop mega {{ 'on' if is_on }} {{ 'wide' if secs|length > 1 or code == 'tools' }}">
+        <summary>{{ label }}</summary>
+        <div class="drop-menu mega-menu">
+          {% for sec in secs %}{% if code == 'tools' %}{% for grp_name, grp_items in sec.groups %}<div class="mm-col">
+            <span class="mm-head">{{ grp_name }}</span>
+            {% for it in grp_items %}<a href="{{ it.url }}" class="{{ 'on' if it.key == CUR_ITEM }}"><span class="mm-ic" aria-hidden="true">{{ it.icon }}</span><span>{{ it.title }}</span></a>{% endfor %}
+          </div>{% endfor %}
+          {% else %}<div class="mm-col" style="--sc:{{ sec.color }}">
+            <a class="mm-head" href="{{ sec.url }}"><span aria-hidden="true">{{ sec.icon }}</span> {{ sec.title }}</a>
+            {% for it in sec['items'] %}<a href="{{ it.url }}" class="{{ 'on' if it.key == CUR_ITEM }}"><span class="mm-ic" aria-hidden="true">{{ it.icon }}</span><span>{{ it.title }}{% if secs|length == 1 %}<small>{{ it.text }}</small>{% endif %}</span></a>{% endfor %}
+          </div>{% endif %}{% endfor %}
+          <a class="mm-all" href="{{ url_for('services') }}">All services →</a>
+        </div>
       </details>{% endif %}
-      {% if V16_APPS %}<details class="drop {{ 'on' if ep and (ep.startswith(('tool', 'money', 'market', 'scan', 'event', 'ticket', 'vision', 'apps'))) }}">
-        <summary>Apps</summary>
-        <div class="drop-menu">{% for a in V16_APPS %}<a href="{{ url_for(a.endpoint) }}"><span aria-hidden="true">{{ a.icon }}</span> {{ a.title }}</a>{% endfor %}
-          <a href="{{ url_for('apps_page') }}"><span aria-hidden="true">✨</span> All apps</a></div>
-      </details>{% endif %}
-      <a href="{{ url_for('compare_page') }}" class="{{ 'on' if ep == 'compare_page' }}">Compare</a>
-      <a href="{{ url_for('converter') }}" class="{{ 'on' if ep == 'converter' }}">Converter</a>
-      {% if QR_ON %}<a href="{{ url_for('qr_page') }}" class="{{ 'on' if ep == 'qr_page' }}">QR codes</a>{% endif %}
-      <a href="{{ url_for('generators') }}" class="{{ 'on' if ep == 'generators' }}">Generators</a>
-      <a href="{{ url_for('saved_list') }}" class="saved-link {{ 'on' if ep == 'saved_list' }}">Saved{% if saved_count %} <em>{{ saved_count }}</em>{% endif %}</a>
-      {% if USER %}<a href="{{ url_for('account') }}" class="acct {{ 'on' if ep == 'account' }}">👤 {{ USER.name.split(' ')[0] }}</a>
-      {% else %}<a href="{{ url_for('login') }}" class="acct {{ 'on' if ep in ('login', 'register') }}">Sign in</a>{% endif %}
+      {% endfor %}
+      <a href="{{ url_for('services') }}" class="nav-search {{ 'on' if request.endpoint == 'services' }}" title="Find a service"><span aria-hidden="true">🔍</span><span class="sr-wide">Find</span></a>
+      <a href="{{ url_for('saved_list') }}" class="saved-link {{ 'on' if request.endpoint == 'saved_list' }}">Saved{% if saved_count %} <em>{{ saved_count }}</em>{% endif %}</a>
+      {% if USER %}<a href="{{ url_for('account') }}" class="acct {{ 'on' if request.endpoint == 'account' }}">👤 {{ USER.name.split(' ')[0] }}</a>
+      {% else %}<a href="{{ url_for('login') }}" class="acct {{ 'on' if request.endpoint in ('login', 'register') }}">Sign in</a>{% endif %}
     </nav>
     <details class="drop lang-drop">
       <summary><span aria-hidden="true">🌐</span> <span translate="no">{{ LANG|upper }}</span><span class="sr">Language</span></summary>
@@ -73,6 +72,13 @@
   </div>
 </header>
 
+{% if CUR_SECTION and request.endpoint != 'section_page' %}<nav class="secbar" style="--sc:{{ CUR_SECTION.color }}" aria-label="{{ CUR_SECTION.title }}">
+  <div class="wrap secbar-row">
+    <a class="sb-home" href="{{ CUR_SECTION.url }}"><span aria-hidden="true">{{ CUR_SECTION.icon }}</span> {{ CUR_SECTION.title }}</a>
+    <div class="sb-items">{% for it in CUR_SECTION['items'] %}<a href="{{ it.url }}" class="{{ 'on' if it.key == CUR_ITEM }}" {{ 'aria-current="page"'|safe if it.key == CUR_ITEM }}><span aria-hidden="true">{{ it.icon }}</span> {{ it.title }}</a>{% endfor %}</div>
+  </div>
+</nav>{% endif %}
+
 {% for n in NOTICES %}<div class="notice notice-{{ n['style'] }}"><div class="wrap"><b>{{ n.title }}</b> {{ n.body }}</div></div>{% endfor %}
 
 {% with msgs = get_flashed_messages(with_categories=true) %}{% if msgs %}
@@ -85,8 +91,10 @@
   <div class="wrap foot-row">
     <div><a class="brand small" href="{{ url_for('index') }}"><img src="{{ url_for('brand_logo') }}" alt="" width="26" height="26"><span translate="no">{% if CFG.site_name == 'CalcWise' %}Calc<b>Wise</b>{% else %}{{ CFG.site_name }}{% endif %}</span></a>
       <p>{{ SITE.tagline }}</p></div>
-    <div><b>Calculators</b>{% for k, c in CALCS.items() %}<a href="{{ url_for('calculator', kind=k) }}">{{ c.title }}</a>{% endfor %}<a href="{{ url_for('scientific') }}">Scientific calculator</a><a href="{{ url_for('converter') }}">Currency converter</a>{% if QR_ON %}<a href="{{ url_for('qr_page') }}">QR code maker</a>{% endif %}<a href="{{ url_for('what_if') }}">What if?</a><a href="{{ url_for('generators') }}">OTP, password &amp; test-data generators</a></div>
-    {% if V16_APPS %}<div><b>Apps</b>{% for a in V16_APPS %}<a href="{{ url_for(a.endpoint) }}">{{ a.title }}</a>{% endfor %}</div>{% endif %}
+    {% for code, label, secs in MENUS %}{% if code in ('money', 'markets') %}<div><b>{{ 'Money' if code == 'money' else 'More services' }}</b>
+      {% if code == 'money' %}{% for sec in secs %}<a href="{{ sec.url }}"><span aria-hidden="true">{{ sec.icon }}</span> <span>{{ sec.title }}</span></a>{% endfor %}
+      {% else %}{% for c2, l2, s2 in MENUS if c2 != 'money' %}{% for sec in s2 %}<a href="{{ sec.url }}"><span aria-hidden="true">{{ sec.icon }}</span> <span>{{ sec.title }}</span></a>{% endfor %}{% endfor %}{% endif %}
+      {% if code == 'markets' %}<a href="{{ url_for('services') }}"><span aria-hidden="true">🔍</span> <span>All services</span></a>{% endif %}</div>{% endif %}{% endfor %}
     <div><b>Help</b><a href="{{ url_for('faq') }}">Questions &amp; answers</a><a href="{{ url_for('contact') }}">Contact us</a>
       {% for p in FOOTER_PAGES %}<a href="{{ url_for('page', slug=p.slug) }}">{{ p.title }}</a>{% endfor %}
       <a href="{{ url_for('developers') }}">API for developers</a><a href="{{ url_for('status') }}">Service status</a></div>
@@ -100,6 +108,7 @@
 <script src="{{ url_for('static', filename='offline_calc.js') }}"></script>
 <script src="{{ url_for('static', filename='app.js') }}"></script>
 {% if V15.passkeys_on and request.endpoint in ('login', 'account') %}<script src="{{ url_for('static', filename='passkeys.js') }}"></script>{% endif %}
+<script src="{{ url_for('static', filename='sections.js') }}" defer></script>
 {% block scripts %}{% endblock %}
 <script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
 </body>

@@ -1,4 +1,4 @@
-/* CalcWise 1.6 - ScanIt: find a page in a photo, straighten it, clean it, read its text and its QR codes.
+/* CalcWise 1.6 - document and receipt scanner: find a page in a photo, straighten it, clean it and read its text.
    OpenCV.js does the image work and Tesseract.js reads the text, both in the browser. Only the finished pages
    go to the server, and only when the person asks for one PDF. */
 (function () {
@@ -13,9 +13,8 @@
   let corners = null;      // 4 points on the photo: top-left, top-right, bottom-right, bottom-left
   let flat = null;         // the straightened page before the look (canvas)
   let out = null;          // what is shown and saved (canvas)
-  let editing = false, live = false, qrTimer = null;
+  let editing = false, live = false;
   const pages = [];
-  const seen = new Set();
 
   function say(text) { state.textContent = text || ''; }
   function showHint(text) { hint.hidden = !text; hint.textContent = text || ''; }
@@ -25,11 +24,7 @@
     mode = m;
     document.querySelectorAll('[role=tab][data-mode]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.mode === m)));
     $('receiptCard').hidden = m !== 'receipt';
-    $('qrCard').hidden = m !== 'qr';
-    $('pagesCard').hidden = m === 'qr';
-    $('ocrCard').hidden = m === 'qr';
     if (m === 'receipt') $('ocrLang').value = (document.documentElement.lang === 'ru') ? 'eng+rus' : (document.documentElement.lang === 'fr' ? 'eng+fra' : 'eng');
-    if (m === 'qr' && src) readQR(out || src);
   }
   document.querySelectorAll('[role=tab][data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
 
@@ -40,9 +35,8 @@
     flat = out = null;
     stage.classList.remove('empty'); stage.classList.add('has');
     view.hidden = false;
-    $('editTools').hidden = mode === 'qr';
+    $('editTools').hidden = false;
     $('addPage').disabled = $('ocrBtn').disabled = $('jpgBtn').disabled = false;
-    if (mode === 'qr') { draw(src); readQR(src); return; }
     corners = null;
     await findPage();
   }
@@ -58,14 +52,12 @@
       await CW.startCamera(video);
       live = true; video.hidden = false; view.hidden = true; cornersBox.innerHTML = '';
       stage.classList.remove('empty'); $('liveTools').hidden = false; $('editTools').hidden = true;
-      showHint(mode === 'qr' ? T('Point the camera at the code.') : T('Hold the phone straight above the page, then capture.'));
-      if (mode === 'qr') qrTimer = setInterval(() => readQR(video), 350);
+      showHint(T('Hold the phone straight above the page, then capture.'));
     } catch (err) { say(err.message || T('The camera is not allowed. Take a photo instead.')); }
   });
   $('snapBtn').addEventListener('click', () => { if (live) usePicture(video); });
   $('stopBtn').addEventListener('click', stopLive);
   function stopLive() {
-    if (qrTimer) { clearInterval(qrTimer); qrTimer = null; }
     if (!live) return;
     CW.stopCamera(video); live = false; video.hidden = true; $('liveTools').hidden = true; showHint('');
   }
@@ -206,7 +198,6 @@
     cvx.imshow(out, dst);
     img.delete(); dst.delete();
     draw(out);
-    if (mode === 'qr') readQR(out);
   }
   $('filter').addEventListener('change', applyLook);
 
@@ -310,32 +301,6 @@
     const q = new URLSearchParams({ amount: $('rTotal').value, currency: $('rCur').value, day: $('rDay').value, category: $('rCat').value, note: $('rShop').value, source: 'receipt' });
     location.href = '/money?' + q.toString() + '#add';
   });
-
-  // ------------------------------------------------------------ QR codes
-  async function readQR(source) {
-    let found = [];
-    try { found = await CW.readCodes(source); } catch (e) { return; }
-    const box = $('qrOut');
-    found.forEach(f => {
-      if (seen.has(f.text)) return;
-      seen.add(f.text);
-      if (box.querySelector('p.muted')) box.innerHTML = '';
-      const div = document.createElement('div'); div.className = 'note';
-      const b = document.createElement('b'); b.textContent = (f.format || 'code').replace(/_/g, ' ');
-      const txt = document.createElement('div'); txt.className = 'mono'; txt.style.wordBreak = 'break-all'; txt.textContent = f.text;
-      const row = document.createElement('div'); row.className = 'tool-row';
-      const cp = document.createElement('button'); cp.type = 'button'; cp.className = 'btn btn-light'; cp.textContent = T('Copy');
-      cp.addEventListener('click', () => CW.copy(f.text, cp)); row.appendChild(cp);
-      if (/^https?:\/\//i.test(f.text)) {
-        let host = ''; try { host = new URL(f.text).host; } catch (e) { host = '?'; }
-        const a = document.createElement('a'); a.className = 'btn btn-light'; a.href = f.text; a.rel = 'noopener noreferrer nofollow'; a.target = '_blank';
-        a.textContent = T('Open {0}', host); row.appendChild(a);
-      }
-      div.append(b, txt, row); box.prepend(div);
-      if (navigator.vibrate) navigator.vibrate(60);
-    });
-    if (!found.length && !(source instanceof HTMLVideoElement)) say(T('No code found in this picture.'));
-  }
 
   setMode(mode);
 })();

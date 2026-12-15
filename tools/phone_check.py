@@ -30,7 +30,7 @@ GUEST = ["/", "/calculator/investment", "/calculator/loan", "/calculator/bond", 
          "/converter", "/qr", "/generators", "/compare/loan", "/what-if/loan", "/scientific", "/about", "/faq", "/developers",
          "/login", "/register", "/offline", "/embed/loan", "/saved", "/status",
          # version 1.6
-         "/apps", "/tools", "/tools/split-bill", "/tools/gpa", "/tools/subnet", "/tools/home-price", "/tools/words",
+         "/services", "/services/loans", "/services/tools", "/services/events", "/qr/read", "/tools/split-bill", "/tools/gpa", "/tools/subnet", "/tools/home-price", "/tools/words",
          "/tools/equations", "/tools/matrix", "/money", "/markets", "/markets/news", "/markets/s/CSV:DEMO", "/scan", "/vision",
          "/events", "TICKET", "SIGNUP", "DOOR"]
 USER = ["/account", "/saved", "TRACK", "/events", "EVENT"]

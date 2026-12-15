@@ -30,8 +30,10 @@ import events as ev
 import market as mk
 import mathtools
 import money
+import qrcodes
 import quick
 import scanpdf
+import sections
 import words
 from calculators import CalcError
 from i18n import T
@@ -48,13 +50,13 @@ APPS = [
      "and math with every step.", "#0ea5e9"),
     ("money", "money_on", "money_page", "👛", "Money tracker",
      "Write down what you spend, or scan the receipt. See each month against the 50/30/20 rule.", "#16a34a"),
-    ("markets", "markets_on", "markets_page", "📊", "MarketPulse",
+    ("markets", "markets_on", "markets_page", "📊", "Markets & news",
      "Watch list, price charts, simple learning models and money news with a mood score.", "#2563eb"),
-    ("scan", "scan_on", "scan", "📄", "ScanIt",
+    ("scan", "scan_on", "scan", "📄", "Scanner",
      "Scan pages and receipts with your phone: straighten, black and white, read the text, QR codes, one PDF.", "#f59e0b"),
-    ("events", "events_on", "events_page", "🎟️", "EventPass",
+    ("events", "events_on", "events_page", "🎟️", "Events & tickets",
      "Events with QR tickets: invitations, table cards, answers, check-in at the door and a live count.", "#db2777"),
-    ("vision", "vision_on", "vision", "👁️", "VisionLab",
+    ("vision", "vision_on", "vision", "👁️", "Computer vision lab",
      "Computer vision in your browser with OpenCV.js: colours, shapes, faces, measuring, cartoon effects.", "#7c3aed"),
 ]
 
@@ -134,11 +136,35 @@ def register(app, store, acc, limited, current_user, login_required):
             return app.base_url()
         return (os.environ.get("SITE_URL") or "https://calcwise.fly.dev").rstrip("/")     # scheduled jobs
 
+    def available(needs):
+        if needs[0] == "calc":
+            return needs[1] in app.visible_calcs()
+        if needs[0] == "part":
+            return on(needs[1])
+        if needs[0] == "qr":
+            off = {c.strip() for c in store.site("qr_categories_off").split(",") if c.strip()}
+            return len(off & set(qrcodes.CATEGORIES)) < len(qrcodes.CATEGORIES)
+        return True
+
+    def site_sections():
+        if "sections" not in g:
+            g.sections = sections.build(available, url_for)
+        return g.sections
+
     @app.context_processor
-    def v16_context():
-        apps = [{"code": a[0], "endpoint": a[2], "icon": a[3], "title": a[4], "text": a[5], "color": a[6]}
-                for a in APPS if store.site(a[1])]
-        return {"V16_APPS": apps}
+    def sections_context():
+        if not has_request_context() or request.endpoint in (None, "static") or request.path.startswith(("/api/", "/admin")):
+            return {}
+        secs = site_sections()
+        cur_sec, cur_item = sections.current(request.endpoint, request.view_args, request.args)
+        sec = next((x for x in secs if x["slug"] == cur_sec), None)
+        menus = [(code, label, [x for x in secs if x["menu"] == code]) for code, label in sections.MENU]
+        items = {it["key"]: it for x in secs for it in x["items"]}
+        related = [(items[k], text) for k, text in sections.RELATED.get(cur_item, []) if k in items]
+        return {"SECTIONS": secs, "MENUS": [m for m in menus if m[2]], "CUR_SECTION": sec, "CUR_ITEM": cur_item,
+                "PART_ON": on, "RELATED": related, "SERVICE": items,
+                "SVC_DATA": lambda: [{"t": T(it["title"]), "x": T(it["text"]), "u": it["url"], "i": it["icon"], "w": it["words"],
+                                      "s": T(x["title"]), "c": x["color"]} for x in secs for it in x["items"]]}
 
     # ---------------------------------------------------------------- vendor files (compressed once, in the repository)
     @app.route("/vendor/<path:name>")
@@ -163,16 +189,25 @@ def register(app, store, acc, limited, current_user, login_required):
         resp.headers["Cache-Control"] = "public, max-age=2592000, immutable"
         return resp
 
-    # ---------------------------------------------------------------- the super app page
-    @app.route("/apps")
-    def apps_page():
-        return render_template("v16/apps.html")
+    # ---------------------------------------------------------------- sections: one site, every service in one place
+    @app.route("/services")
+    def services():
+        return render_template("v16/services.html")
 
-    # ---------------------------------------------------------------- everyday tools
+    @app.route("/services/<slug>")
+    def section_page(slug):
+        sec = next((x for x in site_sections() if x["slug"] == slug), None)
+        if not sec:
+            abort(404)
+        return render_template("v16/section.html", sec=sec)
+
+    @app.route("/apps")                                  # old addresses of 1.6 keep working
+    def apps_page():
+        return redirect(url_for("services"), 301)
+
     @app.route("/tools")
     def tools():
-        need("tools")
-        return render_template("v16/tools.html", TOOLS=TOOL_PAGES)
+        return redirect(url_for("section_page", slug="tools"), 301)
 
     @app.route("/tools/<slug>")
     def tool(slug):
@@ -286,7 +321,31 @@ def register(app, store, acc, limited, current_user, login_required):
             markets.refresh_news(feeds)
         return render_template("v16/markets.html", cards=cards, mine=bool(mine), news=markets.news(12),
                                mood=markets.news_mood(), news_error=markets.news_errors(), feeds=feeds,
-                               stock_key=bool(os.environ.get("ALPHAVANTAGE_KEY")))
+                               stock_key=bool(os.environ.get("ALPHAVANTAGE_KEY")), conv=quick_convert())
+
+    def quick_convert():
+        """The small converter of the markets page: the same rates as the currency converter, made on the server."""
+        src = (request.args.get("from") or "USD").upper()[:3]
+        dst = (request.args.get("to") or "RWF").upper()[:3]
+        raw = (request.args.get("amount") or "100").replace(",", "").replace(" ", "")[:20]
+        out = {"from": src, "to": dst, "amount": raw, "result": None, "rate": None, "error": None}
+        try:
+            amount = float(raw)
+            if not 0 <= amount < 1e15:
+                raise ValueError
+        except ValueError:
+            out["error"] = T("The amount must be a number.")
+            return out
+        try:
+            rates = app.fx.latest()
+            out["rate"] = app.fx.convert(1, src, dst, rates)
+            out["result"] = amount * out["rate"]
+            out["day"] = (rates.get("fetched_at") or "")[:10]
+        except KeyError:
+            out["error"] = T("Unknown currency.")
+        except Exception:                           # no rates without internet: the page still works
+            out["error"] = T("Live rates are not available right now. Please check your internet connection.")
+        return out
 
     @app.route("/markets/news")
     def markets_news():
@@ -311,6 +370,8 @@ def register(app, store, acc, limited, current_user, login_required):
     @app.route("/scan")
     def scan():
         need("scan")
+        if request.args.get("mode") == "qr":            # QR codes have their own place in the QR section
+            return redirect(url_for("qr_read"), 301)
         return render_template("v16/scan.html", mode=request.args.get("mode", "document"),
                                money_on=on("money"), CATS=money.CATEGORIES)
 
@@ -330,7 +391,12 @@ def register(app, store, acc, limited, current_user, login_required):
         name = re.sub(r"[^A-Za-z0-9_-]+", "-", request.form.get("title") or "scan").strip("-")[:40] or "scan"
         return send_file(io.BytesIO(pdf), mimetype="application/pdf", as_attachment=True, download_name=f"{name}.pdf")
 
-    # ---------------------------------------------------------------- VisionLab
+    @app.route("/qr/read")
+    def qr_read():
+        need("scan")
+        return render_template("v16/qr_read.html")
+
+    # ---------------------------------------------------------------- computer vision lab
     @app.route("/vision")
     def vision():
         need("vision")

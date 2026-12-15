@@ -205,7 +205,8 @@ def crawl():
     walk(s, ["/account"], "/account", 2)
     # version 1.6: the super app pages, also with data in them
     import v16
-    walk(c, ["/apps", "/tools", "/money", "/markets", "/markets/news", "/scan", "/vision", "/events"] +
+    walk(c, ["/services", "/services/save", "/services/loans", "/services/budget", "/services/tax", "/services/markets",
+             "/services/qr", "/services/events", "/services/tools", "/qr/read", "/money", "/markets", "/markets/news", "/scan", "/vision", "/events"] +
          ["/tools/" + k for k in v16.TOOL_PAGES], "/tools", 40)
     t = tok(c)
     c.post("/money", data={"csrf_token": t, "action": "profile", "income": "1000", "currency": "USD", "needs_pct": "50", "wants_pct": "30", "savings_pct": "20"})

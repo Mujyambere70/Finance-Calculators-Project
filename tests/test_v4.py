@@ -642,8 +642,8 @@ class TestSpeedAndApp(Base):
 
     def test_static_cache_and_versions(self):
         page = self.c.get("/").get_data(as_text=True)
-        self.assertIn("/static/app.js?v=" + app_module.VERSION, page)
-        r = self.c.get("/static/app.js?v=" + app_module.VERSION)
+        self.assertIn("/static/app.js?v=" + app_module.ASSET_VERSION, page)
+        r = self.c.get("/static/app.js?v=" + app_module.ASSET_VERSION)
         self.assertIn("max-age=604800", r.headers["Cache-Control"])
         r.close()
 

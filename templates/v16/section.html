@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ sec.title }}{% endblock %}
+{% block accent %}--accent:{{ sec.color }}{% endblock %}
+{% block content %}
+<section class="sec-band" style="--sc:{{ sec.color }}">
+  <div class="wrap band-row">
+    <span class="band-ic" aria-hidden="true">{{ sec.icon }}</span>
+    <div><p class="crumbs"><a href="{{ url_for('index') }}">Home</a> / <a href="{{ url_for('services') }}">All services</a></p>
+      <h1>{{ sec.title }}</h1><p class="lead">{{ sec.intro }}</p></div>
+  </div>
+</section>
+<div class="wrap">
+  {% if sec.slug == 'tools' %}{% for grp_name, grp_items in sec.groups %}<h2 class="grp-title">{{ grp_name }}</h2>
+    <div class="svc-grid big">{% for it in grp_items %}{% include "v16/_svc_card.html" %}{% endfor %}</div>{% endfor %}
+  {% else %}<div class="svc-grid big">{% for it in sec['items'] %}{% include "v16/_svc_card.html" %}{% endfor %}</div>{% endif %}
+
+  {% if sec.slug == 'events' %}<div class="steps card">
+    <h2>How an event works</h2>
+    <ol>
+      <li>Make the event with the date, the place, tables and seats.</li>
+      <li>Add guests one by one or many at once; each gets a ticket page with a QR code.</li>
+      <li>Guests answer, see their table and seat, add the event to their calendar and chat.</li>
+      <li>At the door, any phone with the secret door link scans the tickets, and you see the arrivals live.</li>
+    </ol>
+    {% if not USER %}<p class="note">Making an event needs a free account.</p>
+    <div class="tool-row"><a class="btn btn-primary" href="{{ url_for('register') }}">Create a free account</a><a class="btn btn-light" href="{{ url_for('login') }}">Sign in</a></div>{% endif %}
+  </div>{% endif %}
+
+  <h2 class="grp-title">Other sections</h2>
+  <nav class="jump light" aria-label="Other sections">{% for s2 in SECTIONS if s2.slug != sec.slug %}<a href="{{ s2.url }}" style="--sc:{{ s2.color }}"><span aria-hidden="true">{{ s2.icon }}</span> {{ s2.title }}</a>{% endfor %}</nav>
+</div>
+{% endblock %}

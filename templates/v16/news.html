@@ -5,7 +5,7 @@
 <div class="wrap">
   <div class="calc-head"><span class="ch-icon" aria-hidden="true">📰</span>
     <div><h1>Money news</h1><p class="muted">Headlines of official sources with a mood from a word list.</p></div>
-    <a class="pill" href="{{ url_for('markets_page') }}">← MarketPulse</a></div>
+    <a class="pill" href="{{ url_for('markets_page') }}">← Prices & watch list</a></div>
   {% include "v16/_mood.html" %}
   <div class="tool-row">{% for k, lab in [(none, 'All'), ('hopeful', 'Hopeful'), ('neutral', 'Neutral'), ('worried', 'Worried')] %}
     <a class="btn {{ 'btn-primary' if label == k else 'btn-light' }}" href="{{ url_for('markets_news', mood=k) }}">{{ lab }}</a>{% endfor %}</div>

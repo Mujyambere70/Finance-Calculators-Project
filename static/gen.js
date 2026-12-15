@@ -36,7 +36,6 @@
     if (push) history.pushState({ t }, '', '/generators/' + t);
     document.title = $(`#genTabs a[data-tool="${t}"]`).textContent.trim().replace(/^\S+\s*/, '') + ' generator · CalcWise';
     if (t === 'otp') refreshTotp();
-    if (t === 'qr') makeQr();
     const f = $(`.gen-form[data-tool="${t}"]`);
     if (f) run(f);
   }
@@ -285,29 +284,6 @@
   $('#pwShow').addEventListener('click', () => {
     const i = $('#pwCheck'); i.type = i.type === 'password' ? 'text' : 'password'; $('#pwShow').textContent = i.type === 'password' ? 'Show' : 'Hide';
   });
-
-  // ---------------------------------------------------------------- QR code maker (version 1.2, made on the server)
-  const qf = $('#qrForm');
-  let qrDeb;
-  async function makeQr() {
-    if (!qf) return;
-    const opts = formData(qf);
-    try {
-      const d = await api('qr', opts);
-      $$('.field', qf).forEach(f => f.classList.remove('bad'));
-      $('#qrOut').innerHTML = d.svg;
-      $('#qrFacts').textContent = (window.T || (x => x))('{0} characters · QR version {1} · error correction {2}')
-        .replace('{0}', d.characters).replace('{1}', d.version).replace('{2}', d.error);
-      $('#qrPng').href = d.data_uri;
-      $('#qrPng').hidden = false;
-    } catch (e) { showError(qf, e); $('#qrPng').hidden = true; }
-  }
-  if (qf) {
-    const kindUi = () => $$('[data-qr]', qf).forEach(el => { el.hidden = el.dataset.qr !== formData(qf).kind; });
-    $$('input, select, textarea', qf).forEach(el => el.addEventListener('input', () => { kindUi(); clearTimeout(qrDeb); qrDeb = setTimeout(makeQr, 300); }));
-    qf.addEventListener('submit', e => { e.preventDefault(); makeQr(); });
-    kindUi();
-  }
 
   // ---------------------------------------------------------------- start
   $$('.gen-form').forEach(f => {               // remember the last options of each generator

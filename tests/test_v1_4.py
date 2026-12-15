@@ -479,7 +479,7 @@ class TestOfflineCalculators(unittest.TestCase):
 class TestOfflinePages(Base):
     def test_calculator_page_loads_the_offline_maths(self):
         page = self.c.get("/calculator/loan").get_data(as_text=True)
-        self.assertIn(f'src="/static/offline_calc.js?v={app_module.VERSION}"', page)
+        self.assertIn(f'src="/static/offline_calc.js?v={app_module.ASSET_VERSION}"', page)
 
     def test_service_worker_keeps_the_calculators(self):
         sw = self.c.get("/sw.js").get_data(as_text=True)

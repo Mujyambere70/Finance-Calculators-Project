@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Read a QR code or barcode{% endblock %}
+{% block accent %}--accent:#8b5cf6{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="calc-head"><span class="ch-icon" aria-hidden="true">📷</span>
+    <div><h1>Read a QR code or barcode</h1><p class="muted">Point the camera at a code, or choose a photo. Everything is read inside your browser; the picture is not sent anywhere.</p></div></div>
+  <div class="v16-grid">
+    <section class="card">
+      <div class="tool-row" style="margin-top:0">
+        <button class="btn btn-primary" type="button" id="qrLive">🎥 Live camera</button>
+        <label class="btn btn-light"><input type="file" accept="image/*" id="qrPhoto" hidden>🖼 Choose a picture</label>
+        <button class="btn btn-light" type="button" id="qrStop" hidden>Stop the camera</button>
+      </div>
+      <div class="cam-box empty" id="qrStage" data-tr="Point the camera at the code, or choose a photo.">
+        <video id="qrVideo" hidden></video><canvas id="qrView" hidden></canvas>
+      </div>
+      <p class="small muted" id="qrState" aria-live="polite"></p>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>What was read</h2><a class="small" href="{{ url_for('qr_page') }}"><span aria-hidden="true">🔳</span> <span>Make a QR code →</span></a></div>
+      <p class="muted small">Links are shown, never opened by themselves: check the address first.</p>
+      <div id="qrOut" class="stack" style="margin-top:6px" aria-live="polite"><p class="muted">Nothing read yet.</p></div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='cvlib.js') }}"></script><script src="{{ url_for('static', filename='qrread.js') }}"></script>{% endblock %}

@@ -444,13 +444,14 @@ NOTICE_STYLES = ("info", "warning", "offer")
 
 # ------------------------------------------------------------------ default content (the editor can change all of it)
 
+SITE_TEXTS_HERO_16 = ("Calculators and salary tax, your budget, markets and currencies, QR codes, scanning and events - "
+                      "one website, one account, 157 currencies.")
 TEXTS = {
     # key: (group, label for the editor, default value)
     "tagline": ("Website", "Line under the logo in the footer",
                 "Free finance calculators with clear explanations. Results are estimates for planning - not financial advice."),
     "hero_title": ("Home page", "Big title on the home page", "Plan your money with confidence"),
-    "hero_text": ("Home page", "Text under the title",
-                  "Loans, savings, retirement and taxes - live results, charts and full schedules in 157 currencies."),
+    "hero_text": ("Home page", "Text under the title", SITE_TEXTS_HERO_16),
     "contact_email": ("Contact", "E-mail shown on the contact page", "hello@calcwise.example"),
     "contact_intro": ("Contact", "Text at the top of the contact page",
                       "Found a mistake, have an idea for a new calculator or a question? Write to us - we answer within two working days."),
@@ -665,17 +666,17 @@ SITE_SETTINGS = {
     "goal_reminders": ("Accounts", "Monthly e-mail with the progress of a tracked plan", "bool", "1", "Sent on the 1st of each month to people who asked for it."),
     "passkeys": ("Accounts", "Visitors can sign in with a passkey (fingerprint, face or screen lock)", "bool", "1", ""),
     # version 1.6: the super app sections (each can be switched off)
-    "tools_on": ("Super app", "Everyday tools: bill split, GPA, BMI, age, break-even, subnet, home price, amount in words, math", "bool", "1", ""),
-    "money_on": ("Super app", "Money tracker: expenses by category against the 50/30/20 rule", "bool", "1", ""),
-    "markets_on": ("Super app", "MarketPulse: prices, watch lists, learning models and money news", "bool", "1",
+    "tools_on": ("Services", "Everyday tools: bill split, GPA, BMI, age, break-even, subnet, home price, amount in words, math", "bool", "1", ""),
+    "money_on": ("Services", "Money tracker: expenses by category against the 50/30/20 rule", "bool", "1", ""),
+    "markets_on": ("Services", "Markets: prices, watch lists, learning models and money news", "bool", "1",
                    "Share prices need the secret ALPHAVANTAGE_KEY (free key, 25 requests a day); crypto pairs need nothing."),
-    "market_symbols": ("Super app", "MarketPulse: symbols shown to new visitors", "text", "BTC-USD, ETH-USD, AAPL, MSFT", "Comma between symbols."),
-    "market_feeds": ("Super app", "MarketPulse: news feeds (one per line: name | https://...)", "lines",
+    "market_symbols": ("Services", "Markets: symbols shown to new visitors", "text", "BTC-USD, ETH-USD, AAPL, MSFT", "Comma between symbols."),
+    "market_feeds": ("Services", "Markets: news feeds (one per line: name | https://...)", "lines",
                      "Federal Reserve | https://www.federalreserve.gov/feeds/press_all.xml\nEuropean Central Bank | https://www.ecb.europa.eu/rss/press.xml",
                      "RSS or Atom feeds of official sources. Only the headline, the short summary and the link are shown."),
-    "scan_on": ("Super app", "ScanIt: document and receipt scanner (works in the browser)", "bool", "1", ""),
-    "events_on": ("Super app", "EventPass: events with QR tickets", "bool", "1", "Needs an account to make an event."),
-    "vision_on": ("Super app", "VisionLab: computer vision in the browser (OpenCV.js)", "bool", "1", ""),
+    "scan_on": ("Services", "Scanner: documents, receipts and the QR reader (works in the browser)", "bool", "1", ""),
+    "events_on": ("Services", "Events with QR tickets", "bool", "1", "Needs an account to make an event."),
+    "vision_on": ("Services", "Computer vision lab in the browser (OpenCV.js)", "bool", "1", ""),
     "email_verify": ("Accounts", "New accounts confirm their e-mail address", "bool", "1",
                      "A link is e-mailed after sign-up. Alerts and reminders go out only to confirmed addresses."),
     "signin_notice": ("Accounts", "E-mail people when their account is used on a new device", "bool", "1", ""),
@@ -819,6 +820,9 @@ class Store:
                           "notes, rules, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                           (code, tx["name"], tx["period"], tx["currency"], json.dumps(tx["bands"]), json.dumps(tx["contributions"]),
                            tx["valid_from"], tx["source"], tx["notes"], json.dumps(tx.get("rules", {})), now()))
+        with self.connect() as c:                    # version 1.6: the home text names the whole site, if nobody changed it
+            c.execute("UPDATE site_texts SET value = ?, updated_at = ? WHERE key = 'hero_text' AND value = ?",
+                      (SITE_TEXTS_HERO_16, now(), "Loans, savings, retirement and taxes - live results, charts and full schedules in 157 currencies."))
         with self.connect() as c:                    # version 1.4: new rules for tables of an older database
             if not c.execute("SELECT value FROM settings WHERE key = 'upgrade.v4_rules'").fetchone():
                 for code, add in V4_RULES.items():

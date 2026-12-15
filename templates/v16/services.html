@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}All services{% endblock %}
+{% block content %}
+<section class="sec-band" style="--sc:#0f766e">
+  <div class="wrap">
+    <h1>All services</h1>
+    <p class="lead">{{ T('CalcWise is one website: {0} services in {1} sections, with one account.', SECTIONS|map(attribute='items')|map('length')|sum, SECTIONS|length) }}</p>
+    <form class="find" action="{{ url_for('services') }}" method="get" role="search" data-filter>
+      <label for="svcQ" class="sr">Find a service</label>
+      <span class="find-ic" aria-hidden="true">🔍</span>
+      <input id="svcQ" name="q" type="search" value="{{ request.args.get('q', '')[:80] }}" autocomplete="off" placeholder="Type a word: loan, tax, QR, receipt, GPA …" data-filter-input>
+      <button class="btn btn-primary">Find</button>
+    </form>
+    <nav class="jump" aria-label="Sections">{% for sec in SECTIONS %}<a href="#{{ sec.slug }}" style="--sc:{{ sec.color }}"><span aria-hidden="true">{{ sec.icon }}</span> {{ sec.title }}</a>{% endfor %}</nav>
+  </div>
+</section>
+<div class="wrap">
+  <p class="muted none-found" data-none hidden>Nothing found. Try another word, or open a section.</p>
+  {% for sec in SECTIONS %}<section class="svc-sec" id="{{ sec.slug }}" style="--sc:{{ sec.color }}" data-sec>
+    <div class="svc-sec-head"><span class="st-ic" aria-hidden="true">{{ sec.icon }}</span>
+      <div><h2><a href="{{ sec.url }}">{{ sec.title }}</a></h2><p class="muted">{{ sec.intro }}</p></div></div>
+    <div class="svc-grid">{% for it in sec['items'] %}{% include "v16/_svc_card.html" %}{% endfor %}</div>
+  </section>{% endfor %}
+</div>
+{% endblock %}

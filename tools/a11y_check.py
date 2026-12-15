@@ -81,13 +81,14 @@ def main(axe_path, out=None):
     g0 = app.v16["events"].guests(eid)[0]
     app.v16["events"].post(e, "Ana Uwase", "See you there!", g0["id"])
     app.v16["events"].check_in(e, g0["token"])
-    PAGES.extend([("guest", u) for u in ("/apps", "/tools", "/tools/split-bill", "/tools/gpa", "/tools/bmi", "/tools/age",
+    PAGES.extend([("guest", u) for u in ("/services", "/services/save", "/services/loans", "/services/budget", "/services/tax",
+                                         "/services/markets", "/services/qr", "/services/events", "/services/tools", "/qr/read", "/tools/split-bill", "/tools/gpa", "/tools/bmi", "/tools/age",
                                          "/tools/break-even", "/tools/subnet", "/tools/home-price", "/tools/words",
                                          "/tools/equations", "/tools/matrix", "/tools/quadratic", "/money", "/markets",
                                          "/markets/news", "/markets/s/CSV:DEMO", "/scan", "/vision", "/events",
                                          f"/t/{g0['token']}", f"/e/{e['code']}", f"/checkin/{e['code']}/{e['checkin_key']}")]
                  + [("user", u) for u in ("/events", f"/events/{eid}")] + [("admin", "/admin/superapp")]
-                 + [("guest-ru", u) for u in ("/apps", "/tools/words", "/money")] + [("guest-fr", u) for u in ("/events", "/scan")])
+                 + [("guest-ru", u) for u in ("/", "/services", "/services/tools", "/tools/words", "/money")] + [("guest-fr", u) for u in ("/events", "/scan")])
     s = socket.socket()
     s.bind(("127.0.0.1", 0))
     port = s.getsockname()[1]

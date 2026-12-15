@@ -9,6 +9,7 @@
     {% if saved %}<span class="pill">Editing saved: <b>{{ saved.name }}</b></span>{% endif %}
   </div>
 
+{% include "v16/_related.html" %}
 {% include "_calc_body.html" %}
   {% if CFG.embed_widgets %}<details class="card embed-box">
     <summary><b>Put this calculator on your website</b></summary>

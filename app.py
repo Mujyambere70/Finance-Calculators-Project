@@ -60,6 +60,7 @@ import v16
 BASE = os.path.dirname(os.path.abspath(__file__))
 OWNER_COOKIE = "cw_owner"
 VERSION = "1.6"
+ASSET_VERSION = "1.6.1"          # changes when the files change, so browsers do not keep old styles and scripts
 LIMITS = {"api": (120, 60), "login": (10, 600), "register": (5, 3600), "contact": (5, 3600), "pdf": (20, 60),
           "api_key": (600, 60),
           # version 1.6
@@ -73,7 +74,7 @@ CSP_EMBED = CSP.replace("frame-ancestors 'none'", "frame-ancestors *")       # v
 # version 1.6: OpenCV.js and Tesseract.js compile WebAssembly (and OpenCV's bindings make small functions when they
 # start), and the camera pages need the camera. Only these pages get the wider rules.
 WASM_PATHS = ("/scan", "/vision", "/checkin/", "/vendor/")
-CAMERA_PATHS = ("/scan", "/vision", "/checkin/")
+CAMERA_PATHS = ("/scan", "/vision", "/checkin/", "/qr/read")
 CSP_WASM = CSP.replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'") \
     .replace("img-src 'self' data:", "img-src 'self' data: blob:").replace("connect-src 'self'", "connect-src 'self' data:") \
     + "; worker-src 'self' blob:"
@@ -272,7 +273,7 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
     def static_version(endpoint, values):
         """/static/app.js?v=4.0 - a new version gets new addresses, so the week-long browser cache is safe."""
         if endpoint == "static" and "v" not in values:
-            values["v"] = VERSION
+            values["v"] = ASSET_VERSION
 
     @app.context_processor
     def globals_():
@@ -380,11 +381,13 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
         return render_template("scientific.html")
 
     GEN_TOOLS = {"otp": "OTP & authenticator", "password": "Password", "email": "Email",
-                 "phone": "Phone number", "passport": "Passport number", "qr": "QR code"}
+                 "phone": "Phone number", "passport": "Passport number"}
 
     @app.route("/generators")
     @app.route("/generators/<tool>")
     def generators(tool="otp"):
+        if tool == "qr":                                  # one place for QR codes: the QR section
+            return redirect(url_for("qr_page"), 301)
         if tool not in GEN_TOOLS:
             abort(404)
         groups = {}
@@ -1066,7 +1069,8 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
     v4.register(app, store, acc, calcs, run, visible_calcs)                # version 1.4 pages
     social.register(app, store, acc, limited, current_user, login_required)  # version 1.4: Google, Microsoft & co
     v15.register(app, store, acc, limited, current_user, login_required, calcs)  # version 1.5
-    v16.register(app, store, acc, limited, current_user, login_required)  # version 1.6: the super app
+    app.visible_calcs = visible_calcs                                            # sections.py needs the switched-on calculators
+    v16.register(app, store, acc, limited, current_user, login_required)  # version 1.6: one site, eight sections
     app.scheduled = [("plan_emails", app.monthly_plan_emails, 3600),       # version 1.5: monthly e-mails of tracked plans
                      ("event_reminders", app.event_reminders, 600)]         # version 1.6: EventPass reminders
     app.worker = jobs.start(store, fx, app.scheduled)                      # e-mails, Telegram, SMS, weekly report

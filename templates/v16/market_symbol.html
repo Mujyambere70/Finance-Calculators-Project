@@ -7,7 +7,7 @@
 <div class="wrap">
   <div class="calc-head"><span class="ch-icon" aria-hidden="true">📈</span>
     <div><h1 translate="no">{{ meta.name if meta and meta.name else symbol }}</h1><p class="muted">{% if meta %}{{ meta.source }}{% if meta.currency %} · <span translate="no">{{ meta.currency }}</span>{% endif %}{% endif %} · end-of-day prices</p></div>
-    <a class="pill" href="{{ url_for('markets_page') }}">← MarketPulse</a></div>
+    <a class="pill" href="{{ url_for('markets_page') }}">← Prices & watch list</a></div>
   {% if not stats %}<div class="card"><p class="err-box">{{ (meta.error if meta else '') or 'No prices for this symbol yet.' }}</p></div>
   {% else %}
   <div class="kpis" style="margin-bottom:16px">

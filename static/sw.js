@@ -6,15 +6,15 @@
    Version 1.5: the seven salary tax calculators and /tax-tables.json too.
    Version 1.6: the style of the super app pages (v16.css). The big browser libraries (/vendor/...) are not kept here:
    the browser keeps them itself for 30 days. */
-const CACHE = 'calcwise-1.6';
-const V = '?v=1.6';
+const CACHE = 'calcwise-1.6.1';
+const V = '?v=1.6.1';
 const CALCS = ['/calculator/investment', '/calculator/bond', '/calculator/loan', '/calculator/savings-goal',
   '/calculator/retirement', '/calculator/inflation', '/calculator/debt-payoff', '/calculator/rent-vs-buy',
   '/calculator/budget', '/calculator/vat',
   // version 1.5: the salary tax calculators and their tables
   '/calculator/tax-rw', '/calculator/tax-ru', '/calculator/tax-ke', '/calculator/tax-ug', '/calculator/tax-in',
   '/calculator/tax-tz', '/calculator/tax-ng', '/tax-tables.json'];
-const SHELL = ['/', '/offline', '/static/style.css' + V, '/static/v16.css' + V, '/static/app.js' + V, '/static/theme.js' + V, '/static/pwa.js' + V,
+const SHELL = ['/', '/offline', '/static/style.css' + V, '/static/v16.css' + V, '/static/site.css' + V, '/static/sections.js' + V, '/static/app.js' + V, '/static/theme.js' + V, '/static/pwa.js' + V,
   '/static/offline_calc.js' + V, '/static/conv.js' + V, '/static/sci.js' + V, '/static/gen.js' + V, '/static/compare.js' + V,
   '/static/img/logo.png' + V, '/static/img/favicon.png' + V];
 

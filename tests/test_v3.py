@@ -345,9 +345,9 @@ class TestAdminManages(Base):
 
     def test_interface_translation_override(self):
         a = self.staff()
-        self.post("/admin/translations", {"lang": "fr", "english": "Compare", "value": "Comparer les offres"}, a)
+        self.post("/admin/translations", {"lang": "fr", "english": "Saved", "value": "Mes favoris"}, a)   # a text of the menu
         self.c.get("/lang/fr")
-        self.assertIn("Comparer les offres", self.c.get("/").get_data(as_text=True))
+        self.assertIn("Mes favoris", self.c.get("/").get_data(as_text=True))
         with self.assertRaises(StoreError):
             self.store.save_ui_override("Version {0}", "fr", "Version", "test")       # gaps must stay
         self.assertEqual(a.get("/admin/translations?lang=fr&q=compare").status_code, 200)

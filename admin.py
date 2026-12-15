@@ -47,7 +47,7 @@ MENU = [  # (endpoint, label, admin only)
     ("admin_home", "Dashboard", False), ("admin_texts", "Website texts", False), ("admin_pages", "Pages", False),
     ("admin_faq", "FAQ", False), ("admin_notices", "Notices", False), ("admin_calcs", "Calculators", False),
     ("admin_taxes", "Tax tables", False), ("admin_returns", "Past returns", False), ("admin_translations", "Translations", False),
-    ("admin_review", "Translation review", True), ("admin_qr", "QR codes", False), ("admin_superapp", "Super app", False),
+    ("admin_review", "Translation review", True), ("admin_qr", "QR codes", False), ("admin_superapp", "Services", False),
     ("admin_messages", "Messages", False), ("admin_rates", "Exchange rates", False), ("admin_usage", "Usage", False),
     ("admin_users", "Accounts", True), ("admin_saved", "Saved data", True), ("admin_staff", "Staff", True),
     ("admin_settings", "Settings", True), ("admin_outbox", "E-mails", True), ("admin_backup", "Backup", True),

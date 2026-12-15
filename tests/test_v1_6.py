@@ -7,6 +7,7 @@ import io
 import json
 import math
 import os
+import re
 import sys
 import unittest
 from datetime import date, datetime, timedelta
@@ -326,7 +327,7 @@ class TestScanPdf(unittest.TestCase):
 # ------------------------------------------------------------------ the pages
 class TestPages(Base):
     def test_all_pages_open(self):
-        for url in ("/apps", "/tools", "/money", "/markets", "/markets/news", "/scan", "/vision", "/events"):
+        for url in ("/services", "/money", "/markets", "/markets/news", "/scan", "/qr/read", "/vision", "/events"):
             self.assertEqual(self.c.get(url).status_code, 200, url)
         for slug in ("split-bill", "gpa", "bmi", "age", "break-even", "subnet", "home-price", "words", "equations", "matrix", "quadratic"):
             r = self.c.get("/tools/" + slug)
@@ -342,12 +343,13 @@ class TestPages(Base):
         r = self.c.get("/tools/bmi?weight=abc&height=175")
         self.assertTrue(b"err-box" in r.data)
 
-    def test_apps_menu_and_switch_off(self):
+    def test_menu_and_switch_off(self):
         r = self.c.get("/")
-        self.assertTrue(b"MarketPulse" in r.data)
+        self.assertTrue(b'href="/vision"' in r.data)
         self.store.save_site({"vision_on": ""}, "test")
         self.assertEqual(self.c.get("/vision").status_code, 404)
-        self.assertNotIn(b'href="/vision"', self.c.get("/apps").data)
+        self.assertNotIn(b'href="/vision"', self.c.get("/services").data)
+        self.assertNotIn(b'href="/vision"', self.c.get("/").data)
 
     def test_camera_pages_headers(self):
         r = self.c.get("/scan")
@@ -367,6 +369,75 @@ class TestPages(Base):
         self.assertEqual(self.c.get("/vendor/tess/lang/eng.traineddata.gz").status_code, 200)
         for bad in ("/vendor/../app.py", "/vendor/LICENSES.txt", "/vendor/nothing.js"):
             self.assertEqual(self.c.get(bad).status_code, 404, bad)
+
+
+class TestSections(Base):
+    """The redesign of 1.6: one website in sections, every service in exactly one place."""
+
+    def test_every_service_is_in_one_section_only(self):
+        import sections
+        keys = [it[0] for sec in sections.SECTIONS for it in sec["items"]]
+        self.assertEqual(len(keys), len(set(keys)))
+        endpoints = [(it[4], tuple(sorted(it[5].items()))) for sec in sections.SECTIONS for it in sec["items"]]
+        self.assertEqual(len(endpoints), len(set(endpoints)))          # no page is listed twice under two names
+        for sec in sections.SECTIONS:
+            self.assertEqual(self.c.get("/services/" + sec["slug"]).status_code, 200, sec["slug"])
+        self.assertEqual(self.c.get("/services/nothing").status_code, 404)
+
+    def test_every_page_links_work(self):
+        page = self.c.get("/services").get_data(as_text=True)
+        links = set(re.findall(r'class="svc" href="([^"]+)"', page))
+        self.assertGreaterEqual(len(links), 40)
+        for url in links:
+            self.assertEqual(self.c.get(url).status_code, 200, url)
+
+    def test_old_addresses_go_to_the_new_place(self):
+        for old, new in (("/apps", "/services"), ("/tools", "/services/tools"), ("/scan?mode=qr", "/qr/read"),
+                         ("/generators/qr", "/qr")):
+            r = self.c.get(old)
+            self.assertEqual((r.status_code, r.headers["Location"]), (301, new), old)
+
+    def test_one_place_for_qr_codes(self):
+        self.assertNotIn(b'data-mode="qr"', self.c.get("/scan").data)               # the scanner reads documents only
+        self.assertNotIn(b'href="/generators/qr"', self.c.get("/generators").data)  # no second QR maker
+        r = self.c.get("/qr/read")
+        self.assertIn("camera=(self)", r.headers["Permissions-Policy"])
+        self.assertNotIn("unsafe-eval", r.headers["Content-Security-Policy"])     # jsQR needs no WebAssembly
+        self.assertIn(b"qrread.js", r.data)
+
+    def test_section_bar_and_menu(self):
+        page = self.c.get("/calculator/tax-ke").get_data(as_text=True)
+        bar = page[page.index('class="secbar"'):page.index("</nav>", page.index('class="secbar"'))]
+        self.assertIn('href="/services/tax"', bar)
+        self.assertIn('aria-current="page"', bar)
+        self.assertIn('href="/calculator/vat"', bar)
+        self.assertNotIn('href="/calculator/bond"', bar)                       # only the services of this section
+        self.assertNotIn('class="secbar"', self.c.get("/").get_data(as_text=True))
+        self.assertIn('Plan your net pay with 50/30/20', page)                  # "works with"
+
+    def test_merged_services(self):
+        r = self.c.get("/markets?amount=50&from=EUR&to=USD").get_data(as_text=True)
+        self.assertIn('class="conv-out"', r)
+        self.assertIn(" USD</b>", r)
+        self.assertIn("The amount must be a number.", self.c.get("/markets?amount=abc").get_data(as_text=True))
+        self.post("/money", {"action": "profile", "income": "1000", "currency": "USD",
+                             "needs_pct": "50", "wants_pct": "30", "savings_pct": "20"})
+        self.post("/money", {"action": "add", "amount": "400", "currency": "USD", "category": "housing"})
+        page = self.c.get("/money").get_data(as_text=True)
+        self.assertIn("/calculator/budget?", page)
+        link = re.search(r'href="(/calculator/budget\?[^"]+)"', page).group(1).replace("&amp;", "&")
+        for part in ("income=1000", "needs=400", "wants=0", "savings=0"):
+            self.assertIn(part, link)
+        self.assertEqual(self.c.get(link).status_code, 200)
+
+    def test_search_data_and_translation(self):
+        page = self.c.get("/").get_data(as_text=True)
+        data = json.loads(page[page.index('id="svcData">') + 13:page.index("</script>", page.index('id="svcData">'))])
+        self.assertTrue(any(d["u"] == "/qr/read" for d in data))
+        self.c.get("/lang/ru")
+        page = self.c.get("/services/tax").get_data(as_text=True)
+        self.assertIn("<h1>Налог</h1>", page)
+        self.assertIn("Налог на зарплату в Кении", page)
 
 
 class TestMoneyPages(Base):

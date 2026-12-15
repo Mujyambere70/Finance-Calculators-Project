@@ -1,7 +1,7 @@
 {% extends "admin/base.html" %}
-{% block title %}Super app{% endblock %}
+{% block title %}Services{% endblock %}
 {% block content %}
-<h1>Super app</h1><p class="lead">The parts of version 1.6.{% if STAFF.role == 'admin' %} Switch any part on or off on the <a href="{{ url_for('admin_settings') }}">Settings</a> page (group "Super app").{% endif %}</p>
+<h1>Services</h1><p class="lead">The services added in version 1.6.{% if STAFF.role == 'admin' %} Switch any part on or off on the <a href="{{ url_for('admin_settings') }}">Settings</a> page (group "Super app").{% endif %}</p>
 <div class="adm-grid">
 <section class="card"><h2>Numbers</h2>
   <table class="list"><tbody>
@@ -26,7 +26,7 @@
     <button class="btn btn-primary">Save the prices</button></form></section>
 
 <section class="card"><h2>News feeds</h2>
-  <p class="small muted">Change the feeds on the Settings page. Headlines are fetched at most every 30 minutes when someone opens MarketPulse.</p>
+  <p class="small muted">Change the feeds on the Settings page. Headlines are fetched at most every 30 minutes when someone opens the prices page.</p>
   {% if news_error %}<p class="small" style="color:var(--bad)">Last problem: {{ news_error }}</p>{% endif %}
   <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="news"><button class="btn btn-light">Fetch the news now</button></form></section>
 </div>

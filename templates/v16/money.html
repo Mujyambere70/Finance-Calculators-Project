@@ -7,7 +7,7 @@
 <div class="wrap">
   <div class="calc-head"><span class="ch-icon" aria-hidden="true">👛</span>
     <div><h1>Money tracker</h1><p class="muted">Write down what you spend, or scan the receipt. Each month is compared with the 50/30/20 rule: needs, wants and savings.</p></div>
-    {% if V16_APPS|selectattr('code', 'equalto', 'scan')|list %}<a class="btn btn-primary" href="{{ url_for('scan', mode='receipt') }}">📷 Scan a receipt</a>{% endif %}</div>
+    {% if PART_ON('scan') %}<a class="btn btn-primary" href="{{ url_for('scan', mode='receipt') }}">📷 Scan a receipt</a>{% endif %}</div>
 
   <div class="month-nav" style="margin-bottom:14px">
     <form method="get" class="month-nav"><label class="sr" for="mSel">Month</label>
@@ -36,6 +36,7 @@
           </div>{% endfor %}
         </div>
         <p class="note">{{ s.advice }}</p>
+        {% if s.income and SERVICE.budget %}<a class="btn btn-light sm" href="{{ url_for('calculator', kind='budget', income='%d'|format(s.income), needs='%d'|format(s.bars[0].amount), wants='%d'|format(s.bars[1].amount), savings='%d'|format(s.bars[2].amount)) }}">🧮 Open this month in the budget planner</a>{% endif %}
         {% if s.other_currencies %}<p class="small muted">Entries in {{ s.other_currencies|join(', ') }} are listed below but not added to the totals in <span translate="no">{{ s.currency }}</span>.</p>{% endif %}
       </section>
 

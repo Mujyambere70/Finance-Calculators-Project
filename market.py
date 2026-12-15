@@ -65,19 +65,27 @@ def kind_of(symbol):
 
 # ------------------------------------------------------------------ providers
 
-def fetch_crypto(symbol, get=http_get, days=300):
+def fetch_crypto(symbol, get=http_get, days=400):
+    """Daily closes from Coinbase. One answer holds at most 300 candles, so a longer period is asked in parts
+    (400 days, so that "1 year" and the 52-week range can be shown)."""
     end = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
-    start = end - timedelta(days=days)
-    q = urllib.parse.urlencode({"granularity": 86400, "start": start.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                                "end": end.strftime("%Y-%m-%dT%H:%M:%SZ")})
-    data = json.loads(get(f"https://api.exchange.coinbase.com/products/{symbol}/candles?{q}"))
-    if not isinstance(data, list):
-        raise MarketError((data or {}).get("message") or "Coinbase did not answer with prices.")
-    rows = []
-    for c in data:                                # [time, low, high, open, close, volume]
-        day = datetime.fromtimestamp(int(c[0]), timezone.utc).date().isoformat()
-        rows.append((day, float(c[4]), float(c[5])))
-    return sorted(rows), {"name": symbol.replace("-", " / "), "currency": symbol.split("-")[1], "source": "Coinbase Exchange"}
+    found = {}
+    part_end = end
+    while (end - part_end).days < days:
+        part_start = max(part_end - timedelta(days=300), end - timedelta(days=days))
+        q = urllib.parse.urlencode({"granularity": 86400, "start": part_start.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                                    "end": part_end.strftime("%Y-%m-%dT%H:%M:%SZ")})
+        data = json.loads(get(f"https://api.exchange.coinbase.com/products/{symbol}/candles?{q}"))
+        if not isinstance(data, list):
+            raise MarketError((data or {}).get("message") or "Coinbase did not answer with prices.")
+        for c in data:                            # [time, low, high, open, close, volume]
+            day = datetime.fromtimestamp(int(c[0]), timezone.utc).date().isoformat()
+            found[day] = (day, float(c[4]), float(c[5]))
+        if not data or part_start <= end - timedelta(days=days):
+            break
+        part_end = part_start
+    return sorted(found.values()), {"name": symbol.replace("-", " / "), "currency": symbol.split("-")[1],
+                                    "source": "Coinbase Exchange"}
 
 
 def fetch_stock(symbol, key, get=http_get):
@@ -132,30 +140,42 @@ def sma(values, n):
 
 
 def stats(rows):
+    """Changes, range, volatility and fall from the top. Periods are calendar days, because crypto trades every day
+    and shares only on weekdays: "1 week" is the last close 7 days before, not 5 rows before."""
     closes = [r[1] for r in rows]
+    days = [date.fromisoformat(r[0][:10]) for r in rows]
     last = closes[-1]
 
-    def change(days):
-        if len(closes) <= days:
+    def back(n):                                   # the last close on or before n days ago
+        limit = days[-1] - timedelta(days=n)
+        k = next((i for i in range(len(days) - 1, -1, -1) if days[i] <= limit), None)
+        return k
+
+    def change(n):
+        k = back(n)
+        if k is None or closes[k] <= 0:
             return None
-        return round((last / closes[-1 - days] - 1) * 100, 2)
+        return round((last / closes[k] - 1) * 100, 2)
 
     rets = [math.log(b / a) for a, b in zip(closes, closes[1:]) if a > 0 and b > 0]
     vol = None
-    if len(rets) > 5:
+    span = (days[-1] - days[0]).days
+    if len(rets) > 5 and span > 0:
+        per_year = (len(closes) - 1) / span * 365          # about 365 for crypto, about 252 for shares
         m = sum(rets) / len(rets)
-        vol = math.sqrt(sum((r - m) ** 2 for r in rets) / (len(rets) - 1)) * math.sqrt(252) * 100
+        vol = math.sqrt(sum((r - m) ** 2 for r in rets) / (len(rets) - 1)) * math.sqrt(per_year) * 100
     peak, dd = closes[0], 0.0
     for v in closes:
         peak = max(peak, v)
         dd = min(dd, v / peak - 1)
-    year = closes[-252:]
+    start = back(365)
+    year = closes[start:] if start is not None else closes
     s20, s50 = sma(closes, 20)[-1], sma(closes, 50)[-1]
     trend = None
     if s20 and s50:
         trend = "up" if s20 > s50 else "down"
-    return {"last": last, "day": rows[-1][0], "change_1d": change(1), "change_1w": change(5), "change_1m": change(21),
-            "change_1y": change(251), "high": max(year), "low": min(year), "volatility": round(vol, 1) if vol else None,
+    return {"last": last, "day": rows[-1][0], "change_1d": change(1), "change_1w": change(7), "change_1m": change(30),
+            "change_1y": change(365), "high": max(year), "low": min(year), "volatility": round(vol, 1) if vol else None,
             "drawdown": round(dd * 100, 1), "sma20": s20, "sma50": s50, "trend": trend, "days": len(closes)}
 
 

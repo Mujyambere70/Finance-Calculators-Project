@@ -61,8 +61,8 @@ are sent to be joined, and nothing is kept).
 | **EventPass** | `events.py`. Make an event, add guests one by one or many at once; every guest gets a **ticket page with a QR code**, answers yes or no, sees the table and seat, adds the event to a calendar (`.ics`) and can **chat** with the others. Invitations and table cards as **PDF**, guests as CSV, an optional public sign-up page, reminders the day before. At the door a **secret link** turns any phone into a **scanner**: welcome, already inside, wrong event, unknown ticket; the organizer sees arrivals live |
 | **VisionLab** | `static/vision.js`. Nine tools on an example picture, your own picture or the live camera: five basic functions, find a colour (HSV), **shapes and corners**, bird view (perspective), **measure objects on A4 paper**, **faces and eyes** (Haar cascades), cartoon and pencil sketch, **main colours** (k-means) and bigger-and-sharper. Every tool lists the OpenCV functions it uses |
 | **Security** | The camera is allowed only on the pages that need it; `'wasm-unsafe-eval'` / `'unsafe-eval'` only on the pages that run OpenCV or Tesseract; the libraries are **served from the site** (no CDN), compressed; door links and tickets are long random codes; a check-in is one atomic update (two doors cannot let the same ticket in twice); chat and sign-up have rate limits; the organizer can hide messages |
-| **Fixes** | A GPA shown as 3.70 was placed in the wrong honours range (the raw value was 3.6999…) · the US honours ranges now follow the usual cum laude / magna / summa limits |
-| **Checks** | **366 tests** (57 new) on SQLite and PostgreSQL; release check **1,809 pages, 0 problems**; axe **119 pages, 0 problems**; phone check **50 pages, none wider than a 390-pixel phone**; bandit: no medium or high issue; in a real browser: the shapes and measures of the example sheet, a receipt photo read with 92-95 % confidence, a QR photo decoded, a door scan with a fake camera |
+| **Fixes** | A GPA shown as 3.70 was placed in the wrong honours range (the raw value was 3.6999…); the US honours ranges now follow the usual cum laude / magna / summa limits · MarketPulse counted rows instead of calendar days (for crypto "1 week" was 5 days and "1 year" about 8 months); Coinbase prices now come for 400 days in two parts and volatility uses the real number of closes per year · a bill split by shares now adds up exactly to the bill · the break-even safety margin uses the exact break-even point |
+| **Checks** | **369 tests** (60 new) on SQLite and PostgreSQL; release check **1,809 pages, 0 problems**; axe **119 pages, 0 problems**; phone check **50 pages, none wider than a 390-pixel phone**; bandit: no medium or high issue; in a real browser: the shapes and measures of the example sheet, a receipt photo read with 92-95 % confidence, a QR photo decoded, a door scan with a fake camera |
 
 Optional secret of 1.6 (free to leave out; without it share prices are not fetched, crypto still works):
 
@@ -458,7 +458,7 @@ python tools/build_catalogs.py                # add tools/tr/*.tsv (English, Rus
 ## Tests and checks
 
 ```bash
-python -m unittest discover -s tests          # 366 tests (SQLite)
+python -m unittest discover -s tests          # 369 tests (SQLite)
 TEST_DATABASE_URL=postgresql://user@host/testdb python -m unittest discover -s tests   # the same on PostgreSQL
 python tools/release_check.py                 # opens every page as 4 kinds of user, also in Russian and French
 python tools/a11y_check.py path/to/axe.min.js # accessibility audit (axe-core, WCAG 2.1 AA)
@@ -478,9 +478,9 @@ python tools/phone_check.py                   # (1.5) no page wider than a 390-p
 | test_v1_4.py | 30 | sign-in with Google & co: buttons only with keys, state, nonce, PKCE, new account without password, link only a checked e-mail and tell the owner, forged and expired answers, wrong signature, `alg: none`, GitHub and Yandex profiles, Apple's ES256 secret, last way in, two-step still asked, switched-off accounts, Apple's POST, closed sign-up; the ten calculators without internet against Python (Node.js), errors and rounding; the service worker; the version names |
 
 | test_v1_5.py | 44 | administrator password from the secrets; SMS rules, Africa's Talking and Twilio requests, outbox, limit, test numbers, phone code (wrong, old, 5 tries), alerts by SMS and WhatsApp, masked numbers; goal tracking maths and pages, monthly e-mail once and only to confirmed addresses, scheduled jobs, worker; passkeys with a fake ES256 and RS256 device (other site, other origin, no user, false signature, copied counter, replay, other account, two-step); widget, API languages, embed colours; tax without internet against Python (Node.js); e-mail check, new device; exact times on PostgreSQL; robots, sitemap, security.txt, share tags, launch page |
-| test_v1_6.py | 57 | amounts in words (Indian grouping, Russian endings, French rules, limits); linear systems with one / no / many solutions, inverse, determinant, quadratic; bill split, GPA scales and honours, BMI, leap-day age, break-even, subnets, home price; receipt totals in English, Russian and French with every number format; spreadsheet-safe CSV; market maths, models, chart, mood with "not", RSS and Atom (and an XML entity bomb refused); scan PDF (pages, size, password, bad pictures, limits); every page of the super app, switching parts off; money pages and moving entries at sign-in; markets with a fake source; events: tickets, answers, seats, sign-up, chat, door check-in once, wrong event, CSV, PDF, `.ics`, reminders, other people's events refused |
+| test_v1_6.py | 60 | amounts in words (Indian grouping, Russian endings, French rules, limits); linear systems with one / no / many solutions, inverse, determinant, quadratic; bill split to the cent, GPA scales and honours, BMI, leap-day age, break-even, subnets, home price; receipt totals in English, Russian and French with every number format; spreadsheet-safe CSV; market maths by calendar days, Coinbase in two parts, models, chart, mood with "not", RSS and Atom (and an XML entity bomb refused); scan PDF (pages, size, password, bad pictures, limits); every page of the super app, switching parts off; money pages and moving entries at sign-in; markets with a fake source; events: tickets, answers, seats, sign-up, chat, door check-in once, wrong event, CSV, PDF, `.ics`, reminders, other people's events refused |
 
-Results of version 1.6: **366 tests pass on SQLite and on PostgreSQL**, release check **1,809 pages, 0 problems**,
+Results of version 1.6: **369 tests pass on SQLite and on PostgreSQL**, release check **1,809 pages, 0 problems**,
 accessibility **119 pages, 0 problems**, phone check **50 pages, 0 too wide**, bandit **no medium or high issue**.
 
 ## Project structure
@@ -524,7 +524,7 @@ calcwise/
 │                       style.css, app.js, offline_calc.js (v1.4, taxes v1.5), widget.js, passkeys.js (v1.5), qr.js, whatif.js, compare.js, conv.js, sci.js, gen.js, admin.js, pwa.js, sw.js, fonts, img
 ├── translations/       ru.json, fr.json
 ├── tools/              release_check, a11y_check, phone_check (v1.5), collect_strings, build_catalogs, tr/*.tsv
-├── tests/              366 tests
+├── tests/              369 tests
 ├── Dockerfile, fly.toml, .dockerignore, .github/workflows/fly-deploy.yml
 └── console_version/    improved console program + original capstone
 ```

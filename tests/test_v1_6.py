@@ -143,6 +143,13 @@ class TestQuick(unittest.TestCase):
         with self.assertRaises(CalcError):
             quick.split_bill({"total": "100", "shares": "Ana two"})
 
+    def test_split_parts_add_up_to_the_bill(self):
+        b = quick.split_bill({"total": "87.40", "tip": "10", "shares": "Ana 2, Ben 1, Chris 1"})
+        self.assertEqual([r["pays"] for r in b["rows"]], [48.07, 24.04, 24.03])
+        self.assertEqual((b["summary"]["collected"], b["summary"]["extra"]), (96.14, 0.0))
+        b = quick.split_bill({"total": "100", "tip": "0", "people": "3"})
+        self.assertEqual([r["pays"] for r in b["rows"]], [33.34, 33.33, 33.33])
+
     def test_gpa_scales(self):
         self.assertEqual(quick.gpa({"scale": "us4", "courses": "Math, 4, A\nPhysics, 3, B+\nHistory, 2, C"})["summary"]["gpa"], 3.32)
         s = quick.gpa({"scale": "in10", "courses": "DS, 4, O\nOS, 3, A"})["summary"]
@@ -172,7 +179,7 @@ class TestQuick(unittest.TestCase):
 
     def test_break_even(self):
         s = quick.break_even({"fixed": "200000", "price": "1500", "variable": "900", "target": "60000", "expected": "500"})["summary"]
-        self.assertEqual((s["units"], s["units_target"], s["expected_profit"], s["safety_margin"]), (334, 434, 100000.0, 33.2))
+        self.assertEqual((s["units"], s["units_target"], s["expected_profit"], s["safety_margin"]), (334, 434, 100000.0, 33.3))            # (500 - 333.33) / 500
         with self.assertRaises(CalcError):
             quick.break_even({"fixed": "1", "price": "5", "variable": "9"})
 
@@ -227,6 +234,36 @@ class TestMarketMaths(unittest.TestCase):
         self.assertIsNotNone(s["volatility"])
         self.assertLessEqual(s["drawdown"], 0)
         self.assertIn(s["trend"], ("up", "down"))
+
+    def test_crypto_comes_in_two_parts(self):
+        import time as _time
+        day0 = int(_time.time()) // 86400 * 86400
+        candles = [[day0 - k * 86400, 1, 2, 1, 100 + k, 5] for k in range(1, 401)]
+        get = FakeGet({"coinbase.com/products/BTC-USD": json.dumps(candles).encode()})
+        rows, info = mk.fetch_crypto("BTC-USD", get=get)
+        self.assertEqual(len(get.calls), 2)                       # at most 300 candles per answer
+        self.assertEqual(len(rows), 400)                          # the same day twice is kept once
+        self.assertEqual(info["source"], "Coinbase Exchange")
+
+    def test_periods_are_calendar_days(self):
+        from datetime import date as _d, timedelta as _t
+        start = _d(2025, 1, 1)
+        daily = [((start + _t(days=i)).isoformat(), 100.0 + i) for i in range(400)]          # crypto: every day
+        s = mk.stats(daily)
+        self.assertEqual(s["change_1w"], round((499 / 492 - 1) * 100, 2))                   # 7 days back, not 5 rows
+        self.assertEqual(s["change_1y"], round((499 / 134 - 1) * 100, 2))
+        self.assertEqual(s["low"], 134.0)                                                    # 52-week range
+        week = [(d, v) for d, v in daily if _d.fromisoformat(d).weekday() < 5]             # shares: weekdays only
+        self.assertEqual(mk.stats(week)["change_1w"], s["change_1w"])                       # same week, fewer rows
+        # the same random walk has about the same volatility whether it has weekends or not
+        import random
+        rnd = random.Random(3)
+        v, a = 100.0, []
+        for i in range(700):
+            v *= 1 + rnd.gauss(0, 0.02)
+            a.append(((start + _t(days=i)).isoformat(), v))
+        crypto = mk.stats(a)["volatility"]
+        self.assertAlmostEqual(crypto, 2 * 365 ** 0.5, delta=3)
 
     def test_models_walk_forward(self):
         m = mk.models(series())

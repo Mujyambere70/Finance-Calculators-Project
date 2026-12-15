@@ -50,6 +50,15 @@ def split_bill(data):
     if round_to > 0:
         for p in people_rows:
             p["pays"] = math.ceil(p["pays"] / round_to - 1e-9) * round_to
+    else:                                             # whole cents that add up exactly to the bill
+        cents = round(grand * 100)
+        raw = [p["pays"] * 100 for p in people_rows]
+        whole_cents = [math.floor(x + 1e-9) for x in raw]
+        left = cents - sum(whole_cents)
+        for k in sorted(range(len(raw)), key=lambda k: (-(raw[k] - whole_cents[k]), k))[:max(left, 0)]:
+            whole_cents[k] += 1
+        for p, c in zip(people_rows, whole_cents):
+            p["pays"] = c / 100
     paid = sum(p["pays"] for p in people_rows)
     for p in people_rows:
         p["pays"] = r2(p["pays"])
@@ -220,7 +229,7 @@ def break_even(data):
         rows.append({"units": q, "revenue": r2(q * price), "costs": r2(fixed + q * variable), "profit": r2(q * margin - fixed)})
     if expected:
         profit = expected * margin - fixed
-        summary.update(expected_profit=r2(profit), safety_margin=round((expected - units) / expected * 100, 1))
+        summary.update(expected_profit=r2(profit), safety_margin=round((expected - fixed / margin) / expected * 100, 1))
     return {"summary": summary, "rows": rows}
 
 

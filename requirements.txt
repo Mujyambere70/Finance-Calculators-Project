@@ -6,3 +6,4 @@ cryptography>=42.0       # checks the signed ID tokens from Google, Microsoft an
 segno>=1.6                # QR codes made on the server
 reportlab>=4.2            # PDF reports
 Babel>=2.14               # money formats in the PDF reports
+defusedxml>=0.7          # reads the news feeds of MarketPulse safely (version 1.6)

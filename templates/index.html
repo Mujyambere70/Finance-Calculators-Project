@@ -68,6 +68,14 @@
   </div>
 </section>
 
+{% if V16_APPS %}<section class="wrap">
+  <h2 class="sec-title">More than calculators: the CalcWise apps</h2>
+  <div class="apps-grid">
+    {% for a in V16_APPS %}<a class="app-card" href="{{ url_for(a.endpoint) }}" style="--accent:{{ a.color }}">
+      <span class="ai" aria-hidden="true">{{ a.icon }}</span><h3>{{ a.title }}</h3><p>{{ a.text }}</p><span class="go">Open →</span></a>{% endfor %}
+  </div>
+</section>
+{% endif %}
 <section class="wrap how">
   <div><b>1</b><h3>Enter your numbers</h3><p>Every field has a short explanation. Wrong values are explained in plain words.</p></div>
   <div><b>2</b><h3>See the full picture</h3><p>Big answer, key numbers, a chart and the schedule for every month or year.</p></div>

@@ -55,18 +55,28 @@ import social
 import telegram
 import v4
 import v15
+import v16
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 OWNER_COOKIE = "cw_owner"
-VERSION = "1.5"
+VERSION = "1.6"
 LIMITS = {"api": (120, 60), "login": (10, 600), "register": (5, 3600), "contact": (5, 3600), "pdf": (20, 60),
-          "api_key": (600, 60)}
+          "api_key": (600, 60),
+          # version 1.6
+          "scan": (20, 600), "market": (60, 60), "event_signup": (10, 3600), "chat": (20, 60), "checkin": (300, 60)}
 GZIP_TYPES = ("text/html", "text/css", "application/javascript", "application/json", "image/svg+xml", "text/csv",
               "application/manifest+json", "text/plain")
 CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
        "font-src 'self' https://fonts.gstatic.com; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; "
        "base-uri 'self'; form-action 'self'")
 CSP_EMBED = CSP.replace("frame-ancestors 'none'", "frame-ancestors *")       # version 1.4: /embed/... may sit in an iframe
+# version 1.6: OpenCV.js and Tesseract.js compile WebAssembly (and OpenCV's bindings make small functions when they
+# start), and the camera pages need the camera. Only these pages get the wider rules.
+WASM_PATHS = ("/scan", "/vision", "/checkin/", "/vendor/")
+CAMERA_PATHS = ("/scan", "/vision", "/checkin/")
+CSP_WASM = CSP.replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'") \
+    .replace("img-src 'self' data:", "img-src 'self' data: blob:").replace("connect-src 'self'", "connect-src 'self' data:") \
+    + "; worker-src 'self' blob:"
 
 
 def create_app(db_path=None, rate_fetch=None, demo=None):
@@ -231,10 +241,11 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
         resp.headers["X-Content-Type-Options"] = "nosniff"
         resp.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         embed = request.path.startswith("/embed/")
-        resp.headers["Content-Security-Policy"] = CSP_EMBED if embed else CSP
+        resp.headers["Content-Security-Policy"] = CSP_EMBED if embed else CSP_WASM if request.path.startswith(WASM_PATHS) else CSP
         if not embed:
             resp.headers["X-Frame-Options"] = "DENY"
-        resp.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+        camera = "(self)" if request.path.startswith(CAMERA_PATHS) else "()"
+        resp.headers["Permissions-Policy"] = f"camera={camera}, microphone=(), geolocation=()"
         if app.config["SESSION_COOKIE_SECURE"]:
             resp.headers["Strict-Transport-Security"] = "max-age=31536000"
         if resp.mimetype == "text/html" and g.get("lang", "en") != "en" and not resp.direct_passthrough:
@@ -1055,7 +1066,9 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
     v4.register(app, store, acc, calcs, run, visible_calcs)                # version 1.4 pages
     social.register(app, store, acc, limited, current_user, login_required)  # version 1.4: Google, Microsoft & co
     v15.register(app, store, acc, limited, current_user, login_required, calcs)  # version 1.5
-    app.scheduled = [("plan_emails", app.monthly_plan_emails, 3600)]        # version 1.5: monthly e-mails of tracked plans
+    v16.register(app, store, acc, limited, current_user, login_required)  # version 1.6: the super app
+    app.scheduled = [("plan_emails", app.monthly_plan_emails, 3600),       # version 1.5: monthly e-mails of tracked plans
+                     ("event_reminders", app.event_reminders, 600)]         # version 1.6: EventPass reminders
     app.worker = jobs.start(store, fx, app.scheduled)                      # e-mails, Telegram, SMS, weekly report
 
     # ---------------------------------------------------------------- errors

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ e.title }}{% endblock %}
+{% block accent %}--accent:#db2777{% endblock %}
+{% macro post(action, label, cls='btn btn-light', extra='') %}<form method="post" class="mini-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="{{ action }}">{{ extra|safe }}<button class="{{ cls }}">{{ label }}</button></form>{% endmacro %}
+{% block content %}
+<div class="wrap" id="eventAdmin" data-live="{{ url_for('event_live', eid=e.id) }}">
+  <div class="calc-head"><span class="ch-icon" aria-hidden="true">🎟️</span>
+    <div><h1>{{ e.title }}</h1><p class="muted">{{ e.starts.replace('T', ' ') }}{% if e.place %} · {{ e.place }}{% endif %}</p></div>
+    <a class="pill" href="{{ url_for('events_page') }}">← My events</a></div>
+
+  <div class="kpis" style="margin-bottom:16px">
+    <div class="kpi"><small>Arrived</small><b id="kArrived">{{ stats.arrived }}</b><em>of {{ stats.yes + stats.waiting }} expected</em></div>
+    <div class="kpi"><small>Coming</small><b>{{ stats.yes }}</b></div><div class="kpi"><small>No answer yet</small><b>{{ stats.waiting }}</b></div>
+    <div class="kpi"><small>Not coming</small><b>{{ stats.no }}</b></div><div class="kpi"><small>Places</small><b>{{ stats.places }}</b></div>
+  </div>
+
+  <div class="v16-grid wide-left">
+    <div class="stack" style="margin-top:0">
+      <section class="card" id="guests"><div class="card-head"><h2>Guests</h2>
+        <span class="tool-row" style="margin:0"><a class="btn btn-light" href="{{ url_for('event_guests_csv', eid=e.id) }}">⬇ CSV</a>
+          <a class="btn btn-light" href="{{ url_for('event_cards', eid=e.id) }}">🖨 Invitations (PDF)</a>
+          {% if e.tables %}<a class="btn btn-light" href="{{ url_for('event_cards', eid=e.id, kind='tables') }}">🪧 Table cards (PDF)</a>{% endif %}
+          {{ post('invite', '✉ E-mail the tickets') }}</span></div>
+        {% if guests %}<div class="table-wrap tall" tabindex="0"><table class="table"><thead><tr><th>Name</th><th>Group</th>{% if e.tables %}<th>Table · seat</th>{% endif %}<th>Answer</th><th>Arrived</th><th>Ticket</th><th><span class="sr">Remove</span></th></tr></thead><tbody>
+          {% for x in guests %}<tr><td>{{ x.name }}{% if x.email %}<br><small class="muted">{{ x.email }}</small>{% endif %}</td><td>{{ x.group_name }}</td>
+            {% if e.tables %}<td>{% if x.table_no %}{{ x.table_no }} · {{ x.seat_no }}{% else %}–{% endif %}</td>{% endif %}
+            <td><span class="mood {{ {'yes': 'hopeful', 'no': 'worried'}.get(x.rsvp, 'neutral') }}">{{ {'yes': 'coming', 'no': 'not coming', 'waiting': 'no answer'}[x.rsvp] }}</span></td>
+            <td>{% if x.checked_in_at %}{{ x.checked_in_at[11:16] }} {{ post('undo', 'undo', 'linkbtn', '<input type="hidden" name="gid" value="%d"><input type="hidden" name="anchor" value="#guests">'|format(x.id)) }}{% else %}–{% endif %}</td>
+            <td><a href="{{ url_for('ticket', token=x.token) }}" target="_blank" rel="noopener">open</a></td>
+            <td>{{ post('remove', '✕', 'linkbtn', '<input type="hidden" name="gid" value="%d"><input type="hidden" name="anchor" value="#guests">'|format(x.id)) }}</td></tr>{% endfor %}
+        </tbody></table></div>{% else %}<p class="muted">No guests yet.</p>{% endif %}
+      </section>
+
+      <section class="card"><h2>Arrivals</h2>
+        <p class="small muted">Every 15 minutes, and by group. This page updates itself every 10 seconds.</p>
+        <div id="timeline">{% if stats.timeline %}{% set top = stats.timeline|map(attribute=1)|max %}
+          <div class="cols">{% for t, n in stats.timeline %}<i style="height:{{ (n / top * 100)|round }}%" title="{{ t }}: {{ n }}"></i>{% endfor %}</div>
+          <div class="cols-x">{% for t, n in stats.timeline %}<span>{{ t }}</span>{% endfor %}</div>{% else %}<p class="muted">Nobody has arrived yet.</p>{% endif %}</div>
+        <div class="hbars" id="groups" style="margin-top:14px">{% for gr in stats.groups %}<div><span>{{ gr.group }}</span><span class="t"><i style="width:{{ (gr.arrived / gr.total * 100)|round if gr.total else 0 }}%"></i></span><span>{{ gr.arrived }}/{{ gr.total }}</span></div>{% endfor %}</div>
+      </section>
+
+      <section class="card" id="chat"><h2>Guest chat</h2>
+        {% if not e.chat_on %}<p class="muted">The chat is off. Switch it on in the settings.</p>{% else %}
+        <div class="chat">{% for m in messages %}<div class="msg {{ 'hidden' if m.hidden }}"><b>{{ m.author }}</b><small>{{ m.created_at[5:16] }}</small>
+          {% if not m.hidden %} {{ post('hide', 'hide', 'linkbtn small', '<input type="hidden" name="mid" value="%d"><input type="hidden" name="anchor" value="#chat">'|format(m.id)) }}{% endif %}<div>{{ m.body }}</div></div>{% else %}<p class="muted">No messages yet.</p>{% endfor %}</div>
+        <form method="post" class="copy-line" style="margin-top:10px"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="say"><input type="hidden" name="anchor" value="#chat">
+          <label class="sr" for="say">Message</label><input id="say" name="body" maxlength="500" required placeholder="A message to all guests"><button class="btn btn-primary">Send</button></form>{% endif %}
+      </section>
+    </div>
+
+    <div class="stack" style="margin-top:0">
+      <section class="card"><h2>At the door</h2>
+        <p class="small muted">Open this secret link on the phones of the people at the door. Anyone with it can check guests in, so share it only with them.</p>
+        <div class="copy-line"><input readonly value="{{ checkin }}" aria-label="Check-in link" translate="no"><button class="btn btn-light" type="button" data-copy="{{ checkin }}">Copy</button></div>
+        <div class="tool-row"><a class="btn btn-primary" href="{{ checkin }}" target="_blank" rel="noopener">📷 Open the door scanner</a>{{ post('new_key', 'New secret link') }}</div>
+      </section>
+      <section class="card"><h2>Public page</h2>
+        <div style="display:flex;gap:12px;align-items:center"><div class="qr-small" aria-hidden="true">{{ qr_public|safe }}</div>
+          <p class="small muted">{% if e.open_signup %}People can register on this page and get their ticket at once.{% else %}This page shows the event; only your guests have tickets.{% endif %}</p></div>
+        <div class="copy-line"><input readonly value="{{ public }}" aria-label="Public link" translate="no"><button class="btn btn-light" type="button" data-copy="{{ public }}">Copy</button></div>
+        <p class="small"><a href="{{ url_for('event_ics', code=e.code) }}">📅 Calendar file (.ics)</a></p>
+      </section>
+      <form class="card stack" method="post" style="margin-top:0"><h2>Add a guest</h2>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="guest">
+        <div><label for="gName">Name</label><input id="gName" name="name" maxlength="80" required></div>
+        <div class="row2"><div><label for="gMail">E-mail (optional)</label><input id="gMail" name="email" type="email" maxlength="120"></div>
+          <div><label for="gGroup">Group (optional)</label><input id="gGroup" name="group" maxlength="40" placeholder="Family, Friends, Work"></div></div>
+        <button class="btn btn-primary">Add</button></form>
+      <form class="card stack" method="post" style="margin-top:0"><h2>Add many guests</h2>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="guests">
+        <div><label for="gLines">One per line: name, e-mail, phone, group</label><textarea id="gLines" name="lines" class="mono" rows="5" maxlength="60000" placeholder="Ana Uwase, ana@example.com, , Family"></textarea></div>
+        <button class="btn btn-light">Add all</button></form>
+      <form class="card stack" method="post" style="margin-top:0"><h2>Settings</h2>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="update">{% include "v16/_event_form.html" %}
+        <button class="btn btn-light">Save</button></form>
+      <form class="card danger-zone stack" method="post" style="margin-top:0"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="delete">
+        <label class="check"><input type="checkbox" required> I understand that the guests' tickets stop working</label>
+        <button class="btn btn-danger-ghost">Delete this event and its guests</button></form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='v16.js') }}"></script>{% endblock %}

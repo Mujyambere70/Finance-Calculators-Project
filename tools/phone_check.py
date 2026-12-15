@@ -1,5 +1,5 @@
 """
-tools/phone_check.py - is any page wider than a phone? (CalcWise version 1.5)
+tools/phone_check.py - is any page wider than a phone? (CalcWise versions 1.5 and 1.6)
 
 Opens the pages on an iPhone 13 screen (390 pixels) with Playwright and compares the width of the page with the width
 of the screen. A page that is wider can be moved sideways and hides parts (in version 1.4 the menu button was outside
@@ -21,14 +21,19 @@ sys.path.insert(0, os.path.join(HERE, "tests"))
 os.chdir(HERE)
 os.environ.pop("DATABASE_URL", None)
 os.environ["CALCWISE_WORKER"] = "0"
+os.environ["CALCWISE_OFFLINE"] = "1"
 os.environ.update(AT_USERNAME="sandbox", AT_API_KEY="check", GOOGLE_CLIENT_ID="check", GOOGLE_CLIENT_SECRET="check")
 logging.disable(logging.CRITICAL)
 
 GUEST = ["/", "/calculator/investment", "/calculator/loan", "/calculator/bond", "/calculator/debt-payoff", "/calculator/budget",
          "/calculator/vat", "/calculator/rent-vs-buy", "/calculator/retirement", "/calculator/tax-ke", "/calculator/tax-in",
          "/converter", "/qr", "/generators", "/compare/loan", "/what-if/loan", "/scientific", "/about", "/faq", "/developers",
-         "/login", "/register", "/offline", "/embed/loan", "/saved", "/status"]
-USER = ["/account", "/saved", "TRACK"]
+         "/login", "/register", "/offline", "/embed/loan", "/saved", "/status",
+         # version 1.6
+         "/apps", "/tools", "/tools/split-bill", "/tools/gpa", "/tools/subnet", "/tools/home-price", "/tools/words",
+         "/tools/equations", "/tools/matrix", "/money", "/markets", "/markets/news", "/markets/s/CSV:DEMO", "/scan", "/vision",
+         "/events", "TICKET", "SIGNUP", "DOOR"]
+USER = ["/account", "/saved", "TRACK", "/events", "EVENT"]
 
 
 def main():
@@ -43,6 +48,17 @@ def main():
         sid = c.execute("INSERT INTO saved (owner, kind, name, inputs, summary, currency, created_at, updated_at, track_start) "
                         "VALUES (?, 'savings-goal', 'Car fund', ?, '{}', 'RWF', ?, ?, ?)",
                         (f"u:{uid}", '{"target": "1200000", "years": "2", "rate": "6"}', month, month, month)).lastrowid
+    import events as ev
+    app.v16["markets"].upload_csv("demo", "date,close\n" + "\n".join(
+        f"2026-{1 + i // 28:02d}-{1 + i % 28:02d},{100 + (i * 7) % 13}" for i in range(120)))
+    eid = app.v16["events"].create(uid, {"title": "Graduation party", "starts": "2026-12-30T18:00", "capacity": "20",
+                                         "tables": "3", "seats": "6", "open_signup": "1", "chat_on": "1"})
+    e = app.v16["events"].get(eid)
+    app.v16["events"].add_guests(e, ev.parse_guest_lines("Ana Uwase, , , Family\nBen Mugisha, , , Friends"))
+    g0 = app.v16["events"].guests(eid)[0]
+    app.v16["events"].post(e, "Ana Uwase", "See you there!", g0["id"])
+    links = {"TICKET": f"/t/{g0['token']}", "SIGNUP": f"/e/{e['code']}", "DOOR": f"/checkin/{e['code']}/{e['checkin_key']}",
+             "EVENT": f"/events/{eid}", "TRACK": f"/saved/{sid}/track"}
     srv = make_server("127.0.0.1", 0, app, threaded=True)
     base = f"http://127.0.0.1:{srv.server_port}"
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -67,14 +83,14 @@ def main():
             print(f"{url:32} {sw:4} / {cw:4}  {'ok' if ok else 'TOO WIDE ' + ', '.join(out)}")
 
         for url in GUEST:
-            check(url)
+            check(links.get(url, url))
         page.goto(base + "/login")
         page.fill("input[name=email]", "demo@calcwise.example")
         page.fill("input[name=password]", "demo2026")
         with page.expect_navigation():
             page.press("input[name=password]", "Enter")
         for url in USER:
-            check(f"/saved/{sid}/track" if url == "TRACK" else url)
+            check(links.get(url, url))
         browser.close()
     srv.shutdown()
     print(f"\n{n} pages checked on a 390-pixel phone, {bad} too wide")

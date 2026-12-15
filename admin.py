@@ -47,7 +47,7 @@ MENU = [  # (endpoint, label, admin only)
     ("admin_home", "Dashboard", False), ("admin_texts", "Website texts", False), ("admin_pages", "Pages", False),
     ("admin_faq", "FAQ", False), ("admin_notices", "Notices", False), ("admin_calcs", "Calculators", False),
     ("admin_taxes", "Tax tables", False), ("admin_returns", "Past returns", False), ("admin_translations", "Translations", False),
-    ("admin_review", "Translation review", True), ("admin_qr", "QR codes", False),
+    ("admin_review", "Translation review", True), ("admin_qr", "QR codes", False), ("admin_superapp", "Super app", False),
     ("admin_messages", "Messages", False), ("admin_rates", "Exchange rates", False), ("admin_usage", "Usage", False),
     ("admin_users", "Accounts", True), ("admin_saved", "Saved data", True), ("admin_staff", "Staff", True),
     ("admin_settings", "Settings", True), ("admin_outbox", "E-mails", True), ("admin_backup", "Backup", True),
@@ -97,11 +97,17 @@ def register(app, store, acc, fx, calcs):
                                REVIEW=store.review_count() if st["role"] == "admin" else 0,
                                ALANGS={k: v for k, v in LANGS.items() if k != "en"}, **kw)
 
+    app.admin_staff_only, app.admin_view = staff_only, view       # version 1.6: v16.py adds the Super app page
+
     def kind_label(k):
         """A readable name for a usage count: 'qr-wifi' -> 'QR: Wi-Fi network', 'pdf' -> 'PDF reports' ..."""
         all_c = calcs()
         if k in all_c:
             return T(all_c[k]["short"])
+        if k.startswith("tool-"):                                  # version 1.6: the everyday tools
+            import v16
+            page = v16.TOOL_PAGES.get(k[5:])
+            return T("Tool: {0}", T(page["title"])) if page else k
         if k.startswith("qr-") and k[3:] in qrcodes.CATEGORIES:
             return T("QR: {0}", T(qrcodes.CATEGORIES[k[3:]][2]))
         if k.startswith("gen-"):

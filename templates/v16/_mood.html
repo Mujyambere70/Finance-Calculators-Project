@@ -1,0 +1,4 @@
+{% set t = mood.total or 0 %}{% set h = mood.counts.get('hopeful', 0) %}{% set nn = mood.counts.get('neutral', 0) %}{% set w = mood.counts.get('worried', 0) %}
+{% if t %}<div class="mood-meter" role="img" aria-label="{{ h }} hopeful, {{ nn }} neutral, {{ w }} worried headlines">
+  <i class="h" style="width:{{ (h / t * 100)|round(1) }}%"></i><i class="n" style="width:{{ (nn / t * 100)|round(1) }}%"></i><i class="w" style="width:{{ (w / t * 100)|round(1) }}%"></i></div>
+<p class="small muted"><span class="mood hopeful">{{ h }} hopeful</span> <span class="mood neutral">{{ nn }} neutral</span> <span class="mood worried">{{ w }} worried</span> · average {{ mood.avg }}</p>{% endif %}

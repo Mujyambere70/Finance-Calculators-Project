@@ -51,7 +51,7 @@ def texts_of_page(page):
 
 def code_messages():
     out = []
-    py = re.compile(r'(?:StoreError|CalcError|GenError|SciError|QRError|SmsError|PasskeyError|\bT|\bdone|translate_text|\btr)\(\s*(?:"[a-z_:]+",\s*)?(f?)"((?:[^"\\]|\\.)+)"')
+    py = re.compile(r'(?:StoreError|CalcError|GenError|SciError|QRError|SmsError|PasskeyError|MoneyError|MarketError|EventError|ScanError|WordsError|MathError|\bT|\bdone|translate_text|\btr)\(\s*(?:"[a-z_:]+",\s*)?(f?)"((?:[^"\\]|\\.)+)"')
     js = re.compile(r"\bT\(\s*'((?:[^'\\]|\\.)+)'")
     for name in sorted(os.listdir(HERE)):
         if name.endswith(".py") and name != "demo_data.py":
@@ -67,7 +67,7 @@ def code_messages():
             # labels of the CONFIG tables: ['Label', value] and ['key', 'Label', 'm']
             out += re.findall(r"\[\s*'([A-Z][^']{2,})',", src)
             out += re.findall(r"\[\s*'\w+',\s*'([^']+)'(?:,\s*'\w')?\]", src)
-            out += re.findall(r"(?:title|label|name):\s*'([A-Z][^']+)'", src)
+            out += re.findall(r"(?:title|label|name|explain):\s*'([A-Z][^']+)'", src)
     from forms import SUMMARY
     out += [v[0] for v in SUMMARY.values()]
     import qrcodes                                                     # version 1.3: QR kinds, fields, help
@@ -95,6 +95,17 @@ def code_messages():
         except Exception as e:                                     # pragma: no cover
             print("example failed", kind, e, file=sys.stderr)
     out.append(income_tax({"amount": 1}, DEFAULT_TAXES["RW"])["sentence"])
+    import money                                                       # version 1.6: the super app
+    import quick
+    out += [c[1] for c in money.CATEGORIES] + [n for _, n in quick.BMI_GROUPS] + [t for _, t in quick.US_CLASSES]
+    out += [s["name"] for s in quick.SCALES.values()]
+    for bars, income, left in (([{"kind": "needs", "ok": False}, {"kind": "wants", "ok": True}, {"kind": "savings", "ok": True}], 1, 1),
+                               ([{"kind": "needs", "ok": True}, {"kind": "wants", "ok": False}, {"kind": "savings", "ok": True}], 1, 1),
+                               ([{"kind": "needs", "ok": True}, {"kind": "wants", "ok": True}, {"kind": "savings", "ok": False}], 1, 1),
+                               ([{"kind": "needs", "ok": True}, {"kind": "wants", "ok": True}, {"kind": "savings", "ok": True}], 1, -1),
+                               ([{"kind": "needs", "ok": True}, {"kind": "wants", "ok": True}, {"kind": "savings", "ok": True}], 1, 1),
+                               ([], 0, None)):
+        out.append(money.advice(bars, income, left))
     import tracking                                                    # version 1.5: the monthly plan e-mail
     seen = []
     for st in ("ahead", "behind", "on_track"):
@@ -192,6 +203,31 @@ def crawl():
         sess["uid"], sess["uv"] = uid, 1
     seen.discard("/account")
     walk(s, ["/account"], "/account", 2)
+    # version 1.6: the super app pages, also with data in them
+    import v16
+    walk(c, ["/apps", "/tools", "/money", "/markets", "/markets/news", "/scan", "/vision", "/events"] +
+         ["/tools/" + k for k in v16.TOOL_PAGES], "/tools", 40)
+    t = tok(c)
+    c.post("/money", data={"csrf_token": t, "action": "profile", "income": "1000", "currency": "USD", "needs_pct": "50", "wants_pct": "30", "savings_pct": "20"})
+    for amount, cat in (("700", "housing"), ("100", "savings")):
+        c.post("/money", data={"csrf_token": t, "action": "add", "amount": amount, "currency": "USD", "category": cat})
+    for url in ("/money", "/money?amount=5&source=receipt", "/tools/equations?m=1+1+|+2%0A1+1+|+3", "/tools/equations?m=1+1+|+2%0A2+2+|+4",
+                "/tools/matrix?op=det&m=1+2%0A3+4", "/tools/matrix?m=1+2%0A2+4", "/tools/quadratic?a=1&b=0&c=1",
+                "/tools/quadratic?a=1&b=2&c=1", "/tools/quadratic?a=0&b=2&c=1", "/tools/gpa?scale=in10&courses=A,+3,+O",
+                "/tools/bmi?weight=abc", "/tools/home-price?size=90&sales=80,2,96000%0A100,3,121000"):
+        seen.discard(url.split("?")[0])
+        walk(c, [url], "/x", 1)
+    app.v16["markets"].upload_csv("demo", "date,close\n" + "\n".join(f"2026-0{1 + i // 28}-{1 + i % 28:02d},{100 + i % 7}" for i in range(60)))
+    app.v16["markets"].upload_csv("short", "date,close\n2026-01-01,1\n2026-01-02,2")
+    walk(c, ["/markets/s/CSV:DEMO", "/markets/s/CSV:SHORT", "/markets/s/BTC-USD"], "/x", 3)
+    eid = int(c.post("/events", data={"csrf_token": t, "title": "Party", "starts": "2026-12-30T18:00", "capacity": "10", "tables": "2",
+                                      "seats": "5", "open_signup": "1", "chat_on": "1"}).headers["Location"].split("/")[-1])
+    c.post(f"/events/{eid}", data={"csrf_token": t, "action": "guests", "lines": "Ana Test, a@calcwise.example, , Family\nBen Test"})
+    ev_ = app.v16["events"].get(eid)
+    g0 = app.v16["events"].guests(eid)[0]
+    c.post(f"/t/{g0['token']}", data={"csrf_token": t, "action": "say", "body": "Hello"})
+    app.v16["events"].check_in(ev_, g0["token"])
+    walk(c, [f"/events/{eid}", f"/t/{g0['token']}", f"/e/{ev_['code']}", f"/checkin/{ev_['code']}/{ev_['checkin_key']}", "/events"], "/x", 6)
     a = app.test_client()                                              # version 1.3: the back office is translated too
     t = tok(a)
     a.post("/admin/login", data={"csrf_token": t, "email": "admin@calcwise.example", "password": "admin2026"})
@@ -199,7 +235,7 @@ def crawl():
     walk(a, ["/admin", "/admin/me", "/admin/settings", "/admin/translations", "/admin/outbox", "/admin/qr", "/admin/saved",
              f"/admin/users/{uid}", "/admin/staff/2", "/admin/taxes/KE", "/admin/taxes/IN", "/admin/taxes/NG",
              "/admin/taxes/IN-OLD", "/admin/returns", "/admin/returns/sp500", "/admin/returns/new", "/admin/review",
-             "/admin/launch"], "/admin", 200)
+             "/admin/launch", "/admin/superapp"], "/admin", 200)
     return found
 
 

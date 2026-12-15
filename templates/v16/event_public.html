@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ e.title }}{% endblock %}
+{% block accent %}--accent:#db2777{% endblock %}
+{% block content %}
+<div class="wrap">
+  <article class="ticket">
+    <header><h1>{{ e.title }}</h1><p>{{ e.starts.replace('T', ' ') }}{% if e.ends %} – {{ e.ends[11:] }}{% endif %}</p>{% if e.place %}<p>📍 {{ e.place }}</p>{% endif %}</header>
+    <div class="body">
+      {% if e.description %}<p style="white-space:pre-line">{{ e.description }}</p>{% endif %}
+      <p class="small"><a href="{{ url_for('event_ics', code=e.code) }}">📅 Add to my calendar</a></p>
+      {% if e.open_signup %}
+        {% if left > 0 %}<form method="post" class="stack"><h2>Register</h2>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <div><label for="rName">Your name</label><input id="rName" name="name" maxlength="80" required autocomplete="name"></div>
+          <div><label for="rMail">E-mail (optional, for a reminder the day before)</label><input id="rMail" name="email" type="email" maxlength="120" autocomplete="email"></div>
+          <button class="btn btn-primary">Get my ticket</button>
+          <p class="small muted">{{ left }} places left. Your name is shown only to the organizer and, if you write in the chat, to the other guests.</p></form>
+        {% else %}<p class="err-box">The event is full.</p>{% endif %}
+      {% else %}<p class="muted">Invited guests have their own ticket link. Ask the organizer if you lost yours.</p>{% endif %}
+    </div>
+  </article>
+</div>
+{% endblock %}

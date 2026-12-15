@@ -22,6 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='v16.css') }}">
 <script src="{{ url_for('static', filename='theme.js') }}"></script>
 </head>
 <body style="--accent:{{ CFG.accent }};{% block accent %}{% endblock %}" data-currency="{{ DEFAULT_CURRENCY }}">
@@ -42,6 +43,11 @@
         <summary>Taxes</summary>
         <div class="drop-menu">{% for k, c in taxes %}<a href="{{ url_for('calculator', kind=k) }}"><span aria-hidden="true">{{ c.icon }}</span> {{ c.title }}</a>{% endfor %}</div>
       </details>{% endif %}
+      {% if V16_APPS %}<details class="drop {{ 'on' if ep and (ep.startswith(('tool', 'money', 'market', 'scan', 'event', 'ticket', 'vision', 'apps'))) }}">
+        <summary>Apps</summary>
+        <div class="drop-menu">{% for a in V16_APPS %}<a href="{{ url_for(a.endpoint) }}"><span aria-hidden="true">{{ a.icon }}</span> {{ a.title }}</a>{% endfor %}
+          <a href="{{ url_for('apps_page') }}"><span aria-hidden="true">✨</span> All apps</a></div>
+      </details>{% endif %}
       <a href="{{ url_for('compare_page') }}" class="{{ 'on' if ep == 'compare_page' }}">Compare</a>
       <a href="{{ url_for('converter') }}" class="{{ 'on' if ep == 'converter' }}">Converter</a>
       {% if QR_ON %}<a href="{{ url_for('qr_page') }}" class="{{ 'on' if ep == 'qr_page' }}">QR codes</a>{% endif %}
@@ -51,7 +57,7 @@
       {% else %}<a href="{{ url_for('login') }}" class="acct {{ 'on' if ep in ('login', 'register') }}">Sign in</a>{% endif %}
     </nav>
     <details class="drop lang-drop">
-      <summary aria-label="Language"><span aria-hidden="true">🌐</span> <span translate="no">{{ LANG|upper }}</span></summary>
+      <summary><span aria-hidden="true">🌐</span> <span translate="no">{{ LANG|upper }}</span><span class="sr">Language</span></summary>
       <div class="drop-menu right">{% for code, name in LANGS_ON.items() %}<a href="{{ url_for('set_lang', code=code, next=request.full_path.rstrip('?')) }}" lang="{{ code }}" translate="no" class="{{ 'on' if code == LANG }}">{{ name }}</a>{% endfor %}</div>
     </details>
     <label class="currency" title="Currency for all results">
@@ -80,6 +86,7 @@
     <div><a class="brand small" href="{{ url_for('index') }}"><img src="{{ url_for('brand_logo') }}" alt="" width="26" height="26"><span translate="no">{% if CFG.site_name == 'CalcWise' %}Calc<b>Wise</b>{% else %}{{ CFG.site_name }}{% endif %}</span></a>
       <p>{{ SITE.tagline }}</p></div>
     <div><b>Calculators</b>{% for k, c in CALCS.items() %}<a href="{{ url_for('calculator', kind=k) }}">{{ c.title }}</a>{% endfor %}<a href="{{ url_for('scientific') }}">Scientific calculator</a><a href="{{ url_for('converter') }}">Currency converter</a>{% if QR_ON %}<a href="{{ url_for('qr_page') }}">QR code maker</a>{% endif %}<a href="{{ url_for('what_if') }}">What if?</a><a href="{{ url_for('generators') }}">OTP, password &amp; test-data generators</a></div>
+    {% if V16_APPS %}<div><b>Apps</b>{% for a in V16_APPS %}<a href="{{ url_for(a.endpoint) }}">{{ a.title }}</a>{% endfor %}</div>{% endif %}
     <div><b>Help</b><a href="{{ url_for('faq') }}">Questions &amp; answers</a><a href="{{ url_for('contact') }}">Contact us</a>
       {% for p in FOOTER_PAGES %}<a href="{{ url_for('page', slug=p.slug) }}">{{ p.title }}</a>{% endfor %}
       <a href="{{ url_for('developers') }}">API for developers</a><a href="{{ url_for('status') }}">Service status</a></div>

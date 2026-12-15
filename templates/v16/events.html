@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}EventPass{% endblock %}
+{% block accent %}--accent:#db2777{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="calc-head"><span class="ch-icon" aria-hidden="true">🎟️</span>
+    <div><h1>EventPass</h1><p class="muted">Weddings, graduations, meetups and conferences: guests get QR tickets, answer if they come, find their table and chat; at the door a phone scans the tickets and counts who arrived.</p></div></div>
+  {% if not USER %}
+  <div class="card" style="margin-bottom:30px"><h2>Make your first event</h2>
+    <p class="muted">An event belongs to an account, so only you can see the guest list. Guests do not need an account.</p>
+    <a class="btn btn-primary" href="{{ url_for('login', next=url_for('events_page')) }}">Sign in</a> <a class="btn btn-light" href="{{ url_for('register') }}">Create a free account</a></div>
+  {% else %}
+  <div class="v16-grid wide-left">
+    <section class="card"><h2>My events</h2>
+      {% if mine %}<div class="table-wrap" tabindex="0"><table class="table"><thead><tr><th>Event</th><th>Starts</th><th>Guests</th><th>Arrived</th></tr></thead><tbody>
+        {% for x in mine %}<tr><td><a href="{{ url_for('event_admin', eid=x.id) }}">{{ x.title }}</a></td><td>{{ x.starts.replace('T', ' ') }}</td><td>{{ x.guests }} / {{ x.capacity }}</td><td>{{ x.arrived }}</td></tr>{% endfor %}</tbody></table></div>
+      {% else %}<p class="muted">No events yet. Make one on the right.</p>{% endif %}
+    </section>
+    <form class="card stack" method="post" style="margin-top:0"><h2>New event</h2>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">{% set e = none %}{% include "v16/_event_form.html" %}
+      <button class="btn btn-primary">Make the event</button></form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

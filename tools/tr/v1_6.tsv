@@ -1,0 +1,756 @@
+Apps	Приложения	Applis
+Everyday tools	Полезные инструменты	Outils du quotidien
+Money tracker	Учёт расходов	Suivi des dépenses
+All apps	Все приложения	Toutes les applis
+More than calculators: the CalcWise apps	Больше чем калькуляторы: приложения CalcWise	Plus que des calculatrices : les applis CalcWise
+Split a bill, GPA, BMI, exact age, break-even, IPv4 subnets, a home price from nearby sales, amounts in words and math with every step.	Разделить счёт, средний балл, ИМТ, точный возраст, точка безубыточности, подсети IPv4, цена жилья по соседним продажам, сумма прописью и математика с каждым шагом.	Partager une addition, moyenne (GPA), IMC, âge exact, seuil de rentabilité, sous-réseaux IPv4, prix d'un logement d'après les ventes voisines, montants en lettres et maths avec chaque étape.
+Open →	Открыть →	Ouvrir →
+Write down what you spend, or scan the receipt. See each month against the 50/30/20 rule.	Записывайте расходы или сканируйте чек. Сравнивайте каждый месяц с правилом 50/30/20.	Notez vos dépenses ou scannez le ticket. Comparez chaque mois à la règle 50/30/20.
+Watch list, price charts, simple learning models and money news with a mood score.	Список наблюдения, графики цен, простые учебные модели и финансовые новости с оценкой настроения.	Liste de suivi, graphiques de prix, modèles d'apprentissage simples et actualités financières avec une note d'humeur.
+Scan pages and receipts with your phone: straighten, black and white, read the text, QR codes, one PDF.	Сканируйте страницы и чеки телефоном: выравнивание, чёрно-белый режим, распознавание текста, QR-коды, один PDF.	Scannez pages et tickets avec votre téléphone : redresser, noir et blanc, lire le texte, codes QR, un seul PDF.
+Events with QR tickets: invitations, table cards, answers, check-in at the door and a live count.	Мероприятия с QR-билетами: приглашения, карточки для столов, ответы гостей, проверка на входе и подсчёт в реальном времени.	Événements avec billets QR : invitations, cartons de table, réponses, contrôle à l'entrée et comptage en direct.
+Computer vision in your browser with OpenCV.js: colours, shapes, faces, measuring, cartoon effects.	Компьютерное зрение в браузере с OpenCV.js: цвета, фигуры, лица, измерения, эффект мультфильма.	Vision par ordinateur dans votre navigateur avec OpenCV.js : couleurs, formes, visages, mesures, effet dessin animé.
+Small calculators for daily life, school and a small business. Every result can be shared: the inputs are in the address.	Небольшие калькуляторы для жизни, учёбы и малого бизнеса. Любым результатом можно поделиться: данные хранятся в адресе страницы.	Petites calculatrices pour la vie quotidienne, les études et un petit commerce. Chaque résultat se partage : les données sont dans l'adresse.
+Money and life	Деньги и жизнь	Argent et vie
+Split a bill	Разделить счёт	Partager une addition
+A restaurant or shared bill with a tip, split equally or by shares (Ana 2, Ben 1 ...).	Счёт в ресторане или общий счёт с чаевыми, поровну или по долям (Ана 2, Бен 1 ...).	Une addition au restaurant ou commune avec pourboire, partagée à parts égales ou par parts (Ana 2, Ben 1 ...).
+Break-even for a small shop	Точка безубыточности для магазина	Seuil de rentabilité d'un petit commerce
+How many units you must sell each month to cover your costs, and to earn the profit you want.	Сколько единиц нужно продавать в месяц, чтобы покрыть расходы и получить желаемую прибыль.	Combien d'unités vendre chaque mois pour couvrir vos coûts et gagner le bénéfice voulu.
+Home price from nearby sales	Цена жилья по соседним продажам	Prix d'un logement d'après les ventes voisines
+Type recent sales near the home (size, rooms, price). The estimate uses only these sales, so it works in every country. Use it before the rent-or-buy calculator.	Введите недавние продажи рядом с домом (площадь, комнаты, цена). Оценка строится только по ним, поэтому работает в любой стране. Используйте её перед калькулятором «Снимать или покупать».	Saisissez des ventes récentes près du logement (surface, pièces, prix). L'estimation n'utilise que ces ventes, elle marche donc dans tous les pays. Utilisez-la avant le calcul « Louer ou acheter ».
+Amount in words (cheques)	Сумма прописью (чеки)	Montant en lettres (chèques)
+Write an amount the way it goes on a cheque: international English, Indian English with lakh and crore, Russian with the right endings, or French (used in Rwanda).	Запишите сумму так, как на чеке: международный английский, индийский английский с лакхами и кро́рами, русский с правильными окончаниями или французский (используется в Руанде).	Écrivez un montant comme sur un chèque : anglais international, anglais indien avec lakh et crore, russe avec les bonnes terminaisons, ou français (utilisé au Rwanda).
+Age calculator	Калькулятор возраста	Calcul de l'âge
+BMI calculator	Калькулятор ИМТ	Calcul de l'IMC
+Body mass index with the WHO groups and the healthy weight range for your height (adults).	Индекс массы тела с группами ВОЗ и диапазоном здорового веса для вашего роста (для взрослых).	Indice de masse corporelle avec les groupes de l'OMS et la plage de poids sain pour votre taille (adultes).
+Study and work	Учёба и работа	Études et travail
+GPA calculator	Калькулятор среднего балла (GPA)	Calcul de la moyenne (GPA)
+Grade point average weighted by credits, for the US, Nigerian, Indian and Russian grading systems.	Средний балл с учётом кредитов для американской, нигерийской, индийской и российской систем оценок.	Moyenne pondérée par les crédits, pour les systèmes de notes américain, nigérian, indien et russe.
+System of linear equations	Система линейных уравнений	Système d'équations linéaires
+Solve up to 6 equations with 6 unknowns by Gauss-Jordan elimination. Every row operation is shown, with exact fractions.	Решите до 6 уравнений с 6 неизвестными методом Гаусса–Жордана. Показано каждое действие со строками, с точными дробями.	Résolvez jusqu'à 6 équations à 6 inconnues par l'élimination de Gauss-Jordan. Chaque opération sur les lignes est montrée, avec des fractions exactes.
+Matrix inverse and determinant	Обратная матрица и определитель	Inverse et déterminant d'une matrice
+The inverse of a square matrix by [A | I] → [I | A⁻¹], and the determinant, with every step.	Обратная квадратная матрица через [A | I] → [I | A⁻¹] и определитель, с каждым шагом.	L'inverse d'une matrice carrée par [A | I] → [I | A⁻¹], et le déterminant, avec chaque étape.
+Quadratic equation	Квадратное уравнение	Équation du second degré
+a·x² + b·x + c = 0 with the discriminant, real or complex roots and the vertex of the parabola.	a·x² + b·x + c = 0 с дискриминантом, действительными или комплексными корнями и вершиной параболы.	a·x² + b·x + c = 0 avec le discriminant, les racines réelles ou complexes et le sommet de la parabole.
+IPv4 subnet calculator	Калькулятор подсетей IPv4	Calcul de sous-réseaux IPv4
+Network, broadcast, mask, first and last host for an IPv4 address, and equal smaller subnets.	Сеть, широковещательный адрес, маска, первый и последний узел для адреса IPv4 и равные меньшие подсети.	Réseau, diffusion, masque, premier et dernier hôte d'une adresse IPv4, et sous-réseaux égaux plus petits.
+Write down what you spend, or scan the receipt. Each month is compared with the 50/30/20 rule: needs, wants and savings.	Записывайте расходы или сканируйте чек. Каждый месяц сравнивается с правилом 50/30/20: необходимое, желаемое и сбережения.	Notez vos dépenses ou scannez le ticket. Chaque mois est comparé à la règle 50/30/20 : besoins, envies et épargne.
+📷 Scan a receipt	📷 Сканировать чек	📷 Scanner un ticket
+{0} entries ·	{0} записей ·	{0} lignes ·
+Take-home pay	Доход на руки	Salaire net
+Spent (needs + wants)	Потрачено (необходимое + желаемое)	Dépensé (besoins + envies)
+Saved or invested	Отложено или вложено	Épargné ou investi
+Left	Осталось	Reste
+Needs	Необходимое	Besoins
+Wants	Желаемое	Envies
+Savings	Сбережения	Épargne
+needs	необходимое	besoins
+wants	желаемое	envies
+savings	сбережения	épargne
+receipt	чек	ticket
+{0} % · at most {1} %	{0} % · не больше {1} %	{0} % · au plus {1} %
+{0} % · at least {1} %	{0} % · не меньше {1} %	{0} % · au moins {1} %
+{0}: {1} % of the pay, limit {2} %	{0}: {1} % дохода, предел {2} %	{0} : {1} % du salaire, limite {2} %
+Add your monthly take-home pay to compare this month with the 50/30/20 rule.	Укажите ежемесячный доход на руки, чтобы сравнить этот месяц с правилом 50/30/20.	Ajoutez votre salaire net mensuel pour comparer ce mois à la règle 50/30/20.
+Needs are above their share. Look at rent, transport and phone plans first: they repeat every month.	Необходимые расходы выше своей доли. Сначала посмотрите на аренду, транспорт и тарифы связи: они повторяются каждый месяц.	Les besoins dépassent leur part. Regardez d'abord le loyer, le transport et les forfaits téléphone : ils reviennent chaque mois.
+Wants are above their share. Pick one category to cut this month instead of cutting everything a little.	Желаемые расходы выше своей доли. Выберите одну категорию и сократите её в этом месяце, а не всё понемногу.	Les envies dépassent leur part. Choisissez une catégorie à réduire ce mois-ci au lieu de tout réduire un peu.
+You spent more than you earned this month.	В этом месяце вы потратили больше, чем заработали.	Ce mois-ci, vous avez dépensé plus que vous n'avez gagné.
+You are inside the limits. Move what is left to savings to reach the savings share.	Вы в пределах лимитов. Переведите остаток в сбережения, чтобы достичь их доли.	Vous êtes dans les limites. Placez le reste en épargne pour atteindre la part d'épargne.
+This month follows the rule. Well done.	Этот месяц соответствует правилу. Отлично.	Ce mois respecte la règle. Bravo.
+By category	По категориям	Par catégorie
+Entries	Записи	Lignes
+Nothing for this month yet.	За этот месяц пока ничего нет.	Rien pour ce mois pour l'instant.
+Delete {0} {1}	Удалить {0} {1}	Supprimer {0} {1}
+Entries in {0} are listed below but not added to the totals in	Записи в {0} показаны ниже, но не входят в итоги в	Les lignes en {0} sont listées ci-dessous mais ne comptent pas dans les totaux en
+Add spending	Добавить расход	Ajouter une dépense
+Date	Дата	Date
+Category	Категория	Catégorie
+Rent and housing	Аренда и жильё	Loyer et logement
+Groceries	Продукты	Courses
+Transport and fuel	Транспорт и топливо	Transport et carburant
+Bills, phone and internet	Счета, телефон и интернет	Factures, téléphone et internet
+Health and pharmacy	Здоровье и аптека	Santé et pharmacie
+Education	Образование	Éducation
+Loan and card payments	Платежи по кредитам и картам	Remboursements de prêts et de cartes
+Cafés and restaurants	Кафе и рестораны	Cafés et restaurants
+Shopping and clothes	Покупки и одежда	Achats et vêtements
+Fun, sport and travel	Досуг, спорт и путешествия	Loisirs, sport et voyages
+Gifts and donations	Подарки и пожертвования	Cadeaux et dons
+Other	Другое	Autre
+🏠 Rent and housing	🏠 Аренда и жильё	🏠 Loyer et logement
+🛒 Groceries	🛒 Продукты	🛒 Courses
+🚌 Transport and fuel	🚌 Транспорт и топливо	🚌 Transport et carburant
+💡 Bills, phone and internet	💡 Счета, телефон и интернет	💡 Factures, téléphone et internet
+💊 Health and pharmacy	💊 Здоровье и аптека	💊 Santé et pharmacie
+🎓 Education	🎓 Образование	🎓 Éducation
+💳 Loan and card payments	💳 Платежи по кредитам и картам	💳 Remboursements de prêts et de cartes
+🍽️ Cafés and restaurants	🍽️ Кафе и рестораны	🍽️ Cafés et restaurants
+🛍️ Shopping and clothes	🛍️ Покупки и одежда	🛍️ Achats et vêtements
+🎟️ Fun, sport and travel	🎟️ Досуг, спорт и путешествия	🎟️ Loisirs, sport et voyages
+🎁 Gifts and donations	🎁 Подарки и пожертвования	🎁 Cadeaux et dons
+📦 Other	📦 Другое	📦 Autre
+🏦 Saved or invested	🏦 Отложено или вложено	🏦 Épargné ou investi
+Read from a receipt: check the amount and the date before you save.	Прочитано с чека: проверьте сумму и дату перед сохранением.	Lu sur un ticket : vérifiez le montant et la date avant d'enregistrer.
+My monthly pay	Мой доход в месяц	Mon salaire mensuel
+Take-home pay per month	Доход на руки в месяц	Salaire net par mois
+Needs %	Необходимое %	Besoins %
+Wants %	Желаемое %	Envies %
+Savings %	Сбережения %	Épargne %
+budget calculator	Калькулятор бюджета	Le calcul du budget
+explains the 50/30/20 rule.	объясняет правило 50/30/20.	explique la règle 50/30/20.
+explains the 50/30/20 rule. Your entries are kept in this browser;	объясняет правило 50/30/20. Ваши записи хранятся в этом браузере;	explique la règle 50/30/20. Vos lignes sont gardées dans ce navigateur ;
+make a free account	создайте бесплатный аккаунт	créez un compte gratuit
+to see them on every device.	чтобы видеть их на всех устройствах.	pour les voir sur tous vos appareils.
+Saved.	Сохранено.	Enregistré.
+Deleted.	Удалено.	Supprimé.
+The amount must be a number.	Сумма должна быть числом.	Le montant doit être un nombre.
+The amount must be above 0.	Сумма должна быть больше 0.	Le montant doit être supérieur à 0.
+The date must be year-month-day.	Дата должна быть в формате год-месяц-день.	La date doit être au format année-mois-jour.
+The date cannot be in the future.	Дата не может быть в будущем.	La date ne peut pas être dans le futur.
+Choose a currency.	Выберите валюту.	Choisissez une devise.
+You have 5,000 entries; delete old ones first.	У вас 5 000 записей; сначала удалите старые.	Vous avez 5 000 lignes ; supprimez d'abord les anciennes.
+The income and the percentages must be numbers.	Доход и проценты должны быть числами.	Le revenu et les pourcentages doivent être des nombres.
+The three percentages must add up to 100.	Сумма трёх процентов должна быть 100.	Les trois pourcentages doivent faire 100 au total.
+Bill	Счёт	Addition
+Tip %	Чаевые %	Pourboire %
+People	Человек	Personnes
+Used when no shares are written.	Используется, если доли не указаны.	Utilisé si aucune part n'est écrite.
+Round each part up to	Округлить каждую долю вверх до	Arrondir chaque part au-dessus à
+0 = no rounding; 1, 5, 100 ...	0 = без округления; 1, 5, 100 ...	0 = sans arrondi ; 1, 5, 100 ...
+Shares (optional)	Доли (необязательно)	Parts (facultatif)
+e.g. Ana 2, Ben 1, Chris 1	напр. Ана 2, Бен 1, Крис 1	p. ex. Ana 2, Ben 1, Chris 1
+Calculate	Рассчитать	Calculer
+← All tools	← Все инструменты	← Tous les outils
+Each person pays	Каждый платит	Chacun paie
+Tip	Чаевые	Pourboire
+Total	Итого	Total
+Collected	Собрано	Collecté
+Rounding up collects {0} more than the bill: leave it as extra tip or give it back.	Округление даёт на {0} больше счёта: оставьте как дополнительные чаевые или верните.	L'arrondi collecte {0} de plus que l'addition : laissez-le en pourboire ou rendez-le.
+Person	Человек	Personne
+Shares	Доли	Parts
+Pays	Платит	Paie
+Person {0}	Человек {0}	Personne {0}
+Fixed costs per month (rent, salaries)	Постоянные расходы в месяц (аренда, зарплаты)	Coûts fixes par mois (loyer, salaires)
+Selling price per unit	Цена продажи за единицу	Prix de vente par unité
+Cost per unit (goods, packing)	Затраты на единицу (товар, упаковка)	Coût par unité (marchandise, emballage)
+Profit you want per month	Желаемая прибыль в месяц	Bénéfice voulu par mois
+Units you expect to sell (optional)	Сколько единиц вы рассчитываете продать (необязательно)	Unités que vous pensez vendre (facultatif)
+Units to sell each month to cover all costs	Сколько единиц продавать в месяц, чтобы покрыть все расходы	Unités à vendre chaque mois pour couvrir tous les coûts
+Sales needed	Нужная выручка	Ventes nécessaires
+Margin per unit	Маржа на единицу	Marge par unité
+Units for your target profit	Единиц для желаемой прибыли	Unités pour le bénéfice visé
+Sales for the target	Выручка для цели	Ventes pour l'objectif
+Profit at your expected sales	Прибыль при ожидаемых продажах	Bénéfice avec vos ventes prévues
+Safety margin	Запас прочности	Marge de sécurité
+Units	Единиц	Unités
+Sales	Выручка	Ventes
+Costs	Расходы	Coûts
+Profit	Прибыль	Bénéfice
+Break-even units = fixed costs ÷ (price − cost per unit). The safety margin says how far sales can fall before you lose money.	Точка безубыточности = постоянные расходы ÷ (цена − затраты на единицу). Запас прочности показывает, насколько могут упасть продажи до появления убытка.	Unités du seuil = coûts fixes ÷ (prix − coût par unité). La marge de sécurité dit de combien les ventes peuvent baisser avant de perdre de l'argent.
+Size of the home (m²)	Площадь жилья (м²)	Surface du logement (m²)
+Rooms	Комнаты	Pièces
+Recent sales nearby (size, rooms, price)	Недавние продажи рядом (площадь, комнаты, цена)	Ventes récentes à proximité (surface, pièces, prix)
+Estimated price	Оценочная цена	Prix estimé
+Likely between	Вероятно, от	Probablement entre
+and	до	et
+· {0} per m²	· {0} за м²	· {0} le m²
+Sales used	Использовано продаж	Ventes utilisées
+Median price per m²	Медианная цена за м²	Prix médian au m²
+Each extra m² adds	Каждый лишний м² добавляет	Chaque m² en plus ajoute
+Each extra room adds	Каждая лишняя комната добавляет	Chaque pièce en plus ajoute
+How well the sales fit (R²)	Насколько хорошо подходят продажи (R²)	Qualité de l'ajustement (R²)
+Method: {0}. The estimate is only as good as the sales you type: use homes of the same kind, in the same area, sold in the last year.	Метод: {0}. Оценка хороша настолько, насколько хороши введённые продажи: берите жильё того же типа, в том же районе, проданное за последний год.	Méthode : {0}. L'estimation vaut ce que valent les ventes saisies : prenez des logements du même type, dans le même quartier, vendus dans l'année.
+least squares on size and rooms	метод наименьших квадратов по площади и комнатам	moindres carrés sur la surface et les pièces
+median price per m²	медианная цена за м²	prix médian au m²
+Use this price in "Rent or buy" →	Использовать эту цену в «Снимать или покупать» →	Utiliser ce prix dans « Louer ou acheter » →
+Amount	Сумма	Montant
+Currency	Валюта	Devise
+Language and style	Язык и стиль	Langue et style
+English (international)	Английский (международный)	Anglais (international)
+English (India: lakh, crore)	Английский (Индия: лакх, крор)	Anglais (Inde : lakh, crore)
+In words	Прописью	En lettres
+Copy	Копировать	Copier
+On a cheque, write the words from the very left of the line and draw a line after them, so nothing can be added.	На чеке пишите сумму прописью с самого начала строки и проводите черту после неё, чтобы ничего нельзя было дописать.	Sur un chèque, écrivez les mots dès le début de la ligne et tirez un trait après, pour que rien ne puisse être ajouté.
+Date of birth	Дата рождения	Date de naissance
+Age on (empty = today)	Возраст на дату (пусто = сегодня)	Âge au (vide = aujourd'hui)
+Age	Возраст	Âge
+{0} years, {1} months, {2} days	{0} лет, {1} мес., {2} дн.	{0} ans, {1} mois, {2} jours
+Born on a	День недели рождения	Né un
+Days lived	Прожито дней	Jours vécus
+Weeks	Недель	Semaines
+Months	Месяцев	Mois
+Next birthday	Следующий день рождения	Prochain anniversaire
+Days to go (turns {0})	Осталось дней (исполнится {0})	Jours restants (aura {0} ans)
+Monday	Понедельник	Lundi
+Tuesday	Вторник	Mardi
+Wednesday	Среда	Mercredi
+Thursday	Четверг	Jeudi
+Friday	Пятница	Vendredi
+Saturday	Суббота	Samedi
+Sunday	Воскресенье	Dimanche
+kg and cm	кг и см	kg et cm
+pounds and inches	фунты и дюймы	livres et pouces
+Weight	Вес	Poids
+Height	Рост	Taille
+Body mass index	Индекс массы тела	Indice de masse corporelle
+Healthy weight for your height	Здоровый вес для вашего роста	Poids sain pour votre taille
+Above the healthy range by	Выше здорового диапазона на	Au-dessus de la plage saine de
+Below the healthy range by	Ниже здорового диапазона на	En dessous de la plage saine de
+Severe thinness	Выраженный дефицит массы	Maigreur sévère
+Moderate thinness	Умеренный дефицит массы	Maigreur modérée
+Mild thinness	Лёгкий дефицит массы	Maigreur légère
+Normal weight	Нормальный вес	Poids normal
+Overweight (pre-obese)	Избыточный вес (предожирение)	Surpoids (pré-obésité)
+Obesity class I	Ожирение I степени	Obésité de classe I
+Obesity class II	Ожирение II степени	Obésité de classe II
+Obesity class III	Ожирение III степени	Obésité de classe III
+BMI = weight (kg) ÷ height (m)². For adults 20 years and older. Children and teenagers need age-based charts; very muscular people can have a high BMI without extra fat. It is a screening number, not a diagnosis.	ИМТ = вес (кг) ÷ рост (м)². Для взрослых от 20 лет. Детям и подросткам нужны таблицы по возрасту; у очень мускулистых людей ИМТ может быть высоким без лишнего жира. Это ориентир, а не диагноз.	IMC = poids (kg) ÷ taille (m)². Pour les adultes de 20 ans et plus. Les enfants et adolescents ont besoin de courbes selon l'âge ; les personnes très musclées peuvent avoir un IMC élevé sans excès de graisse. C'est un repère, pas un diagnostic.
+Grading system	Система оценок	Système de notes
+US 4.0 (A to F)	США 4.0 (от A до F)	États-Unis 4.0 (A à F)
+Nigeria 5.0 (A to F)	Нигерия 5.0 (от A до F)	Nigeria 5.0 (A à F)
+India 10-point (O to F)	Индия, 10 баллов (от O до F)	Inde, sur 10 (O à F)
+Russia 5-point (5 to 2)	Россия, 5 баллов (от 5 до 2)	Russie, sur 5 (5 à 2)
+Courses (course, credits, grade)	Предметы (предмет, кредиты, оценка)	Cours (cours, crédits, note)
+Credits	Кредиты	Crédits
+Courses	Предметы	Cours
+Share of the top grade	Доля от высшей оценки	Part de la note maximale
+Percentage (CGPA × 9.5)	Процент (CGPA × 9,5)	Pourcentage (CGPA × 9,5)
+Standing	Статус	Situation
+Summa cum laude range at many colleges	Уровень summa cum laude во многих вузах	Niveau summa cum laude dans beaucoup d'universités
+Magna cum laude range at many colleges	Уровень magna cum laude во многих вузах	Niveau magna cum laude dans beaucoup d'universités
+Cum laude range at many colleges	Уровень cum laude во многих вузах	Niveau cum laude dans beaucoup d'universités
+Good standing	Хорошая успеваемость	Bonne situation
+Satisfactory	Удовлетворительно	Satisfaisant
+Below 2.0: academic probation at many colleges	Ниже 2.0: во многих вузах испытательный срок	Sous 2,0 : mise à l'épreuve dans beaucoup d'universités
+Course	Предмет	Cours
+Grade	Оценка	Note
+Points	Баллы	Points
+Credits × points	Кредиты × баллы	Crédits × points
+GPA = sum of (credits × points) ÷ sum of credits. Universities can round differently; your transcript is the final word.	GPA = сумма (кредиты × баллы) ÷ сумма кредитов. Университеты могут округлять по-разному; окончательное слово за вашей выпиской.	GPA = somme (crédits × points) ÷ somme des crédits. Les universités peuvent arrondir autrement ; votre relevé fait foi.
+Mathematics	Математика	Mathématiques
+Physics	Физика	Physique
+English	Английский	Anglais
+The budget calculator explains the 50/30/20 rule.	Калькулятор бюджета объясняет правило 50/30/20.	Le calcul du budget explique la règle 50/30/20.
+Your entries are kept in this browser.	Ваши записи хранятся в этом браузере.	Vos lignes sont gardées dans ce navigateur.
+Make a free account to see them on every device.	Создайте бесплатный аккаунт, чтобы видеть их на всех устройствах.	Créez un compte gratuit pour les voir sur tous vos appareils.
+📄 → 👛 A receipt scanned in ScanIt goes into the Money tracker after you check the numbers.	📄 → 👛 Чек, отсканированный в ScanIt, попадает в учёт расходов после проверки чисел.	📄 → 👛 Un ticket scanné dans ScanIt va dans le suivi des dépenses après vérification des chiffres.
+👛 → 💰 The tracker compares your month with the 50/30/20 rule of the budget calculator.	👛 → 💰 Учёт расходов сравнивает ваш месяц с правилом 50/30/20 из калькулятора бюджета.	👛 → 💰 Le suivi compare votre mois à la règle 50/30/20 du calcul du budget.
+🏡 → 💰 The home price tool gives the price you need in the rent-or-buy calculator.	🏡 → 💰 Инструмент «Цена жилья» даёт цену, нужную в калькуляторе «Снимать или покупать».	🏡 → 💰 L'outil prix du logement donne le prix utile au calcul « Louer ou acheter ».
+🎟️ → 📄 The door of an EventPass event uses the same camera scanner as ScanIt.	🎟️ → 📄 На входе мероприятия EventPass работает тот же сканер камеры, что и в ScanIt.	🎟️ → 📄 L'entrée d'un événement EventPass utilise le même scanner caméra que ScanIt.
+👁️ VisionLab shows, step by step, the computer vision that ScanIt uses to find and straighten a page.	👁️ VisionLab шаг за шагом показывает компьютерное зрение, которым ScanIt находит и выравнивает страницу.	👁️ VisionLab montre pas à pas la vision par ordinateur qu'utilise ScanIt pour trouver et redresser une page.
+CalcWise 1.6 · one account, one place	CalcWise 1.6 · один аккаунт, одно место	CalcWise 1.6 · un compte, un seul endroit
+The CalcWise super app	Суперприложение CalcWise	La super-appli CalcWise
+Finance calculators, salary tax and currencies, and next to them the tools people use every day: track your spending, follow the markets and the money news, scan documents and receipts with your phone, run an event with QR tickets, and learn computer vision in your browser.	Финансовые калькуляторы, налог на зарплату и валюты, а рядом — инструменты на каждый день: учёт расходов, рынки и финансовые новости, сканирование документов и чеков телефоном, мероприятия с QR-билетами и изучение компьютерного зрения в браузере.	Calculatrices financières, impôt sur le salaire et devises, et à côté les outils de tous les jours : suivez vos dépenses, les marchés et l'actualité financière, scannez documents et tickets avec votre téléphone, organisez un événement avec billets QR et apprenez la vision par ordinateur dans votre navigateur.
+Finance calculators	Финансовые калькуляторы	Calculatrices financières
+Investment, home loan, EMI, savings goal, retirement, inflation, debt payoff, rent or buy, budget, VAT and salary tax.	Инвестиции, ипотека, кредит, цель накоплений, пенсия, инфляция, погашение долгов, снимать или покупать, бюджет, НДС и налог на зарплату.	Investissement, prêt immobilier, mensualités, objectif d'épargne, retraite, inflation, remboursement de dettes, louer ou acheter, budget, TVA et impôt sur le salaire.
+Every currency in the world with near-live rates and rate alerts by e-mail, Telegram, SMS or WhatsApp.	Все валюты мира с почти актуальными курсами и оповещениями по e-mail, Telegram, SMS или WhatsApp.	Toutes les devises du monde avec des taux quasi en direct et des alertes par e-mail, Telegram, SMS ou WhatsApp.
+How the parts work together	Как части работают вместе	Comment les parties travaillent ensemble
+Photos stay on your phone: finding the page, reading the text (OCR) and the QR codes all run inside your browser.	Фото остаются на телефоне: поиск страницы, распознавание текста (OCR) и QR-кодов работают прямо в браузере.	Les photos restent sur votre téléphone : trouver la page, lire le texte (OCR) et les codes QR, tout se fait dans votre navigateur.
+Your watch list, price charts, four simple learning models and the money news of official sources with a mood score. For learning, not advice.	Ваш список наблюдения, графики цен, четыре простые учебные модели и финансовые новости официальных источников с оценкой настроения. Для обучения, не совет.	Votre liste de suivi, des graphiques de prix, quatre modèles d'apprentissage simples et l'actualité financière de sources officielles avec une note d'humeur. Pour apprendre, pas un conseil.
+My watch list	Мой список наблюдения	Ma liste de suivi
+Watch list (examples)	Список наблюдения (примеры)	Liste de suivi (exemples)
+Symbol	Символ	Symbole
+AAPL or BTC-USD	AAPL или BTC-USD	AAPL ou BTC-USD
+Add	Добавить	Ajouter
+Remove	Убрать	Retirer
+{0} % · 1 day	{0} % · 1 день	{0} % · 1 jour
+Share prices need a free Alpha Vantage key (ALPHAVANTAGE_KEY).	Для цен акций нужен бесплатный ключ Alpha Vantage (ALPHAVANTAGE_KEY).	Les cours des actions demandent une clé gratuite Alpha Vantage (ALPHAVANTAGE_KEY).
+Crypto pairs (BTC-USD, ETH-USD ...) come from Coinbase. Share prices need the free Alpha Vantage key on the server; the administrator can also upload a price file for any market.	Криптопары (BTC-USD, ETH-USD ...) берутся с Coinbase. Для цен акций на сервере нужен бесплатный ключ Alpha Vantage; администратор также может загрузить файл цен для любого рынка.	Les paires crypto (BTC-USD, ETH-USD ...) viennent de Coinbase. Les cours des actions demandent la clé gratuite Alpha Vantage sur le serveur ; l'administrateur peut aussi envoyer un fichier de prix pour tout marché.
+No prices yet.	Цен пока нет.	Pas encore de prix.
+What the learning models show	Что показывают учебные модели	Ce que montrent les modèles d'apprentissage
+Open a symbol to see four very simple ways to guess tomorrow's price, each tested on the last 60 days. Most of the time "tomorrow = today" is as good as the cleverer ones: prices move mostly by surprise. That is the lesson, and the reason these numbers are never advice.	Откройте символ, чтобы увидеть четыре очень простых способа угадать завтрашнюю цену, каждый проверен на последних 60 днях. Чаще всего «завтра = сегодня» не хуже хитрых способов: цены движутся в основном неожиданно. В этом и урок, и поэтому эти числа — никогда не совет.	Ouvrez un symbole pour voir quatre façons très simples de deviner le prix de demain, chacune testée sur les 60 derniers jours. Le plus souvent, « demain = aujourd'hui » vaut les plus malines : les prix bougent surtout par surprise. C'est la leçon, et la raison pour laquelle ces chiffres ne sont jamais un conseil.
+Money news	Финансовые новости	Actualité financière
+All headlines →	Все заголовки →	Tous les titres →
+{0} hopeful, {1} neutral, {2} worried headlines	{0} обнадёживающих, {1} нейтральных, {2} тревожных заголовков	{0} titres optimistes, {1} neutres, {2} inquiets
+{0} hopeful	{0} обнадёживающих	{0} optimistes
+{0} neutral	{0} нейтральных	{0} neutres
+{0} worried	{0} тревожных	{0} inquiets
+· average {0}	· среднее {0}	· moyenne {0}
+hopeful	обнадёживающе	optimiste
+neutral	нейтрально	neutre
+worried	тревожно	inquiet
+Hopeful	Обнадёживающие	Optimistes
+Neutral	Нейтральные	Neutres
+Worried	Тревожные	Inquiets
+All	Все	Tous
+The words that made the mood	Слова, определившие настроение	Les mots qui ont donné l'humeur
+No headlines yet.	Заголовков пока нет.	Pas encore de titres.
+No headlines.	Заголовков нет.	Aucun titre.
+Sources: Federal Reserve, European Central Bank. The mood is counted from words like "growth" or "risk"; it does not understand irony or numbers.	Источники: Федеральная резервная система, Европейский центральный банк. Настроение считается по словам вроде «growth» или «risk»; оно не понимает иронию и числа.	Sources : Réserve fédérale, Banque centrale européenne. L'humeur est comptée d'après des mots comme « growth » ou « risk » ; elle ne comprend ni l'ironie ni les chiffres.
+Headlines of official sources with a mood from a word list.	Заголовки официальных источников с настроением по списку слов.	Titres de sources officielles avec une humeur tirée d'une liste de mots.
+← MarketPulse	← MarketPulse	← MarketPulse
+· end-of-day prices	· цены закрытия дня	· prix de clôture
+Last close ({0})	Последнее закрытие ({0})	Dernière clôture ({0})
+1 day	1 день	1 jour
+1 week	1 неделя	1 semaine
+1 month	1 месяц	1 mois
+1 year	1 год	1 an
+Ups and downs a year (volatility)	Колебания за год (волатильность)	Hausses et baisses par an (volatilité)
+Biggest fall from a top	Самое большое падение от пика	Plus forte baisse depuis un sommet
+52-week range	Диапазон за 52 недели	Fourchette sur 52 semaines
+Last {0} days	Последние {0} дней	Les {0} derniers jours
+- - 20-day average	- - среднее за 20 дней	- - moyenne 20 jours
+· · 50-day average	· · среднее за 50 дней	· · moyenne 50 jours
+· the 20-day average is below the 50-day one	· среднее за 20 дней ниже среднего за 50 дней	· la moyenne 20 jours est sous celle de 50 jours
+· the 20-day average is above the 50-day one	· среднее за 20 дней выше среднего за 50 дней	· la moyenne 20 jours est au-dessus de celle de 50 jours
+Price chart, {0} days, from {1} to {2}	График цены, {0} дней, от {1} до {2}	Graphique du prix, {0} jours, de {1} à {2}
+The last update failed ({0}); these are the prices kept before.	Последнее обновление не удалось ({0}); показаны ранее сохранённые цены.	La dernière mise à jour a échoué ({0}) ; voici les prix gardés avant.
+Learning models: guess tomorrow	Учебные модели: угадать завтра	Modèles d'apprentissage : deviner demain
+Each model guessed each of the last {0} days using only the days before it. "Average miss" is how far the guess was from the real close.	Каждая модель угадывала каждый из последних {0} дней, используя только предыдущие дни. «Средний промах» — насколько догадка отличалась от реального закрытия.	Chaque modèle a deviné chacun des {0} derniers jours avec seulement les jours d'avant. « Erreur moyenne » dit de combien la prévision s'écartait de la vraie clôture.
+At least 30 days of prices are needed to test the models.	Чтобы проверить модели, нужно хотя бы 30 дней цен.	Il faut au moins 30 jours de prix pour tester les modèles.
+Model	Модель	Modèle
+Average miss	Средний промах	Erreur moyenne
+Right direction	Верное направление	Bonne direction
+Guess for the next day	Прогноз на следующий день	Prévision pour le jour suivant
+Tomorrow = today	Завтра = сегодня	Demain = aujourd'hui
+Tomorrow = today ★	Завтра = сегодня ★	Demain = aujourd'hui ★
+5-day average	Среднее за 5 дней	Moyenne sur 5 jours
+5-day average ★	Среднее за 5 дней ★	Moyenne sur 5 jours ★
+Straight line through 20 days	Прямая через 20 дней	Droite sur 20 jours
+Straight line through 20 days ★	Прямая через 20 дней ★	Droite sur 20 jours ★
+Today + average daily change	Сегодня + среднее дневное изменение	Aujourd'hui + variation moyenne par jour
+Today + average daily change ★	Сегодня + среднее дневное изменение ★	Aujourd'hui + variation moyenne par jour ★
+A right direction near 50 % is the same as tossing a coin. These models are here to learn how forecasting is tested, never to buy or sell.	Верное направление около 50 % — то же, что подбросить монету. Эти модели нужны, чтобы понять, как проверяют прогнозы, а не чтобы покупать или продавать.	Une bonne direction proche de 50 % revient à jouer à pile ou face. Ces modèles servent à apprendre comment on teste une prévision, jamais à acheter ou vendre.
+Last 30 closes	Последние 30 закрытий	Les 30 dernières clôtures
+Close	Закрытие	Clôture
+☆ Add to my watch list	☆ Добавить в мой список	☆ Ajouter à ma liste
+No prices for this symbol yet.	Цен по этому символу пока нет.	Pas encore de prix pour ce symbole.
+{0} is in your watch list.	{0} в вашем списке наблюдения.	{0} est dans votre liste de suivi.
+Write a symbol like AAPL (a share) or BTC-USD (a crypto pair).	Введите символ вроде AAPL (акция) или BTC-USD (криптопара).	Écrivez un symbole comme AAPL (une action) ou BTC-USD (une paire crypto).
+A watch list holds 20 symbols.	В списке наблюдения не больше 20 символов.	Une liste de suivi contient 20 symboles.
+The file is empty.	Файл пустой.	Le fichier est vide.
+At least 2 days of prices are needed.	Нужны цены хотя бы за 2 дня.	Il faut les prix d'au moins 2 jours.
+At most 5,000 days.	Не больше 5 000 дней.	Au plus 5 000 jours.
+Give the series a short name, e.g. RSE-BK.	Дайте ряду короткое имя, например RSE-BK.	Donnez un nom court à la série, p. ex. RSE-BK.
+Line {0}: write 'year-month-day, price'.	Строка {0}: напишите «год-месяц-день, цена».	Ligne {0} : écrivez « année-mois-jour, prix ».
+Line {0}: the price must be above 0.	Строка {0}: цена должна быть больше 0.	Ligne {0} : le prix doit être supérieur à 0.
+Scan pages and receipts with your phone. The page is found and straightened, the text is read and QR codes are decoded, all inside your browser.	Сканируйте страницы и чеки телефоном. Страница находится и выравнивается, текст распознаётся, QR-коды читаются — всё в вашем браузере.	Scannez pages et tickets avec votre téléphone. La page est trouvée et redressée, le texte est lu et les codes QR décodés, tout dans votre navigateur.
+What to scan	Что сканировать	Que scanner
+📄 Document	📄 Документ	📄 Document
+🧾 Receipt	🧾 Чек	🧾 Ticket
+🔳 QR code or barcode	🔳 QR-код или штрихкод	🔳 Code QR ou code-barres
+📷 Take a photo	📷 Сделать фото	📷 Prendre une photo
+🖼 Choose a picture	🖼 Выбрать картинку	🖼 Choisir une image
+🎥 Live camera	🎥 Камера	🎥 Caméra en direct
+⏺ Capture	⏺ Снять	⏺ Capturer
+Stop the camera	Остановить камеру	Arrêter la caméra
+Take a photo of a page on a darker table, from straight above.	Сфотографируйте страницу на тёмном столе прямо сверху.	Photographiez une page sur une table plus sombre, bien d'au-dessus.
+🔍 Find the page	🔍 Найти страницу	🔍 Trouver la page
+✂ Straighten	✂ Выровнять	✂ Redresser
+↻ Turn	↻ Повернуть	↻ Tourner
+Look	Вид	Aspect
+Colour	Цвет	Couleur
+Brighter	Светлее	Plus clair
+Grey	Серый	Gris
+Black and white	Чёрно-белый	Noir et blanc
+Pages	Страницы	Pages
+＋ Add this page	＋ Добавить страницу	＋ Ajouter cette page
+Quality	Качество	Qualité
+PDF options	Параметры PDF	Options du PDF
+File name	Имя файла	Nom du fichier
+Page size	Размер страницы	Format de page
+Same as the picture	Как у картинки	Comme l'image
+Watermark (optional)	Водяной знак (необязательно)	Filigrane (facultatif)
+COPY	КОПИЯ	COPIE
+Password (optional)	Пароль (необязательно)	Mot de passe (facultatif)
+⬇ One PDF	⬇ Один PDF	⬇ Un seul PDF
+⬇ This page (JPEG)	⬇ Эта страница (JPEG)	⬇ Cette page (JPEG)
+The PDF is made on the server in memory and sent back at once; nothing is kept.	PDF создаётся на сервере в памяти и сразу возвращается; ничего не сохраняется.	Le PDF est fait sur le serveur en mémoire et renvoyé aussitôt ; rien n'est gardé.
+Read the text (OCR)	Распознать текст (OCR)	Lire le texte (OCR)
+Language of the text	Язык текста	Langue du texte
+English + Русский	English + Русский	English + Русский
+English + Français	English + Français	English + Français
+🔤 Read the text	🔤 Распознать текст	🔤 Lire le texte
+Text read from the page	Текст, распознанный со страницы	Texte lu sur la page
+The text appears here.	Здесь появится текст.	Le texte apparaît ici.
+🔊 Read aloud	🔊 Прочитать вслух	🔊 Lire à voix haute
+⬇ .txt	⬇ .txt	⬇ .txt
+Receipt	Чек	Ticket
+Read the text first. The total, date and shop are taken from it; check them, then add them to the money tracker.	Сначала распознайте текст. Из него берутся сумма, дата и магазин; проверьте их и добавьте в учёт расходов.	Lisez d'abord le texte. Le total, la date et le magasin en sont tirés ; vérifiez-les, puis ajoutez-les au suivi des dépenses.
+Shop	Магазин	Magasin
+👛 Add to my money tracker	👛 Добавить в мой учёт расходов	👛 Ajouter à mon suivi des dépenses
+QR code or barcode	QR-код или штрихкод	Code QR ou code-barres
+Use the live camera, or a photo. Links are shown, never opened by themselves: check the address first.	Используйте камеру или фото. Ссылки показываются, но никогда не открываются сами: сначала проверьте адрес.	Utilisez la caméra ou une photo. Les liens sont montrés, jamais ouverts tout seuls : vérifiez d'abord l'adresse.
+Nothing read yet.	Пока ничего не прочитано.	Rien de lu pour l'instant.
+The pages are too big together (the limit is 12 MB).	Страницы вместе слишком большие (предел 12 МБ).	Les pages sont trop lourdes ensemble (limite 12 Mo).
+Too many files in a short time. Please wait a few minutes.	Слишком много файлов за короткое время. Подождите несколько минут.	Trop de fichiers en peu de temps. Attendez quelques minutes.
+A page is empty.	Страница пустая.	Une page est vide.
+Only JPEG and PNG pictures can be pages.	Страницами могут быть только картинки JPEG и PNG.	Seules les images JPEG et PNG peuvent être des pages.
+A page is too big (more than 30 million pixels).	Страница слишком большая (больше 30 миллионов пикселей).	Une page est trop grande (plus de 30 millions de pixels).
+Add at least one page.	Добавьте хотя бы одну страницу.	Ajoutez au moins une page.
+At most 20 pages.	Не больше 20 страниц.	Au plus 20 pages.
+The password must have 4 to 64 characters.	Пароль должен содержать от 4 до 64 символов.	Le mot de passe doit avoir de 4 à 64 caractères.
+Could not load {0}.	Не удалось загрузить {0}.	Impossible de charger {0}.
+This browser cannot use the camera. Take a photo instead.	Этот браузер не может использовать камеру. Сделайте фото.	Ce navigateur ne peut pas utiliser la caméra. Prenez une photo.
+Choose a picture (JPEG or PNG).	Выберите картинку (JPEG или PNG).	Choisissez une image (JPEG ou PNG).
+This picture cannot be opened.	Эту картинку нельзя открыть.	Cette image ne peut pas être ouverte.
+Copied	Скопировано	Copié
+Copy this text:	Скопируйте этот текст:	Copiez ce texte :
+Point the camera at the code.	Наведите камеру на код.	Pointez la caméra vers le code.
+Hold the phone straight above the page, then capture.	Держите телефон прямо над страницей и снимайте.	Tenez le téléphone bien au-dessus de la page, puis capturez.
+The camera is not allowed. Take a photo instead.	Камера не разрешена. Сделайте фото.	La caméra n'est pas autorisée. Prenez une photo.
+Top left corner	Левый верхний угол	Coin en haut à gauche
+Top right corner	Правый верхний угол	Coin en haut à droite
+Bottom right corner	Правый нижний угол	Coin en bas à droite
+Bottom left corner	Левый нижний угол	Coin en bas à gauche
+Loading OpenCV.js (about 3.4 MB, only the first time)…	Загружается OpenCV.js (около 3,4 МБ, только в первый раз)…	Chargement d'OpenCV.js (environ 3,4 Mo, seulement la première fois)…
+Page found. Move the corners if needed, then press Straighten.	Страница найдена. При необходимости подвиньте углы и нажмите «Выровнять».	Page trouvée. Déplacez les coins si besoin, puis appuyez sur Redresser.
+No page found. Move the four corners to the page, then press Straighten.	Страница не найдена. Передвиньте четыре угла к странице и нажмите «Выровнять».	Aucune page trouvée. Placez les quatre coins sur la page, puis appuyez sur Redresser.
+Page {0} added ({1} KB).	Страница {0} добавлена ({1} КБ).	Page {0} ajoutée ({1} Ko).
+Page {0}	Страница {0}	Page {0}
+Remove page {0}	Убрать страницу {0}	Retirer la page {0}
+Making the PDF…	Создаётся PDF…	Création du PDF…
+The PDF could not be made.	PDF не удалось создать.	Le PDF n'a pas pu être fait.
+The PDF is ready.	PDF готов.	Le PDF est prêt.
+No connection. Try again.	Нет соединения. Попробуйте ещё раз.	Pas de connexion. Réessayez.
+Reading the text… the first time the language data (1-3 MB) is loaded.	Распознаём текст… в первый раз загружаются языковые данные (1–3 МБ).	Lecture du texte… la première fois, les données de langue (1 à 3 Mo) sont chargées.
+Done. Confidence {0} %. Check the text: OCR makes mistakes.	Готово. Уверенность {0} %. Проверьте текст: OCR ошибается.	Terminé. Confiance {0} %. Vérifiez le texte : l'OCR se trompe.
+The text could not be read.	Текст не удалось распознать.	Le texte n'a pas pu être lu.
+This browser cannot read aloud.	Этот браузер не умеет читать вслух.	Ce navigateur ne sait pas lire à voix haute.
+No total was found. Type it from the receipt.	Итоговая сумма не найдена. Введите её с чека.	Aucun total trouvé. Tapez-le d'après le ticket.
+Open {0}	Открыть {0}	Ouvrir {0}
+No code found in this picture.	На этой картинке код не найден.	Aucun code trouvé dans cette image.
+Weddings, graduations, meetups and conferences: guests get QR tickets, answer if they come, find their table and chat; at the door a phone scans the tickets and counts who arrived.	Свадьбы, выпускные, встречи и конференции: гости получают QR-билеты, отвечают, придут ли, находят свой стол и общаются; на входе телефон сканирует билеты и считает пришедших.	Mariages, remises de diplômes, rencontres et conférences : les invités reçoivent des billets QR, répondent s'ils viennent, trouvent leur table et discutent ; à l'entrée, un téléphone scanne les billets et compte les arrivées.
+Make your first event	Создайте первое мероприятие	Créez votre premier événement
+An event belongs to an account, so only you can see the guest list. Guests do not need an account.	Мероприятие принадлежит аккаунту, поэтому список гостей видите только вы. Гостям аккаунт не нужен.	Un événement appartient à un compte : vous seul voyez la liste des invités. Les invités n'ont pas besoin de compte.
+My events	Мои мероприятия	Mes événements
+Event	Мероприятие	Événement
+Starts	Начало	Début
+Guests	Гости	Invités
+Arrived	Пришли	Arrivés
+No events yet. Make one on the right.	Мероприятий пока нет. Создайте его справа.	Pas encore d'événement. Créez-en un à droite.
+New event	Новое мероприятие	Nouvel événement
+Title	Название	Titre
+Ends (optional)	Окончание (необязательно)	Fin (facultatif)
+Place	Место	Lieu
+About the event	О мероприятии	À propos de l'événement
+Places	Мест	Places
+Tables (0 = none)	Столы (0 = нет)	Tables (0 = aucune)
+Seats per table	Мест за столом	Places par table
+Anyone with the link can register	Зарегистрироваться может любой со ссылкой	Toute personne ayant le lien peut s'inscrire
+Chat for the guests	Чат для гостей	Discussion pour les invités
+Make the event	Создать мероприятие	Créer l'événement
+The event is ready. Add your guests.	Мероприятие готово. Добавьте гостей.	L'événement est prêt. Ajoutez vos invités.
+← My events	← Мои мероприятия	← Mes événements
+of {0} expected	из {0} ожидаемых	sur {0} attendus
+Coming	Придут	Viennent
+No answer yet	Ещё не ответили	Pas encore de réponse
+Not coming	Не придут	Ne viennent pas
+⬇ CSV	⬇ CSV	⬇ CSV
+🖨 Invitations (PDF)	🖨 Приглашения (PDF)	🖨 Invitations (PDF)
+🪧 Table cards (PDF)	🪧 Карточки для столов (PDF)	🪧 Cartons de table (PDF)
+✉ E-mail the tickets	✉ Отправить билеты по e-mail	✉ Envoyer les billets par e-mail
+Name	Имя	Nom
+Group	Группа	Groupe
+Table · seat	Стол · место	Table · place
+Answer	Ответ	Réponse
+Ticket	Билет	Billet
+coming	придёт	vient
+not coming	не придёт	ne vient pas
+no answer	нет ответа	pas de réponse
+undo	отменить	annuler
+open	открыть	ouvrir
+No guests yet.	Гостей пока нет.	Pas encore d'invités.
+Arrivals	Прибытие	Arrivées
+Every 15 minutes, and by group. This page updates itself every 10 seconds.	Каждые 15 минут и по группам. Страница обновляется сама каждые 10 секунд.	Toutes les 15 minutes, et par groupe. Cette page se met à jour toute seule toutes les 10 secondes.
+Nobody has arrived yet.	Пока никто не пришёл.	Personne n'est encore arrivé.
+No group	Без группы	Sans groupe
+Guest chat	Чат гостей	Discussion des invités
+The chat is off. Switch it on in the settings.	Чат выключен. Включите его в настройках.	La discussion est désactivée. Activez-la dans les réglages.
+hide	скрыть	masquer
+No messages yet.	Сообщений пока нет.	Pas encore de messages.
+Message	Сообщение	Message
+A message to all guests	Сообщение всем гостям	Un message à tous les invités
+Send	Отправить	Envoyer
+At the door	На входе	À l'entrée
+Open this secret link on the phones of the people at the door. Anyone with it can check guests in, so share it only with them.	Откройте эту секретную ссылку на телефонах тех, кто стоит на входе. Любой с ней может отмечать гостей, поэтому давайте её только им.	Ouvrez ce lien secret sur les téléphones des personnes à l'entrée. Toute personne qui l'a peut enregistrer les invités : ne le donnez qu'à elles.
+Check-in link	Ссылка для входа	Lien de contrôle
+📷 Open the door scanner	📷 Открыть сканер на входе	📷 Ouvrir le scanner d'entrée
+New secret link	Новая секретная ссылка	Nouveau lien secret
+Public page	Публичная страница	Page publique
+People can register on this page and get their ticket at once.	На этой странице можно зарегистрироваться и сразу получить билет.	On peut s'inscrire sur cette page et recevoir son billet aussitôt.
+This page shows the event; only your guests have tickets.	Эта страница показывает мероприятие; билеты есть только у ваших гостей.	Cette page présente l'événement ; seuls vos invités ont des billets.
+Public link	Публичная ссылка	Lien public
+📅 Calendar file (.ics)	📅 Файл календаря (.ics)	📅 Fichier de calendrier (.ics)
+Add a guest	Добавить гостя	Ajouter un invité
+E-mail (optional)	E-mail (необязательно)	E-mail (facultatif)
+Group (optional)	Группа (необязательно)	Groupe (facultatif)
+Family, Friends, Work	Семья, Друзья, Работа	Famille, Amis, Travail
+Add many guests	Добавить много гостей	Ajouter plusieurs invités
+One per line: name, e-mail, phone, group	По одному в строке: имя, e-mail, телефон, группа	Un par ligne : nom, e-mail, téléphone, groupe
+Add all	Добавить всех	Tout ajouter
+Settings	Настройки	Réglages
+I understand that the guests' tickets stop working	Я понимаю, что билеты гостей перестанут работать	Je comprends que les billets des invités ne marcheront plus
+Delete this event and its guests	Удалить мероприятие и его гостей	Supprimer cet événement et ses invités
+Ticket · {0}	Билет · {0}	Billet · {0}
+Door · {0}	Вход · {0}	Entrée · {0}
+QR code of the ticket of {0}	QR-код билета гостя {0}	Code QR du billet de {0}
+🪑 Table {0} · seat {1}	🪑 Стол {0} · место {1}	🪑 Table {0} · place {1}
+✅ Checked in at {0}. Enjoy!	✅ Отмечен в {0}. Хорошего вечера!	✅ Enregistré à {0}. Bonne fête !
+Are you coming?	Вы придёте?	Venez-vous ?
+Yes, I am coming	Да, приду	Oui, je viens
+I cannot come	Не смогу прийти	Je ne peux pas venir
+Show this QR code at the door; a screenshot works too. Do not share it: it lets one person in.	Покажите этот QR-код на входе; подойдёт и скриншот. Не передавайте его: он пропускает одного человека.	Montrez ce code QR à l'entrée ; une capture d'écran marche aussi. Ne le partagez pas : il fait entrer une personne.
+📅 Add to my calendar	📅 Добавить в мой календарь	📅 Ajouter à mon calendrier
+Chat	Чат	Discussion
+Write to the other guests	Напишите другим гостям	Écrivez aux autres invités
+Register	Регистрация	S'inscrire
+Your name	Ваше имя	Votre nom
+E-mail (optional, for a reminder the day before)	E-mail (необязательно, для напоминания накануне)	E-mail (facultatif, pour un rappel la veille)
+Get my ticket	Получить билет	Obtenir mon billet
+{0} places left. Your name is shown only to the organizer and, if you write in the chat, to the other guests.	Осталось мест: {0}. Ваше имя видит только организатор и, если вы пишете в чат, другие гости.	{0} places restantes. Votre nom n'est montré qu'à l'organisateur et, si vous écrivez dans la discussion, aux autres invités.
+The event is full.	Мест больше нет.	L'événement est complet.
+Invited guests have their own ticket link. Ask the organizer if you lost yours.	У приглашённых гостей есть своя ссылка на билет. Если вы её потеряли, спросите организатора.	Les invités ont leur propre lien de billet. Demandez à l'organisateur si vous l'avez perdu.
+Point the camera at a ticket. A guest can be checked in only once.	Наведите камеру на билет. Гостя можно отметить только один раз.	Pointez la caméra vers un billet. Un invité ne peut être enregistré qu'une fois.
+Press "Start the camera".	Нажмите «Включить камеру».	Appuyez sur « Démarrer la caméra ».
+📷 Start the camera	📷 Включить камеру	📷 Démarrer la caméra
+Start the camera	Включить камеру	Démarrer la caméra
+Checked in by	Отметил	Enregistré par
+Door 1	Вход 1	Entrée 1
+Ticket code	Код билета	Code du billet
+Ticket link or code (if the camera cannot read it)	Ссылка или код билета (если камера не читает)	Lien ou code du billet (si la caméra ne le lit pas)
+Check in	Отметить	Enregistrer
+Welcome	Добро пожаловать	Bienvenue
+table {0}, seat {1}	стол {0}, место {1}	table {0}, place {1}
+Already inside since {0}	Уже внутри с {0}	Déjà entré depuis {0}
+Checked in, but this guest said they would not come	Отмечен, но этот гость говорил, что не придёт	Enregistré, mais cet invité avait dit qu'il ne viendrait pas
+This ticket is for another event	Этот билет на другое мероприятие	Ce billet est pour un autre événement
+This is not a ticket of this event	Это не билет этого мероприятия	Ce n'est pas un billet de cet événement
+Too many scans. Wait a moment.	Слишком много сканирований. Подождите немного.	Trop de scans. Attendez un instant.
+Hold the ticket 15-30 cm from the camera.	Держите билет в 15–30 см от камеры.	Tenez le billet à 15-30 cm de la caméra.
+The camera is not allowed.	Камера не разрешена.	La caméra n'est pas autorisée.
+Guest added.	Гость добавлен.	Invité ajouté.
+{0} guests added.	Добавлено гостей: {0}.	{0} invités ajoutés.
+The event was deleted.	Мероприятие удалено.	L'événement a été supprimé.
+The old check-in link no longer works.	Старая ссылка для входа больше не работает.	L'ancien lien de contrôle ne marche plus.
+organizer	организатор	organisateur
+{0} invitations are in the outbox.	Приглашений в исходящих: {0}.	{0} invitations sont dans la boîte d'envoi.
+You are invited to {0} on {1}.	Вы приглашены на «{0}» {1}.	Vous êtes invité à {0} le {1}.
+Your ticket (show the QR code at the door):	Ваш билет (покажите QR-код на входе):	Votre billet (montrez le code QR à l'entrée) :
+Invitation	Приглашение	Invitation
+Too many registrations in a short time. Please wait.	Слишком много регистраций за короткое время. Подождите.	Trop d'inscriptions en peu de temps. Patientez.
+Thank you, your answer was saved.	Спасибо, ваш ответ сохранён.	Merci, votre réponse est enregistrée.
+Reminder: {0} starts on {1}.	Напоминание: «{0}» начинается {1}.	Rappel : {0} commence le {1}.
+Your ticket:	Ваш билет:	Votre billet :
+Reminder	Напоминание	Rappel
+The title must have 3 to 120 characters.	Название должно содержать от 3 до 120 символов.	Le titre doit avoir de 3 à 120 caractères.
+{0} is required.	Поле «{0}» обязательно.	{0} est obligatoire.
+{0} must be a date and a time.	{0}: нужны дата и время.	{0} doit être une date et une heure.
+The start	Начало	Le début
+The end	Окончание	La fin
+The end must be after the start.	Окончание должно быть после начала.	La fin doit être après le début.
+{0} must be a whole number from {1} to {2}.	{0}: нужно целое число от {1} до {2}.	{0} doit être un nombre entier de {1} à {2}.
+Tables	Столы	Tables
+Seats at a table	Мест за столом	Places à une table
+The guest's name must have 2 to 80 characters.	Имя гостя должно содержать от 2 до 80 символов.	Le nom de l'invité doit avoir de 2 à 80 caractères.
+'{0}' is not an e-mail address.	«{0}» — это не адрес e-mail.	« {0} » n'est pas une adresse e-mail.
+Line {0}: {1}	Строка {0}: {1}	Ligne {0} : {1}
+At most 500 guests at once.	Не больше 500 гостей за раз.	Au plus 500 invités à la fois.
+An account can keep 50 events. Delete old ones first.	В аккаунте может быть 50 мероприятий. Сначала удалите старые.	Un compte peut garder 50 événements. Supprimez d'abord les anciens.
+There are already {0} guests; the places cannot be fewer.	Гостей уже {0}; мест не может быть меньше.	Il y a déjà {0} invités ; les places ne peuvent pas être moins nombreuses.
+Only {0} places are left.	Осталось только {0} мест.	Il ne reste que {0} places.
+That seat does not exist.	Такого места нет.	Cette place n'existe pas.
+Table {0}, seat {1} is taken.	Стол {0}, место {1} занято.	La table {0}, place {1} est prise.
+Choose yes or no.	Выберите да или нет.	Choisissez oui ou non.
+This ticket does not exist.	Такого билета нет.	Ce billet n'existe pas.
+Sorry, the event is full now.	Извините, мест больше нет.	Désolé, l'événement est complet.
+The chat of this event is closed.	Чат этого мероприятия закрыт.	La discussion de cet événement est fermée.
+A message has 1 to 500 characters.	Сообщение — от 1 до 500 символов.	Un message a de 1 à 500 caractères.
+Wait a few seconds before the next message.	Подождите несколько секунд перед следующим сообщением.	Attendez quelques secondes avant le prochain message.
+Computer vision in your browser with OpenCV.js. Pick a tool, use the example picture, a photo or the live camera, and move the sliders. Each tool says in simple words what it does.	Компьютерное зрение в браузере с OpenCV.js. Выберите инструмент, возьмите пример, фото или камеру и двигайте ползунки. Каждый инструмент простыми словами объясняет, что делает.	Vision par ordinateur dans votre navigateur avec OpenCV.js. Choisissez un outil, prenez l'image d'exemple, une photo ou la caméra, et bougez les curseurs. Chaque outil dit en mots simples ce qu'il fait.
+Tools	Инструменты	Outils
+🖼 Example picture	🖼 Пример картинки	🖼 Image d'exemple
+📂 My picture	📂 Моя картинка	📂 Mon image
+⬇ Save the result	⬇ Сохранить результат	⬇ Enregistrer le résultat
+The result of the tool	Результат инструмента	Le résultat de l'outil
+Tool	Инструмент	Outil
+OpenCV functions used:	Использованные функции OpenCV:	Fonctions OpenCV utilisées :
+Live camera	Камера	Caméra en direct
+Loading the model…	Загружается модель…	Chargement du modèle…
+The model could not be loaded.	Модель не удалось загрузить.	Le modèle n'a pas pu être chargé.
+This tool failed on this picture.	Этот инструмент не справился с этой картинкой.	Cet outil a échoué sur cette image.
+OpenCV.js could not be loaded.	OpenCV.js не удалось загрузить.	OpenCV.js n'a pas pu être chargé.
+Five basic functions	Пять базовых функций	Cinq fonctions de base
+Function	Функция	Fonction
+Blur	Размытие	Flou
+Edges (Canny)	Края (Canny)	Contours (Canny)
+Edges + dilate	Края + расширение	Contours + dilatation
+Edges + dilate + erode	Края + расширение + сужение	Contours + dilatation + érosion
+Blur size	Сила размытия	Taille du flou
+Edge threshold 1	Порог краёв 1	Seuil des contours 1
+Edge threshold 2	Порог краёв 2	Seuil des contours 2
+Grey: one brightness value per pixel. Blur: each pixel becomes the average of its neighbours, so noise goes away. Edges (Canny): places where the brightness changes fast. Dilate makes white lines thicker, erode makes them thinner.	Серый: одно значение яркости на пиксель. Размытие: каждый пиксель становится средним соседей, поэтому шум исчезает. Края (Canny): места, где яркость резко меняется. Расширение делает белые линии толще, сужение — тоньше.	Gris : une valeur de luminosité par pixel. Flou : chaque pixel devient la moyenne de ses voisins, le bruit disparaît. Contours (Canny) : endroits où la luminosité change vite. La dilatation épaissit les lignes blanches, l'érosion les amincit.
+Find a colour	Найти цвет	Trouver une couleur
+The picture is changed from RGB to HSV: H is the colour itself (0-179 in OpenCV), S how strong it is, V how bright. Only pixels inside the six limits stay. Click on the picture to take the colour under your finger.	Картинка переводится из RGB в HSV: H — сам цвет (0–179 в OpenCV), S — его насыщенность, V — яркость. Остаются только пиксели внутри шести пределов. Нажмите на картинку, чтобы взять цвет под пальцем.	L'image passe de RVB à TSV : H est la couleur elle-même (0-179 dans OpenCV), S sa force, V sa luminosité. Seuls les pixels dans les six limites restent. Touchez l'image pour prendre la couleur sous votre doigt.
+Hue from	Тон от	Teinte de
+Hue to	Тон до	Teinte à
+Saturation from	Насыщенность от	Saturation de
+Saturation to	Насыщенность до	Saturation à
+Brightness from	Яркость от	Luminosité de
+Brightness to	Яркость до	Luminosité à
+Shapes and corners	Фигуры и углы	Formes et coins
+Edges are joined into outlines (contours). Each outline is made simpler with approxPolyDP: the number of corners left tells the shape. A shape with many corners and a round outline is a circle.	Края соединяются в контуры. Каждый контур упрощается функцией approxPolyDP: число оставшихся углов говорит, какая это фигура. Фигура с многими углами и круглым контуром — круг.	Les contours sont joints en silhouettes. Chaque silhouette est simplifiée avec approxPolyDP : le nombre de coins restant donne la forme. Une forme avec beaucoup de coins et un contour rond est un cercle.
+Smallest shape (pixels)	Самая маленькая фигура (пиксели)	Plus petite forme (pixels)
+Edge threshold	Порог краёв	Seuil des contours
+Bird view (perspective)	Вид сверху (перспектива)	Vue de dessus (perspective)
+Click the four corners of something flat: top-left, top-right, bottom-right, bottom-left. getPerspectiveTransform finds the 3×3 matrix that moves these points to a rectangle, and warpPerspective moves every pixel with it. ScanIt straightens pages this way.	Нажмите на четыре угла плоского предмета: левый верхний, правый верхний, правый нижний, левый нижний. getPerspectiveTransform находит матрицу 3×3, которая переводит эти точки в прямоугольник, а warpPerspective переносит по ней каждый пиксель. Так ScanIt выравнивает страницы.	Touchez les quatre coins d'un objet plat : haut gauche, haut droit, bas droit, bas gauche. getPerspectiveTransform trouve la matrice 3×3 qui envoie ces points sur un rectangle, et warpPerspective déplace chaque pixel avec elle. ScanIt redresse les pages ainsi.
+Width of the result	Ширина результата	Largeur du résultat
+Height of the result	Высота результата	Hauteur du résultat
+Measure objects (A4 paper)	Измерить предметы (лист A4)	Mesurer des objets (feuille A4)
+Put the objects on a white A4 sheet (210 × 297 mm) and take the photo from above. The sheet is found and straightened to 3 pixels per millimetre; then each object on it is measured with minAreaRect. The sheet is the ruler.	Положите предметы на белый лист A4 (210 × 297 мм) и сфотографируйте сверху. Лист находится и выравнивается до 3 пикселей на миллиметр; затем каждый предмет на нём измеряется функцией minAreaRect. Лист — это линейка.	Posez les objets sur une feuille A4 blanche (210 × 297 mm) et prenez la photo d'au-dessus. La feuille est trouvée et redressée à 3 pixels par millimètre ; puis chaque objet est mesuré avec minAreaRect. La feuille sert de règle.
+Smallest object (mm²)	Самый маленький предмет (мм²)	Plus petit objet (mm²)
+Faces and eyes	Лица и глаза	Visages et yeux
+A Haar cascade is a model trained (with AdaBoost) on thousands of face pictures. It slides a window over the picture at many sizes and keeps the places that look like a face; then it looks for eyes inside each face. Nothing is saved or sent.	Каскад Хаара — модель, обученная (с AdaBoost) на тысячах фото лиц. Она проводит окно по картинке в разных размерах и оставляет места, похожие на лицо; затем ищет глаза внутри каждого лица. Ничего не сохраняется и не отправляется.	Une cascade de Haar est un modèle entraîné (avec AdaBoost) sur des milliers de photos de visages. Elle fait glisser une fenêtre sur l'image à plusieurs tailles et garde les endroits qui ressemblent à un visage ; puis elle cherche les yeux dans chaque visage. Rien n'est enregistré ni envoyé.
+How sure (neighbours)	Уверенность (соседи)	Certitude (voisins)
+Find the eyes too	Искать и глаза	Trouver aussi les yeux
+Yes	Да	Oui
+No	Нет	Non
+Cartoon and pencil sketch	Мультфильм и карандашный набросок	Dessin animé et croquis au crayon
+Cartoon: a bilateral filter makes colours flat but keeps edges sharp, and adaptiveThreshold draws thick black lines. Sketch: the grey picture is divided by a blurred, inverted copy of itself ("colour dodge").	Мультфильм: двусторонний фильтр делает цвета ровными, но сохраняет резкие края, а adaptiveThreshold рисует толстые чёрные линии. Набросок: серая картинка делится на свою размытую инвертированную копию («осветление цвета»).	Dessin animé : un filtre bilatéral aplatit les couleurs mais garde les contours nets, et adaptiveThreshold trace de gros traits noirs. Croquis : l'image grise est divisée par une copie floue et inversée d'elle-même (« densité couleur - »).
+Style	Стиль	Style
+Cartoon	Мультфильм	Dessin animé
+Pencil sketch	Карандашный набросок	Croquis au crayon
+Line strength	Толщина линий	Force des traits
+Main colours (k-means)	Основные цвета (k-средних)	Couleurs principales (k-moyennes)
+k-means puts every pixel into one of k groups so that the pixels of a group have colours close to each other. The middle of each group is one main colour, and the size of the group is its share of the picture.	Метод k-средних относит каждый пиксель к одной из k групп так, чтобы цвета внутри группы были близки. Центр каждой группы — один основной цвет, а размер группы — его доля на картинке.	Les k-moyennes placent chaque pixel dans l'un de k groupes, pour que les pixels d'un groupe aient des couleurs proches. Le centre de chaque groupe est une couleur principale, et la taille du groupe est sa part de l'image.
+Number of colours (k)	Число цветов (k)	Nombre de couleurs (k)
+Bigger and sharper	Крупнее и резче	Plus grand et plus net
+resize with INTER_CUBIC makes new pixels from the 16 pixels around them; then an "unsharp mask" adds back some of the difference between the picture and a blurred copy. It looks sharper, but it cannot invent details that the photo never had (that needs a trained AI model).	resize с INTER_CUBIC строит новые пиксели из 16 соседних; затем «нерезкая маска» добавляет часть разницы между картинкой и её размытой копией. Картинка выглядит резче, но деталей, которых не было на фото, не появится (для этого нужна обученная модель ИИ).	resize avec INTER_CUBIC crée les nouveaux pixels à partir des 16 pixels voisins ; puis un « masque flou » rajoute une partie de la différence entre l'image et une copie floue. Elle paraît plus nette, mais ne peut pas inventer des détails absents de la photo (il faudrait un modèle d'IA entraîné).
+Times bigger	Во сколько раз крупнее	Fois plus grand
+Sharpening	Резкость	Netteté
+triangle	треугольник	triangle
+square	квадрат	carré
+rectangle	прямоугольник	rectangle
+pentagon	пятиугольник	pentagone
+hexagon	шестиугольник	hexagone
+circle	круг	cercle
+oval	овал	ovale
+{0} corners	{0} углов	{0} coins
+Found: {0}.	Найдено: {0}.	Trouvé : {0}.
+No shape big enough. Make the smallest size lower.	Нет достаточно больших фигур. Уменьшите минимальный размер.	Aucune forme assez grande. Baissez la taille minimale.
+Click corner {0} of 4.	Нажмите угол {0} из 4.	Touchez le coin {0} sur 4.
+Done. Click again to start over.	Готово. Нажмите ещё раз, чтобы начать заново.	Terminé. Touchez encore pour recommencer.
+No A4 sheet found. The sheet must be fully in the photo, on a darker table.	Лист A4 не найден. Лист должен быть целиком на фото, на более тёмном столе.	Aucune feuille A4 trouvée. La feuille doit être entière sur la photo, sur une table plus sombre.
+{0} objects: {1}. Expect about ±2 mm.	Предметов: {0}: {1}. Точность около ±2 мм.	{0} objets : {1}. Comptez environ ±2 mm.
+The sheet was found, but no object on it.	Лист найден, но предметов на нём нет.	La feuille a été trouvée, mais aucun objet dessus.
+{0} faces found.	Найдено лиц: {0}.	{0} visages trouvés.
+No face found. Try a photo with a face looking at the camera.	Лицо не найдено. Попробуйте фото, где лицо смотрит в камеру.	Aucun visage trouvé. Essayez une photo avec un visage face à la caméra.
+{0} × {1} pixels now (was {2} × {3}).	Теперь {0} × {1} пикселей (было {2} × {3}).	{0} × {1} pixels maintenant (avant {2} × {3}).
+White pixels are edges: {0} % of the picture.	Белые пиксели — края: {0} % картинки.	Les pixels blancs sont des contours : {0} % de l'image.
+{0} % of the picture has this colour.	{0} % картинки этого цвета.	{0} % de l'image a cette couleur.
+Address with prefix	Адрес с префиксом	Adresse avec préfixe
+Split into (optional)	Разделить на (необязательно)	Diviser en (facultatif)
+Network	Сеть	Réseau
+Mask	Маска	Masque
+Wildcard	Обратная маска	Masque inverse
+Broadcast	Широковещательный адрес	Diffusion
+First host	Первый узел	Premier hôte
+Last host	Последний узел	Dernier hôte
+Hosts	Узлов	Hôtes
+Class {0} · private address · mask in bits:	Класс {0} · частный адрес · маска в битах:	Classe {0} · adresse privée · masque en bits :
+Class {0} · public address · mask in bits:	Класс {0} · публичный адрес · маска в битах:	Classe {0} · adresse publique · masque en bits :
+{0} equal subnets (/{1})	{0} равных подсетей (/{1})	{0} sous-réseaux égaux (/{1})
+Subnet	Подсеть	Sous-réseau
+First	Первый	Premier
+Last	Последний	Dernier
+One equation per line: the numbers before x, y, z ... then | and the right side	Одно уравнение в строке: числа перед x, y, z ..., затем | и правая часть	Une équation par ligne : les nombres devant x, y, z ..., puis | et le membre de droite
+The system has exactly one solution.	Система имеет ровно одно решение.	Le système a exactement une solution.
+The system has no solution: one row says 0 = a number that is not 0.	Система не имеет решений: одна строка говорит 0 = число, не равное 0.	Le système n'a pas de solution : une ligne dit 0 = un nombre différent de 0.
+The system has infinitely many solutions. Free unknowns: {0}.	Система имеет бесконечно много решений. Свободные неизвестные: {0}.	Le système a une infinité de solutions. Inconnues libres : {0}.
+Check:	Проверка:	Vérification :
+Start	Начало	Départ
+Steps	Шаги	Étapes
+Make the pivot equal to 1.	Сделать ведущий элемент равным 1.	Rendre le pivot égal à 1.
+Make column {0} zero in row {1}.	Обнулить столбец {0} в строке {1}.	Annuler la colonne {0} dans la ligne {1}.
+Bring a row that does not start with 0 in column {0} up.	Поднять строку, у которой в столбце {0} не 0.	Remonter une ligne qui n'a pas 0 dans la colonne {0}.
+What to find	Что найти	Que chercher
+Inverse	Обратная матрица	Inverse
+Determinant	Определитель	Déterminant
+The matrix, one row per line	Матрица, по строке на линию	La matrice, une ligne par ligne
+A · A⁻¹ = I, so the answer is right.	A · A⁻¹ = I, значит, ответ верный.	A · A⁻¹ = I, donc la réponse est juste.
+The determinant is 0, so this matrix has no inverse.	Определитель равен 0, поэтому у матрицы нет обратной.	Le déterminant vaut 0, donc cette matrice n'a pas d'inverse.
+Determinant:	Определитель:	Déterminant :
+As decimals	В десятичных дробях	En décimales
+Steps on [A | I]	Шаги на [A | I]	Étapes sur [A | I]
+This does not change the determinant.	Это не меняет определитель.	Cela ne change pas le déterminant.
+A swap changes the sign of the determinant.	Перестановка меняет знак определителя.	Un échange change le signe du déterminant.
+Multiply the diagonal	Перемножить диагональ	Multiplier la diagonale
+So the determinant is 0.	Значит, определитель равен 0.	Donc le déterminant vaut 0.
+Column {0} has only zeros under the diagonal	В столбце {0} под диагональю только нули	La colonne {0} n'a que des zéros sous la diagonale
+D > 0: two different real roots.	D > 0: два разных действительных корня.	D > 0 : deux racines réelles différentes.
+D = 0: one real root (the parabola touches the x axis).	D = 0: один действительный корень (парабола касается оси x).	D = 0 : une racine réelle (la parabole touche l'axe des x).
+D < 0: no real roots, two complex roots.	D < 0: действительных корней нет, два комплексных.	D < 0 : pas de racine réelle, deux racines complexes.
+One root (a straight line).	Один корень (прямая линия).	Une racine (une droite).
+Vertex of the parabola:	Вершина параболы:	Sommet de la parabole :
+A number is missing.	Не хватает числа.	Il manque un nombre.
+'{0}' is not a number.	«{0}» — не число.	« {0} » n'est pas un nombre.
+The numbers are too big.	Числа слишком большие.	Les nombres sont trop grands.
+Write the numbers of the matrix, one row per line.	Введите числа матрицы, по строке на линию.	Écrivez les nombres de la matrice, une ligne par ligne.
+Every row must have the same number of numbers.	В каждой строке должно быть одинаковое количество чисел.	Chaque ligne doit avoir le même nombre de nombres.
+At most {0} rows and columns.	Не больше {0} строк и столбцов.	Au plus {0} lignes et colonnes.
+The matrix must be square (as many rows as columns).	Матрица должна быть квадратной (строк столько же, сколько столбцов).	La matrice doit être carrée (autant de lignes que de colonnes).
+Each row needs the numbers in front of the unknowns and the number after '='.	В каждой строке нужны числа перед неизвестными и число после «=».	Chaque ligne demande les nombres devant les inconnues et le nombre après « = ».
+The amount must be a number of 0 or more.	Сумма должна быть числом 0 или больше.	Le montant doit être un nombre de 0 ou plus.
+The amount is too big (the limit is 999,999,999,999).	Сумма слишком большая (предел 999 999 999 999).	Le montant est trop grand (limite 999 999 999 999).
+Unknown style.	Неизвестный стиль.	Style inconnu.
+Write each person as 'name number', e.g. 'Ana 2, Ben 1'.	Пишите каждого как «имя число», например «Ана 2, Бен 1».	Écrivez chaque personne comme « nom nombre », p. ex. « Ana 2, Ben 1 ».
+Line {0}: write 'course, credits, grade'.	Строка {0}: напишите «предмет, кредиты, оценка».	Ligne {0} : écrivez « cours, crédits, note ».
+Line {0}: the credits must be a number.	Строка {0}: кредиты должны быть числом.	Ligne {0} : les crédits doivent être un nombre.
+Line {0}: the credits must be between 0 and 60.	Строка {0}: кредиты должны быть от 0 до 60.	Ligne {0} : les crédits doivent être entre 0 et 60.
+Line {0}: '{1}' is not a grade of this scale.	Строка {0}: «{1}» — не оценка этой шкалы.	Ligne {0} : « {1} » n'est pas une note de ce barème.
+Write at least one course: 'course, credits, grade'.	Введите хотя бы один предмет: «предмет, кредиты, оценка».	Écrivez au moins un cours : « cours, crédits, note ».
+At most 80 courses.	Не больше 80 предметов.	Au plus 80 cours.
+The date of birth must be before the other date.	Дата рождения должна быть раньше другой даты.	La date de naissance doit être avant l'autre date.
+The price must be higher than the cost per unit, or every sale loses money.	Цена должна быть выше затрат на единицу, иначе каждая продажа убыточна.	Le prix doit être plus élevé que le coût par unité, sinon chaque vente perd de l'argent.
+Write an IPv4 address with its prefix, e.g. 192.168.1.10/26.	Введите адрес IPv4 с префиксом, например 192.168.1.10/26.	Écrivez une adresse IPv4 avec son préfixe, p. ex. 192.168.1.10/26.
+The network is too small for that many subnets.	Сеть слишком мала для такого числа подсетей.	Le réseau est trop petit pour autant de sous-réseaux.
+Line {0}: write 'size, rooms, price' with numbers only.	Строка {0}: напишите «площадь, комнаты, цена» только числами.	Ligne {0} : écrivez « surface, pièces, prix » avec des nombres seulement.
+Line {0}: write 'size, rooms, price' (size and price above 0).	Строка {0}: напишите «площадь, комнаты, цена» (площадь и цена больше 0).	Ligne {0} : écrivez « surface, pièces, prix » (surface et prix au-dessus de 0).
+Type at least 2 recent sales nearby (5 or more give a better estimate).	Введите хотя бы 2 недавние продажи рядом (5 и больше дают лучшую оценку).	Saisissez au moins 2 ventes récentes à proximité (5 ou plus donnent une meilleure estimation).
+At most 200 sales.	Не больше 200 продаж.	Au plus 200 ventes.
+The sales you typed cannot give a price for this size. Add sales of similar homes.	По введённым продажам нельзя оценить жильё такой площади. Добавьте продажи похожего жилья.	Les ventes saisies ne donnent pas de prix pour cette surface. Ajoutez des ventes de logements semblables.
+Super app	Суперприложение	Super-appli
+Tool: {0}	Инструмент: {0}	Outil : {0}
+Everyday tools: bill split, GPA, BMI, age, break-even, subnet, home price, amount in words, math	Полезные инструменты: счёт, средний балл, ИМТ, возраст, безубыточность, подсети, цена жилья, сумма прописью, математика	Outils du quotidien : addition, moyenne, IMC, âge, seuil de rentabilité, sous-réseaux, prix du logement, montant en lettres, maths
+Money tracker: expenses by category against the 50/30/20 rule	Учёт расходов: траты по категориям и правило 50/30/20	Suivi des dépenses : dépenses par catégorie face à la règle 50/30/20
+MarketPulse: prices, watch lists, learning models and money news	MarketPulse: цены, списки наблюдения, учебные модели и финансовые новости	MarketPulse : prix, listes de suivi, modèles d'apprentissage et actualité financière
+Share prices need the secret ALPHAVANTAGE_KEY (free key, 25 requests a day); crypto pairs need nothing.	Для цен акций нужен секрет ALPHAVANTAGE_KEY (бесплатный ключ, 25 запросов в день); криптопарам ничего не нужно.	Les cours des actions demandent le secret ALPHAVANTAGE_KEY (clé gratuite, 25 requêtes par jour) ; les paires crypto n'ont besoin de rien.
+MarketPulse: symbols shown to new visitors	MarketPulse: символы для новых посетителей	MarketPulse : symboles montrés aux nouveaux visiteurs
+Comma between symbols.	Символы через запятую.	Une virgule entre les symboles.
+MarketPulse: news feeds (one per line: name | https://...)	MarketPulse: ленты новостей (по одной в строке: имя | https://...)	MarketPulse : flux d'actualités (un par ligne : nom | https://...)
+RSS or Atom feeds of official sources. Only the headline, the short summary and the link are shown.	Ленты RSS или Atom официальных источников. Показываются только заголовок, краткое описание и ссылка.	Flux RSS ou Atom de sources officielles. Seuls le titre, le court résumé et le lien sont montrés.
+ScanIt: document and receipt scanner (works in the browser)	ScanIt: сканер документов и чеков (работает в браузере)	ScanIt : scanner de documents et de tickets (fonctionne dans le navigateur)
+EventPass: events with QR tickets	EventPass: мероприятия с QR-билетами	EventPass : événements avec billets QR
+Needs an account to make an event.	Чтобы создать мероприятие, нужен аккаунт.	Il faut un compte pour créer un événement.
+VisionLab: computer vision in the browser (OpenCV.js)	VisionLab: компьютерное зрение в браузере (OpenCV.js)	VisionLab : vision par ordinateur dans le navigateur (OpenCV.js)
+The parts of version 1.6. Switch any part on or off on the	Части версии 1.6. Включайте и выключайте любую часть на странице	Les parties de la version 1.6. Activez ou désactivez chaque partie sur la page
+page (group "Super app").	(группа «Суперприложение»).	(groupe « Super-appli »).
+Numbers	Цифры	Chiffres
+Money tracker entries	Записи учёта расходов	Lignes du suivi des dépenses
+{0} ({1} people)	{0} ({1} чел.)	{0} ({1} personnes)
+Events	Мероприятия	Événements
+{0} ({1} arrived)	{0} ({1} пришли)	{0} ({1} arrivés)
+Symbols in watch lists	Символов в списках наблюдения	Symboles dans les listes de suivi
+News headlines kept	Сохранено заголовков	Titres gardés
+Market prices	Рыночные цены	Prix des marchés
+Source	Источник	Source
+Last error	Последняя ошибка	Dernière erreur
+Crypto pairs come from Coinbase (no key). Shares need ALPHAVANTAGE_KEY: {0}. Prices are kept 1 hour (crypto) or 12 hours (shares).	Криптопары берутся с Coinbase (без ключа). Для акций нужен ALPHAVANTAGE_KEY: {0}. Цены хранятся 1 час (крипто) или 12 часов (акции).	Les paires crypto viennent de Coinbase (sans clé). Les actions demandent ALPHAVANTAGE_KEY : {0}. Les prix sont gardés 1 heure (crypto) ou 12 heures (actions).
+not set	не задан	non défini
+set ✓	задан ✓	défini ✓
+File uploaded by the administrator	Файл, загруженный администратором	Fichier envoyé par l'administrateur
+Fetch all prices again on the next visit	Загрузить все цены заново при следующем визите	Récupérer à nouveau tous les prix à la prochaine visite
+Upload a price file	Загрузить файл цен	Envoyer un fichier de prix
+For any market without a free source (for example the Rwanda Stock Exchange): a CSV with the columns date and close (or price). It is shown as CSV:NAME.	Для любого рынка без бесплатного источника (например, Фондовой биржи Руанды): CSV со столбцами date и close (или price). Показывается как CSV:ИМЯ.	Pour tout marché sans source gratuite (par exemple la Bourse du Rwanda) : un CSV avec les colonnes date et close (ou price). Il est affiché comme CSV:NOM.
+Short name	Короткое имя	Nom court
+CSV file	Файл CSV	Fichier CSV
+or paste the lines	или вставьте строки	ou collez les lignes
+Save the prices	Сохранить цены	Enregistrer les prix
+News feeds	Ленты новостей	Flux d'actualités
+Change the feeds on the Settings page. Headlines are fetched at most every 30 minutes when someone opens MarketPulse.	Меняйте ленты на странице «Настройки». Заголовки загружаются не чаще раза в 30 минут, когда кто-то открывает MarketPulse.	Changez les flux sur la page Réglages. Les titres sont récupérés au plus toutes les 30 minutes quand quelqu'un ouvre MarketPulse.
+Last problem: {0}	Последняя проблема: {0}	Dernier problème : {0}
+Fetch the news now	Загрузить новости сейчас	Récupérer les actualités maintenant
+Prices saved as {0}.	Цены сохранены как {0}.	Prix enregistrés sous {0}.
+{0} new headlines.	Новых заголовков: {0}.	{0} nouveaux titres.
+Prices will be fetched again on the next visit.	Цены будут загружены заново при следующем визите.	Les prix seront récupérés à nouveau à la prochaine visite.
+Parts:	Части:	Parties :

@@ -1,0 +1,17 @@
+Third-party browser libraries used by CalcWise 1.6 (ScanIt, VisionLab, EventPass check-in).
+They are kept here gzip-compressed and sent by the /vendor/<file> route. None of them was changed.
+
+opencv.js.gz            OpenCV.js 4.10.0, build of the npm package @techstark/opencv-js 4.10.0-release.1
+                        Apache License 2.0 - https://github.com/TechStark/opencv-js / https://opencv.org/license/
+tess/tesseract.min.js   tesseract.js 5.1.1 - Apache License 2.0 - https://github.com/naptha/tesseract.js
+tess/worker.min.js      (same package)
+tess/core/*             tesseract.js-core 5.1.1 (Tesseract OCR compiled to WebAssembly) - Apache License 2.0
+                        https://github.com/naptha/tesseract.js-core
+tess/lang/*.traineddata.gz   Tesseract trained data 4.0.0_best_int for English, Russian and French,
+                        from the npm packages @tesseract.js-data/eng, rus, fra - Apache License 2.0
+                        https://github.com/tesseract-ocr/tessdata_best
+jsQR.js.gz              jsQR 1.4.0 - Apache License 2.0 - https://github.com/cozmo/jsQR
+haar/*.xml.gz           Haar cascades from the OpenCV repository (data/haarcascades, branch 4.x):
+                        frontal face (Rainer Lienhart), eye (Shameem Hameed), smile (Oscar Deniz).
+                        Intel License Agreement For Open Source Computer Vision Library - the full
+                        text is inside each XML file and is kept unchanged.

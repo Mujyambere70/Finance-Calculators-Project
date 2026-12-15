@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Ticket · {{ e.title }}{% endblock %}
+{% block accent %}--accent:#db2777{% endblock %}
+{% block content %}
+<div class="wrap">
+  <article class="ticket" id="ticket" data-chat="{{ url_for('ticket_chat', token=g_.token) if e.chat_on and g_.rsvp != 'no' else '' }}">
+    <header><h1>{{ e.title }}</h1><p>{{ e.starts.replace('T', ' ') }}{% if e.place %} · {{ e.place }}{% endif %}</p></header>
+    <div class="qr" role="img" aria-label="QR code of the ticket of {{ g_.name }}">{{ qr|safe }}</div>
+    <div class="tear"></div>
+    <div class="body">
+      <p style="font-size:20px;font-weight:800;margin:0" translate="no">{{ g_.name }}</p>
+      {% if g_.table_no %}<p><span class="seat">🪑 Table {{ g_.table_no }} · seat {{ g_.seat_no }}</span></p>{% endif %}
+      {% if g_.checked_in_at %}<p class="note">✅ Checked in at {{ g_.checked_in_at[11:16] }}. Enjoy!</p>{% endif %}
+      <form method="post" class="rsvp no-print"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="rsvp">
+        <span class="muted">Are you coming?</span>
+        <button class="btn {{ 'btn-primary' if g_.rsvp == 'yes' else 'btn-light' }}" name="rsvp" value="yes">Yes, I am coming</button>
+        <button class="btn {{ 'btn-primary' if g_.rsvp == 'no' else 'btn-light' }}" name="rsvp" value="no">I cannot come</button></form>
+      <p class="small muted no-print">Show this QR code at the door; a screenshot works too. Do not share it: it lets one person in.
+        <a href="{{ url_for('event_ics', code=e.code) }}">📅 Add to my calendar</a></p>
+      {% if e.chat_on and g_.rsvp != 'no' %}
+      <section class="no-print" id="chat" style="margin-top:14px"><h2>Chat</h2>
+        <div class="chat" id="chatBox" aria-live="polite">{% for m in messages %}<div class="msg" data-id="{{ m.id }}"><b>{{ m.author }}</b><small>{{ m.created_at[11:16] }}</small><div>{{ m.body }}</div></div>{% endfor %}</div>
+        <form method="post" class="copy-line" style="margin-top:8px"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="say"><input type="hidden" name="anchor" value="#chat">
+          <label class="sr" for="say">Message</label><input id="say" name="body" maxlength="500" required placeholder="Write to the other guests"><button class="btn btn-primary">Send</button></form>
+      </section>{% endif %}
+    </div>
+  </article>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='v16.js') }}"></script>{% endblock %}

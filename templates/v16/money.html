@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Money tracker{% endblock %}
+{% block accent %}--accent:#16a34a{% endblock %}
+{% macro m(v) %}{{ '{:,.2f}'.format(v) if v is not none else '–' }}{% endmacro %}
+{% block content %}
+{% set s = summary %}
+<div class="wrap">
+  <div class="calc-head"><span class="ch-icon" aria-hidden="true">👛</span>
+    <div><h1>Money tracker</h1><p class="muted">Write down what you spend, or scan the receipt. Each month is compared with the 50/30/20 rule: needs, wants and savings.</p></div>
+    {% if V16_APPS|selectattr('code', 'equalto', 'scan')|list %}<a class="btn btn-primary" href="{{ url_for('scan', mode='receipt') }}">📷 Scan a receipt</a>{% endif %}</div>
+
+  <div class="month-nav" style="margin-bottom:14px">
+    <form method="get" class="month-nav"><label class="sr" for="mSel">Month</label>
+      <input id="mSel" type="month" name="m" value="{{ month }}" style="width:auto"><button class="btn btn-light">Show</button></form>
+    {% for mo in months[:6] if mo != month %}<a class="pill" style="margin:0" href="{{ url_for('money_page', m=mo) }}">{{ mo }}</a>{% endfor %}
+    <a class="btn btn-light" href="{{ url_for('money_csv', m=month) }}">⬇ CSV</a>
+  </div>
+
+  <div class="v16-grid wide-left">
+    <div class="stack" style="margin-top:0">
+      <section class="card">
+        <div class="card-head"><h2>{{ month }}</h2><span class="muted small">{{ s.count }} entries · <span translate="no">{{ s.currency }}</span></span></div>
+        <div class="mini-kpis">
+          <div><small>Take-home pay</small><b>{{ m(s.income) if s.income else '–' }}</b></div>
+          <div><small>Spent (needs + wants)</small><b>{{ m(s.spent) }}</b></div>
+          <div><small>Saved or invested</small><b>{{ m(s.saved) }}</b></div>
+          <div><small>Left</small><b class="{{ 'down-t' if s.left is not none and s.left < 0 }}">{{ m(s.left) if s.left is not none else '–' }}</b></div>
+        </div>
+        <div class="bars3">
+          {% for b in s.bars %}{% set label = {'needs': 'Needs', 'wants': 'Wants', 'savings': 'Savings'}[b.kind] %}
+          <div class="bar3 {{ 'bad' if b.ok == false }}">
+            <div class="lbl3"><span><span class="kind {{ b.kind }}">{{ label }}</span> {{ m(b.amount) }}</span>
+              <span class="muted">{% if b.pct is not none %}{{ T('{0} % · at least {1} %' if b.kind == 'savings' else '{0} % · at most {1} %', b.pct, b.limit) }}{% else %}{{ b.limit }} %{% endif %}</span></div>
+            {% if b.pct is not none %}<div class="track" role="img" aria-label="{{ label }}: {{ b.pct }} % of the pay, limit {{ b.limit }} %">
+              <span class="fill" style="width:{{ [b.pct, 100]|min }}%"></span><span class="limit" style="left:{{ b.limit }}%"></span></div>{% endif %}
+          </div>{% endfor %}
+        </div>
+        <p class="note">{{ s.advice }}</p>
+        {% if s.other_currencies %}<p class="small muted">Entries in {{ s.other_currencies|join(', ') }} are listed below but not added to the totals in <span translate="no">{{ s.currency }}</span>.</p>{% endif %}
+      </section>
+
+      {% if s.categories %}<section class="card"><h2>By category</h2>
+        {% for c in s.categories %}<div class="cat-row"><span aria-hidden="true">{{ c.icon }}</span><span>{{ c.name }} <span class="kind {{ c.kind }}">{{ c.kind }}</span></span><b>{{ m(c.amount) }}</b></div>{% endfor %}
+      </section>{% endif %}
+
+      <section class="card"><h2>Entries</h2>
+        {% if entries %}<div class="table-wrap" tabindex="0"><table class="table"><thead><tr><th>Date</th><th>Category</th><th>Note</th><th>Amount</th><th><span class="sr">Delete</span></th></tr></thead><tbody>
+          {% for e in entries %}{% set c = CATEGORY.get(e.category, CATEGORY['other']) %}<tr>
+            <td>{{ e.day }}</td><td><span aria-hidden="true">{{ c.icon }}</span> {{ c.name }}{% if e.source == 'receipt' %} <span class="kind">receipt</span>{% endif %}</td>
+            <td style="white-space:normal">{{ e.note }}</td><td class="num" translate="no">{{ m(e.amount) }} {{ e.currency }}</td>
+            <td><form method="post" class="mini-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="delete">
+              <input type="hidden" name="id" value="{{ e.id }}"><input type="hidden" name="m" value="{{ month }}"><button class="linkbtn" aria-label="Delete {{ e.day }} {{ m(e.amount) }}">✕</button></form></td></tr>{% endfor %}
+        </tbody></table></div>
+        {% else %}<p class="muted">Nothing for this month yet.</p>{% endif %}
+      </section>
+    </div>
+
+    <div class="stack" style="margin-top:0">
+      <form class="card stack" method="post" style="margin-top:0" id="add">
+        <h2>Add spending</h2>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="add">
+        <input type="hidden" name="m" value="{{ month }}"><input type="hidden" name="source" value="{{ prefill.source or 'manual' }}">
+        <div class="row2"><div><label for="aAmount">Amount</label><input id="aAmount" name="amount" inputmode="decimal" required value="{{ prefill.amount }}"></div>
+          <div><label for="aCur">Currency</label><input id="aCur" name="currency" maxlength="3" value="{{ prefill.currency or profile.currency or 'USD' }}" translate="no"></div></div>
+        <div class="row2"><div><label for="aDay">Date</label><input id="aDay" name="day" type="date" value="{{ prefill.day or today }}" max="{{ today }}"></div>
+          <div><label for="aCat">Category</label><select id="aCat" name="category">{% for code, name, kind, icon in CATS %}<option value="{{ code }}" {{ 'selected' if code == prefill.category }}>{{ icon }} {{ name }}</option>{% endfor %}</select></div></div>
+        <div><label for="aNote">Note</label><input id="aNote" name="note" maxlength="200" value="{{ prefill.note }}"></div>
+        {% if prefill.source == 'receipt' %}<p class="note warn">Read from a receipt: check the amount and the date before you save.</p>{% endif %}
+        <button class="btn btn-primary">Save</button>
+      </form>
+
+      <form class="card stack" method="post" style="margin-top:0">
+        <h2>My monthly pay</h2>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="profile"><input type="hidden" name="m" value="{{ month }}">
+        <div class="row2"><div><label for="pInc">Take-home pay per month</label><input id="pInc" name="income" inputmode="decimal" value="{{ ((profile.income|int) if profile.income == profile.income|int else profile.income) if profile.income else '' }}"></div>
+          <div><label for="pCur">Currency</label><input id="pCur" name="currency" maxlength="3" value="{{ profile.currency or 'USD' }}" translate="no"></div></div>
+        <div class="row2" style="grid-template-columns:1fr 1fr 1fr">
+          <div><label for="pN">Needs %</label><input id="pN" name="needs_pct" inputmode="numeric" value="{{ profile.needs_pct }}"></div>
+          <div><label for="pW">Wants %</label><input id="pW" name="wants_pct" inputmode="numeric" value="{{ profile.wants_pct }}"></div>
+          <div><label for="pS">Savings %</label><input id="pS" name="savings_pct" inputmode="numeric" value="{{ profile.savings_pct }}"></div></div>
+        <button class="btn btn-light">Save</button>
+        <p class="small muted"><a href="{{ url_for('calculator', kind='budget') }}">The budget calculator explains the 50/30/20 rule.</a>
+          {% if not USER %}<span>Your entries are kept in this browser.</span> <a href="{{ url_for('register') }}">Make a free account to see them on every device.</a>{% endif %}</p>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

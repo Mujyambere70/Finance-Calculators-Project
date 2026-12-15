@@ -1,0 +1,4 @@
+<article class="news-item"><a href="{{ x.link }}" target="_blank" rel="noopener noreferrer" translate="no" lang="en">{{ x.title }}</a>
+  {% if x.summary and x.summary != x.title %}<p class="small muted" style="margin:4px 0 0" translate="no" lang="en">{{ x.summary[:220] }}</p>{% endif %}
+  <div class="meta"><span translate="no">{{ x.source }}</span><span>{{ x.published }}</span><span class="mood {{ x.label }}">{{ x.label }}</span>
+    {% if x.words %}<span translate="no" title="The words that made the mood">{{ x.words }}</span>{% endif %}</div></article>

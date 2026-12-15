@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}VisionLab{% endblock %}
+{% block accent %}--accent:#7c3aed{% endblock %}
+{% block content %}
+<div class="wrap" id="visionApp">
+  <div class="calc-head"><span class="ch-icon" aria-hidden="true">👁️</span>
+    <div><h1>VisionLab</h1><p class="muted">Computer vision in your browser with OpenCV.js. Pick a tool, use the example picture, a photo or the live camera, and move the sliders. Each tool says in simple words what it does.</p></div></div>
+
+  <div class="vl-tabs" role="tablist" aria-label="Tools" id="vlTabs"></div>
+
+  <div class="v16-grid wide-left">
+    <section class="card">
+      <div class="tool-row" style="margin-top:0">
+        <button class="btn btn-light" type="button" id="vlSample">🖼 Example picture</button>
+        <label class="btn btn-light"><input type="file" accept="image/*" id="vlFile" hidden>📂 My picture</label>
+        <button class="btn btn-light" type="button" id="vlCam">🎥 Live camera</button>
+        <button class="btn btn-light" type="button" id="vlSave" disabled>⬇ Save the result</button>
+      </div>
+      <div class="cam-box has" id="vlStage"><canvas id="vlOut" aria-label="The result of the tool"></canvas><video id="vlVideo" hidden></video></div>
+      <p class="small muted" id="vlState" role="status"><span class="loading-cv">Loading OpenCV.js (about 3.4 MB, only the first time)…</span></p>
+    </section>
+    <aside class="card">
+      <h2 id="vlTitle">Tool</h2>
+      <p id="vlExplain" class="muted"></p>
+      <div class="vl-controls" id="vlControls"></div>
+      <div id="vlInfo" class="note" aria-live="polite" hidden></div>
+      <p class="small muted" style="margin-top:12px">OpenCV functions used: <code id="vlFns" translate="no"></code></p>
+    </aside>
+  </div>
+  <img id="vlSampleImg" src="{{ url_for('static', filename='img/vision-sample.jpg') }}" alt="" hidden>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='cvlib.js') }}"></script><script src="{{ url_for('static', filename='vision.js') }}"></script>{% endblock %}

@@ -69,6 +69,25 @@ def main(axe_path, out=None):
                         (f"u:{uid}", '{"target": "1200000", "years": "2", "rate": "6"}', month, month, month)).lastrowid
         c.execute("INSERT INTO plan_entries (saved_id, month, deposit, created_at) VALUES (?, ?, 30000, ?)", (sid, month, month))
     PAGES.append(("user", f"/saved/{sid}/track"))
+    # version 1.6: the super app pages, with an event, guests, a chat message and a price series
+    import events as ev
+    os.environ["CALCWISE_OFFLINE"] = "1"
+    app.v16["markets"].upload_csv("demo", "date,close\n" + "\n".join(
+        f"2026-{1 + i // 28:02d}-{1 + i % 28:02d},{100 + (i * 7) % 13}" for i in range(120)))
+    eid = app.v16["events"].create(uid, {"title": "Graduation party", "starts": "2026-12-30T18:00", "capacity": "20", "tables": "3",
+                                         "seats": "6", "open_signup": "1", "chat_on": "1"})
+    e = app.v16["events"].get(eid)
+    app.v16["events"].add_guests(e, ev.parse_guest_lines("Ana Uwase, , , Family\nBen Mugisha, , , Friends"))
+    g0 = app.v16["events"].guests(eid)[0]
+    app.v16["events"].post(e, "Ana Uwase", "See you there!", g0["id"])
+    app.v16["events"].check_in(e, g0["token"])
+    PAGES.extend([("guest", u) for u in ("/apps", "/tools", "/tools/split-bill", "/tools/gpa", "/tools/bmi", "/tools/age",
+                                         "/tools/break-even", "/tools/subnet", "/tools/home-price", "/tools/words",
+                                         "/tools/equations", "/tools/matrix", "/tools/quadratic", "/money", "/markets",
+                                         "/markets/news", "/markets/s/CSV:DEMO", "/scan", "/vision", "/events",
+                                         f"/t/{g0['token']}", f"/e/{e['code']}", f"/checkin/{e['code']}/{e['checkin_key']}")]
+                 + [("user", u) for u in ("/events", f"/events/{eid}")] + [("admin", "/admin/superapp")]
+                 + [("guest-ru", u) for u in ("/apps", "/tools/words", "/money")] + [("guest-fr", u) for u in ("/events", "/scan")])
     s = socket.socket()
     s.bind(("127.0.0.1", 0))
     port = s.getsockname()[1]

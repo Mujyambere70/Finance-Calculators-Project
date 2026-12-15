@@ -1,4 +1,4 @@
-# CalcWise 1.5 — Finance Calculators (Python + Flask)
+# CalcWise 1.6 — the finance super app (Python + Flask)
 
 A real-life finance calculator website: **investment, home loan (bond), personal/car loan (EMI), savings goal,
 retirement, inflation, debt payoff, rent or buy, budget (50/30/20) and VAT / GST** calculators, **salary tax for
@@ -26,10 +26,21 @@ password"), **e-mail check of new accounts**, an **e-mail on a new device**, **r
 security.txt, share pictures and structured data** for search engines, and a **launch checklist** for the
 administrator.
 
+**Version 1.6** turns CalcWise into a **super app**: one account and one site for the finance calculators and
+six new parts that work together. **Everyday tools** (split a bill, GPA, BMI, exact age, break-even, IPv4 subnets,
+home price from nearby sales, **amount in words** with Indian lakh and crore, Russian and French, and **maths with
+every step**: linear systems, inverse matrix, quadratic equations). A **Money tracker** that compares each month with
+the 50/30/20 rule. **MarketPulse**: watch list, price charts, four learning models and the money news of the Federal
+Reserve and the ECB with a mood score. **ScanIt**: scan pages and receipts with the phone, read the text (OCR), decode
+QR codes, make a PDF, and send a receipt into the Money tracker. **EventPass**: events with QR tickets, answers,
+tables and seats, guest chat and a door scanner. **VisionLab**: a computer-vision playground with OpenCV.js. The
+camera, OCR and computer vision all run **inside the browser**: photos never leave the phone (only the pages of a PDF
+are sent to be joined, and nothing is kept).
+
 **Version names.** The releases are counted in series: the first CalcWise is now called **1.1**, then **1.2**, **1.3**,
-**1.4** and this one, **1.5**. Smaller steps go on inside the series (1.6 …); a big redesign starts a new series
+**1.4**, **1.5** and this one, **1.6**. Smaller steps go on inside the series (1.7 …); a big redesign starts a new series
 (2.1, 2.2 …). The file and test names keep their short form (`v4.py` and `tests/test_v4.py` belong to 1.4,
-`v15.py` and `tests/test_v1_5.py` to 1.5).
+`v15.py` and `tests/test_v1_5.py` to 1.5, `v16.py` and `tests/test_v1_6.py` to 1.6).
 
 > This project started as the **Finance Calculator** capstone of the HyperionDev Software Engineering Bootcamp —
 > a console program with an investment calculator and a bond repayment calculator. The original formulas are
@@ -37,6 +48,42 @@ administrator.
 >
 > Designed and developed by **Jean Michel Mujyambere** · [github.com/Mujyambere70](https://github.com/Mujyambere70)
 > · live: **https://calcwise.fly.dev**
+
+## What is new in version 1.6
+
+| | Version 1.6 |
+|---|---|
+| **One super app** | `/apps` shows every part; an **Apps** menu in the top bar and the footer; each part can be switched off on the Settings page (group "Super app"); *Back office → Super app* shows the numbers, the market sources and their last errors, a price-file upload and the news feeds |
+| **Everyday tools** | `quick.py`, `words.py`, `mathtools.py`. **Split a bill** (tip, equal parts or shares, rounding up) · **GPA** (US 4.0, Nigeria 5.0, India 10, Russia 5) · **BMI** with the WHO groups · **exact age** (leap days) · **break-even** for a small shop · **IPv4 subnets** (network, broadcast, hosts, equal smaller subnets) · **home price from nearby sales** (least squares on size and rooms, or the median price per m² with fewer than 5 sales) with a link into *Rent or buy* · **amount in words** for cheques (English, Indian English with lakh and crore and Indian commas, Russian with the right endings, French) in 10 currencies · **linear systems** (Gauss-Jordan), **inverse and determinant**, **quadratic equations**, all with exact fractions and every step. Every result can be shared: the inputs are in the address |
+| **Money tracker** | `money.py`. Write down what you spend (13 categories, each a need, a want or savings) or add it from a scanned receipt. Each month is compared with the **50/30/20 rule** of the budget calculator: bars, what is left, simple advice, the month as CSV (safe against spreadsheet formulas). Works without an account; signing in moves the entries into the account |
+| **MarketPulse** | `market.py`. Watch list (up to 20 symbols), a 180-day chart with 20- and 50-day averages, returns, volatility, biggest fall, and **four learning models** (tomorrow = today, 5-day average, straight line, drift), each tested **walk-forward on the last 60 days** so you see that prices are mostly a surprise. Crypto from **Coinbase** (no key), shares from **Alpha Vantage** (free key, optional), any other market from a **price file** the administrator uploads. **Money news** from the Fed and the ECB (RSS / Atom read safely with `defusedxml`) with a **mood score** from a word list that understands "not" |
+| **ScanIt** | `static/scan.js`, `scanpdf.py`. Take a photo or use the live camera: the page is **found and straightened** (OpenCV.js), made black and white or grey, the text is read with **Tesseract.js** (English, Russian, French), **QR codes and barcodes** are decoded, and the pages become **one PDF** (A4 or the size of the photo, optional watermark and password). A receipt gives the **total, currency, date, shop and category**, which go into the Money tracker after you check them |
+| **EventPass** | `events.py`. Make an event, add guests one by one or many at once; every guest gets a **ticket page with a QR code**, answers yes or no, sees the table and seat, adds the event to a calendar (`.ics`) and can **chat** with the others. Invitations and table cards as **PDF**, guests as CSV, an optional public sign-up page, reminders the day before. At the door a **secret link** turns any phone into a **scanner**: welcome, already inside, wrong event, unknown ticket; the organizer sees arrivals live |
+| **VisionLab** | `static/vision.js`. Nine tools on an example picture, your own picture or the live camera: five basic functions, find a colour (HSV), **shapes and corners**, bird view (perspective), **measure objects on A4 paper**, **faces and eyes** (Haar cascades), cartoon and pencil sketch, **main colours** (k-means) and bigger-and-sharper. Every tool lists the OpenCV functions it uses |
+| **Security** | The camera is allowed only on the pages that need it; `'wasm-unsafe-eval'` / `'unsafe-eval'` only on the pages that run OpenCV or Tesseract; the libraries are **served from the site** (no CDN), compressed; door links and tickets are long random codes; a check-in is one atomic update (two doors cannot let the same ticket in twice); chat and sign-up have rate limits; the organizer can hide messages |
+| **Fixes** | A GPA shown as 3.70 was placed in the wrong honours range (the raw value was 3.6999…) · the US honours ranges now follow the usual cum laude / magna / summa limits |
+| **Checks** | **366 tests** (57 new) on SQLite and PostgreSQL; release check **1,809 pages, 0 problems**; axe **119 pages, 0 problems**; phone check **50 pages, none wider than a 390-pixel phone**; bandit: no medium or high issue; in a real browser: the shapes and measures of the example sheet, a receipt photo read with 92-95 % confidence, a QR photo decoded, a door scan with a fake camera |
+
+Optional secret of 1.6 (free to leave out; without it share prices are not fetched, crypto still works):
+
+```bash
+fly secrets set ALPHAVANTAGE_KEY="..." --app calcwise        # free key from alphavantage.co (25 requests a day)
+```
+
+The camera works only over **https** (the live site) or on `localhost`. OpenCV.js, Tesseract.js with three
+languages, jsQR and three Haar cascades add about **13 MB** to the project (`static/vendor/`, see `LICENSES.txt`);
+the browser downloads them only on the pages that use them.
+
+## Screenshots (version 1.6)
+
+| | |
+|---|---|
+| ![The super app page](screenshots/v1_6/apps.jpg) | ![Everyday tools](screenshots/v1_6/tools.jpg) |
+| ![Amount in words with lakh and crore](screenshots/v1_6/tool_words.jpg) | ![Linear system with every step](screenshots/v1_6/tool_equations.jpg) |
+| ![Money tracker against 50/30/20](screenshots/v1_6/money.jpg) | ![MarketPulse with live prices and news](screenshots/v1_6/markets.jpg) |
+| ![Bitcoin chart and learning models](screenshots/v1_6/market_btc.jpg) | ![ScanIt reads a receipt](screenshots/v1_6/scan_receipt.jpg) |
+| ![EventPass for the organizer](screenshots/v1_6/event_admin.jpg) | ![A guest's ticket with QR code and chat](screenshots/v1_6/ticket.jpg) |
+| ![The door scanner lets a guest in](screenshots/v1_6/door.jpg) | ![VisionLab measures objects on A4 paper](screenshots/v1_6/vision_measure.jpg) |
 
 ## What is new in version 1.5
 
@@ -411,11 +458,11 @@ python tools/build_catalogs.py                # add tools/tr/*.tsv (English, Rus
 ## Tests and checks
 
 ```bash
-python -m unittest discover -s tests          # 309 tests (SQLite)
+python -m unittest discover -s tests          # 366 tests (SQLite)
 TEST_DATABASE_URL=postgresql://user@host/testdb python -m unittest discover -s tests   # the same on PostgreSQL
 python tools/release_check.py                 # opens every page as 4 kinds of user, also in Russian and French
 python tools/a11y_check.py path/to/axe.min.js # accessibility audit (axe-core, WCAG 2.1 AA)
-python tools/phone_check.py                   # (1.5) no page wider than a 390-pixel phone
+python tools/phone_check.py                   # (1.5) no page wider than a 390-pixel phone (50 pages in 1.6)
 ```
 
 | Test file | Tests | What |
@@ -431,10 +478,10 @@ python tools/phone_check.py                   # (1.5) no page wider than a 390-p
 | test_v1_4.py | 30 | sign-in with Google & co: buttons only with keys, state, nonce, PKCE, new account without password, link only a checked e-mail and tell the owner, forged and expired answers, wrong signature, `alg: none`, GitHub and Yandex profiles, Apple's ES256 secret, last way in, two-step still asked, switched-off accounts, Apple's POST, closed sign-up; the ten calculators without internet against Python (Node.js), errors and rounding; the service worker; the version names |
 
 | test_v1_5.py | 44 | administrator password from the secrets; SMS rules, Africa's Talking and Twilio requests, outbox, limit, test numbers, phone code (wrong, old, 5 tries), alerts by SMS and WhatsApp, masked numbers; goal tracking maths and pages, monthly e-mail once and only to confirmed addresses, scheduled jobs, worker; passkeys with a fake ES256 and RS256 device (other site, other origin, no user, false signature, copied counter, replay, other account, two-step); widget, API languages, embed colours; tax without internet against Python (Node.js); e-mail check, new device; exact times on PostgreSQL; robots, sitemap, security.txt, share tags, launch page |
+| test_v1_6.py | 57 | amounts in words (Indian grouping, Russian endings, French rules, limits); linear systems with one / no / many solutions, inverse, determinant, quadratic; bill split, GPA scales and honours, BMI, leap-day age, break-even, subnets, home price; receipt totals in English, Russian and French with every number format; spreadsheet-safe CSV; market maths, models, chart, mood with "not", RSS and Atom (and an XML entity bomb refused); scan PDF (pages, size, password, bad pictures, limits); every page of the super app, switching parts off; money pages and moving entries at sign-in; markets with a fake source; events: tickets, answers, seats, sign-up, chat, door check-in once, wrong event, CSV, PDF, `.ics`, reminders, other people's events refused |
 
-Results of version 1.5: **309 tests pass on SQLite and on PostgreSQL**, release check **1,515 pages, 0 problems**,
-accessibility **88 pages, 0 problems** (and 6 pages in dark mode), phone check **29 pages, 0 too wide**, bandit
-**no medium or high issue**.
+Results of version 1.6: **366 tests pass on SQLite and on PostgreSQL**, release check **1,809 pages, 0 problems**,
+accessibility **119 pages, 0 problems**, phone check **50 pages, 0 too wide**, bandit **no medium or high issue**.
 
 ## Project structure
 
@@ -457,6 +504,14 @@ calcwise/
 ├── passkeys.py         (v1.5) WebAuthn: CBOR, COSE keys, registration and sign-in checks
 ├── tracking.py         (v1.5) plan against reality, catch-up amount, chart, monthly e-mail
 ├── worker.py           (v1.5) the background work as its own always-on process
+├── v16.py              (v1.6) the super app: apps page, tools, money, markets, scan, events, door, vision, vendor files, back office page
+├── quick.py            (v1.6) bill split, GPA, BMI, age, break-even, IPv4 subnets, home price from sales
+├── words.py            (v1.6) amounts in words: English, Indian English (lakh, crore), Russian, French
+├── mathtools.py        (v1.6) linear systems, inverse, determinant, quadratic, with exact fractions and steps
+├── money.py            (v1.6) receipts → total, currency, date, shop, category; expenses against 50/30/20
+├── market.py           (v1.6) Coinbase / Alpha Vantage / price files, statistics, learning models, SVG chart, news and mood
+├── events.py           (v1.6) events, guests, tickets, seats, chat, door check-in, .ics, invitation and table-card PDF
+├── scanpdf.py          (v1.6) scanned pages → one PDF (size, watermark, password)
 ├── return_data.py      (v1.4) real yearly returns 1928-2025 (S&P 500, bills, bonds)
 ├── db.py               one database layer for SQLite and PostgreSQL (Neon), connection pool
 ├── calculators.py      finance maths (investment + Monte Carlo normal / fat tails, bond, loan, goal, retirement, inflation, compare)
@@ -465,10 +520,11 @@ calcwise/
 ├── i18n.py             English / Russian / French, staff changes, CLDR names
 ├── rates.py, scientific.py, generators.py, forms.py, countries.py, currencies.py, demo_data.py
 ├── templates/          public pages (+ qr, whatif, forgot, reset, maintenance) + admin/ (+ settings, translations, outbox, qr, saved, user and staff pages)
-├── static/             style.css, app.js, offline_calc.js (v1.4, taxes v1.5), widget.js, passkeys.js (v1.5), qr.js, whatif.js, compare.js, conv.js, sci.js, gen.js, admin.js, pwa.js, sw.js, fonts, img
+├── static/             (v1.6) v16.css, cvlib.js, scan.js, vision.js, checkin.js, v16.js, vendor/ (OpenCV.js, Tesseract.js, jsQR, Haar cascades)
+│                       style.css, app.js, offline_calc.js (v1.4, taxes v1.5), widget.js, passkeys.js (v1.5), qr.js, whatif.js, compare.js, conv.js, sci.js, gen.js, admin.js, pwa.js, sw.js, fonts, img
 ├── translations/       ru.json, fr.json
 ├── tools/              release_check, a11y_check, phone_check (v1.5), collect_strings, build_catalogs, tr/*.tsv
-├── tests/              309 tests
+├── tests/              366 tests
 ├── Dockerfile, fly.toml, .dockerignore, .github/workflows/fly-deploy.yml
 └── console_version/    improved console program + original capstone
 ```
@@ -493,9 +549,26 @@ Google & co · the last way into an account cannot be removed. Version 1.5: pass
 challenge is used once; origin, site name, signature and counter are checked · phone codes and e-mail-check links are
 stored as hashes or signed, short-lived and limited · phone numbers are masked in the back office and codes never
 shown · `security.txt` for people who find a problem · the administrator password can always be reset from the
-Fly secrets.
+Fly secrets. Version 1.6: photos are handled in the browser and never stored; the PDF pages are checked by Pillow and
+joined in memory · camera permission and the WebAssembly rules only on the pages that need them · tickets and door
+links are long random codes, a door link can be replaced, a check-in is atomic · news feeds are read with
+`defusedxml` (no XML bombs) · CSV exports are safe against spreadsheet formulas · rate limits on scans, markets,
+sign-up, chat and check-in.
 
-## Limitations of version 1.5
+## Limitations of version 1.6
+
+- Share prices need the free Alpha Vantage key (25 requests a day, so prices are kept 12 hours); markets with no free
+  source (for example the Rwanda Stock Exchange) need a price file uploaded by the administrator.
+- The learning models are for learning: they are tested on the last 60 days and are not forecasts or advice.
+- The news mood is a word list: it does not understand irony, numbers or the whole sentence.
+- OCR is good on clear, printed receipts; handwriting and crumpled paper give mistakes, so the numbers are always
+  shown to be checked before they are saved.
+- The camera needs https; old phones can be slow with OpenCV.js (about 3 MB) and the OCR languages (about 9 MB),
+  which are downloaded once and then kept by the browser.
+- EventPass sends invitations and reminders by e-mail only (the SMS of 1.5 is not used for events yet); there is no
+  payment for paid tickets.
+
+## Limitations of version 1.5 (still true unless solved above)
 
 - SMS and WhatsApp cost money at the provider; WhatsApp messages started by a business need an approved template
   outside the 24-hour window (the Twilio sandbox is fine for testing).

@@ -279,6 +279,113 @@ CREATE TABLE IF NOT EXISTS user_passkeys (
     last_used   TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS idx_user_passkeys_user ON user_passkeys (user_id);
+-- version 1.6: expense tracker (owner = the browser or the account, like saved calculations)
+CREATE TABLE IF NOT EXISTS expenses (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    owner      TEXT NOT NULL,
+    day        TEXT NOT NULL,
+    amount     REAL NOT NULL,
+    currency   TEXT NOT NULL DEFAULT 'USD',
+    category   TEXT NOT NULL DEFAULT 'other',
+    note       TEXT NOT NULL DEFAULT '',
+    source     TEXT NOT NULL DEFAULT 'manual',
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_expenses_owner ON expenses (owner, day);
+CREATE TABLE IF NOT EXISTS money_profile (
+    owner       TEXT PRIMARY KEY,
+    income      REAL NOT NULL DEFAULT 0,
+    currency    TEXT NOT NULL DEFAULT '',
+    needs_pct   INTEGER NOT NULL DEFAULT 50,
+    wants_pct   INTEGER NOT NULL DEFAULT 30,
+    savings_pct INTEGER NOT NULL DEFAULT 20,
+    updated_at  TEXT NOT NULL
+);
+-- version 1.6: MarketPulse (prices kept for some hours, watch lists, news with a mood score)
+CREATE TABLE IF NOT EXISTS market_series (
+    symbol     TEXT PRIMARY KEY,
+    kind       TEXT NOT NULL,
+    name       TEXT NOT NULL DEFAULT '',
+    currency   TEXT NOT NULL DEFAULT '',
+    source     TEXT NOT NULL DEFAULT '',
+    fetched_ts REAL NOT NULL DEFAULT 0,
+    error      TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS market_prices (
+    symbol TEXT NOT NULL,
+    day    TEXT NOT NULL,
+    close  REAL NOT NULL,
+    volume REAL NOT NULL DEFAULT 0,
+    PRIMARY KEY (symbol, day)
+);
+CREATE TABLE IF NOT EXISTS market_watch (
+    id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    owner    TEXT NOT NULL,
+    symbol   TEXT NOT NULL,
+    added_at TEXT NOT NULL,
+    UNIQUE (owner, symbol)
+);
+CREATE TABLE IF NOT EXISTS market_news (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    source     TEXT NOT NULL,
+    title      TEXT NOT NULL,
+    link       TEXT NOT NULL UNIQUE,
+    published  TEXT NOT NULL DEFAULT '',
+    summary    TEXT NOT NULL DEFAULT '',
+    score      REAL NOT NULL DEFAULT 0,
+    label      TEXT NOT NULL DEFAULT 'neutral',
+    words      TEXT NOT NULL DEFAULT '',
+    fetched_ts REAL NOT NULL DEFAULT 0
+);
+-- version 1.6: EventPass
+CREATE TABLE IF NOT EXISTS events (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    owner_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    code        TEXT NOT NULL UNIQUE,
+    checkin_key TEXT NOT NULL,
+    title       TEXT NOT NULL,
+    starts      TEXT NOT NULL,
+    ends        TEXT NOT NULL DEFAULT '',
+    place       TEXT NOT NULL DEFAULT '',
+    description TEXT NOT NULL DEFAULT '',
+    capacity    INTEGER NOT NULL DEFAULT 100,
+    tables      INTEGER NOT NULL DEFAULT 0,
+    seats       INTEGER NOT NULL DEFAULT 8,
+    open_signup INTEGER NOT NULL DEFAULT 0,
+    chat_on     INTEGER NOT NULL DEFAULT 1,
+    tz          TEXT NOT NULL DEFAULT '',
+    status      TEXT NOT NULL DEFAULT 'open',
+    created_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_events_owner ON events (owner_id);
+CREATE TABLE IF NOT EXISTS event_guests (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    event_id      INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+    name          TEXT NOT NULL,
+    email         TEXT NOT NULL DEFAULT '',
+    phone         TEXT NOT NULL DEFAULT '',
+    group_name    TEXT NOT NULL DEFAULT '',
+    table_no      INTEGER NOT NULL DEFAULT 0,
+    seat_no       INTEGER NOT NULL DEFAULT 0,
+    token         TEXT NOT NULL UNIQUE,
+    rsvp          TEXT NOT NULL DEFAULT 'waiting',
+    checked_in_at TEXT NOT NULL DEFAULT '',
+    checked_by    TEXT NOT NULL DEFAULT '',
+    reminded_at   TEXT NOT NULL DEFAULT '',
+    source        TEXT NOT NULL DEFAULT 'organizer',
+    created_at    TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_event_guests_event ON event_guests (event_id);
+CREATE TABLE IF NOT EXISTS event_messages (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    event_id   INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+    guest_id   INTEGER,
+    author     TEXT NOT NULL,
+    body       TEXT NOT NULL,
+    hidden     INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_event_messages_event ON event_messages (event_id, id);
 """
 # indexes on columns added by MIGRATIONS (made after the columns exist)
 INDEXES_V4 = [
@@ -557,6 +664,18 @@ SITE_SETTINGS = {
     "goal_tracking": ("Accounts", "Visitors can track a saved plan with their real deposits", "bool", "1", ""),
     "goal_reminders": ("Accounts", "Monthly e-mail with the progress of a tracked plan", "bool", "1", "Sent on the 1st of each month to people who asked for it."),
     "passkeys": ("Accounts", "Visitors can sign in with a passkey (fingerprint, face or screen lock)", "bool", "1", ""),
+    # version 1.6: the super app sections (each can be switched off)
+    "tools_on": ("Super app", "Everyday tools: bill split, GPA, BMI, age, break-even, subnet, home price, amount in words, math", "bool", "1", ""),
+    "money_on": ("Super app", "Money tracker: expenses by category against the 50/30/20 rule", "bool", "1", ""),
+    "markets_on": ("Super app", "MarketPulse: prices, watch lists, learning models and money news", "bool", "1",
+                   "Share prices need the secret ALPHAVANTAGE_KEY (free key, 25 requests a day); crypto pairs need nothing."),
+    "market_symbols": ("Super app", "MarketPulse: symbols shown to new visitors", "text", "BTC-USD, ETH-USD, AAPL, MSFT", "Comma between symbols."),
+    "market_feeds": ("Super app", "MarketPulse: news feeds (one per line: name | https://...)", "lines",
+                     "Federal Reserve | https://www.federalreserve.gov/feeds/press_all.xml\nEuropean Central Bank | https://www.ecb.europa.eu/rss/press.xml",
+                     "RSS or Atom feeds of official sources. Only the headline, the short summary and the link are shown."),
+    "scan_on": ("Super app", "ScanIt: document and receipt scanner (works in the browser)", "bool", "1", ""),
+    "events_on": ("Super app", "EventPass: events with QR tickets", "bool", "1", "Needs an account to make an event."),
+    "vision_on": ("Super app", "VisionLab: computer vision in the browser (OpenCV.js)", "bool", "1", ""),
     "email_verify": ("Accounts", "New accounts confirm their e-mail address", "bool", "1",
                      "A link is e-mailed after sign-up. Alerts and reminders go out only to confirmed addresses."),
     "signin_notice": ("Accounts", "E-mail people when their account is used on a new device", "bool", "1", ""),

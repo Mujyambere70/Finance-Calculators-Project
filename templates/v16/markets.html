@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}MarketPulse{% endblock %}
+{% block accent %}--accent:#2563eb{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="calc-head"><span class="ch-icon" aria-hidden="true">📊</span>
+    <div><h1>MarketPulse</h1><p class="muted">Your watch list, price charts, four simple learning models and the money news of official sources with a mood score. For learning, not advice.</p></div></div>
+
+  <div class="v16-grid wide-left">
+    <section class="stack" style="margin-top:0">
+      <div class="card">
+        <div class="card-head"><h2>{{ 'My watch list' if mine else 'Watch list (examples)' }}</h2>
+          <form method="post" class="month-nav"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="add">
+            <label class="sr" for="sym">Symbol</label><input id="sym" name="symbol" placeholder="AAPL or BTC-USD" maxlength="16" style="width:170px" translate="no" required>
+            <button class="btn btn-primary">Add</button></form></div>
+        <div class="mp-cards">
+          {% for c in cards %}<div class="mp-card">
+            <a href="{{ url_for('market_symbol', symbol=c.symbol) }}" style="text-decoration:none;color:inherit;display:grid;gap:4px">
+              <span class="sym" translate="no">{{ c.symbol }}</span>
+              {% if c.stats %}{% set st = c.stats %}<span class="px" translate="no">{{ '{:,.2f}'.format(st.last) if st.last >= 1 else '%.4g'|format(st.last) }}</span>
+              <span class="{{ 'up-t' if (st.change_1d or 0) >= 0 else 'down-t' }}">{{ '%+.2f'|format(st.change_1d or 0) }} % · 1 day</span>
+              {{ c.spark|safe }}<span class="small muted">{{ st.day }} · {{ c.meta.source }}</span>
+              {% else %}<span class="small muted">{{ c.error }}</span>{% endif %}</a>
+            {% if mine %}<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="remove">
+              <input type="hidden" name="symbol" value="{{ c.symbol }}"><button class="linkbtn small">Remove</button></form>{% endif %}
+          </div>{% endfor %}
+        </div>
+        {% if not stock_key %}<p class="note">Crypto pairs (BTC-USD, ETH-USD ...) come from Coinbase. Share prices need the free Alpha Vantage key on the server; the administrator can also upload a price file for any market.</p>{% endif %}
+      </div>
+      <div class="card"><h2>What the learning models show</h2>
+        <p class="muted">Open a symbol to see four very simple ways to guess tomorrow's price, each tested on the last 60 days. Most of the time "tomorrow = today" is as good as the cleverer ones: prices move mostly by surprise. That is the lesson, and the reason these numbers are never advice.</p></div>
+    </section>
+
+    <aside class="card">
+      <div class="card-head"><h2>Money news</h2><a class="small" href="{{ url_for('markets_news') }}">All headlines →</a></div>
+      {% include "v16/_mood.html" %}
+      <div class="news-list">{% for x in news %}{% include "v16/_news_item.html" %}{% else %}<p class="muted">No headlines yet.{% if news_error %} {{ news_error }}{% endif %}</p>{% endfor %}</div>
+      <p class="small muted" style="margin-top:12px">Sources: {% for name, url in feeds %}{{ name }}{{ ', ' if not loop.last }}{% endfor %}. The mood is counted from words like "growth" or "risk"; it does not understand irony or numbers.</p>
+    </aside>
+  </div>
+</div>
+{% endblock %}

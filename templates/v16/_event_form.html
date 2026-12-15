@@ -1,0 +1,11 @@
+<div><label for="eTitle">Title</label><input id="eTitle" name="title" maxlength="120" required value="{{ e.title if e else '' }}"></div>
+<div class="row2"><div><label for="eStart">Starts</label><input id="eStart" name="starts" type="datetime-local" required value="{{ e.starts if e else soon }}"></div>
+  <div><label for="eEnd">Ends (optional)</label><input id="eEnd" name="ends" type="datetime-local" value="{{ e.ends if e else '' }}"></div></div>
+<div><label for="ePlace">Place</label><input id="ePlace" name="place" maxlength="200" value="{{ e.place if e else '' }}"></div>
+<div><label for="eDesc">About the event</label><textarea id="eDesc" name="description" maxlength="2000" rows="3">{{ e.description if e else '' }}</textarea></div>
+<div class="row2" style="grid-template-columns:1fr 1fr 1fr">
+  <div><label for="eCap">Places</label><input id="eCap" name="capacity" inputmode="numeric" value="{{ e.capacity if e else 100 }}"></div>
+  <div><label for="eTab">Tables (0 = none)</label><input id="eTab" name="tables" inputmode="numeric" value="{{ e.tables if e else 0 }}"></div>
+  <div><label for="eSeat">Seats per table</label><input id="eSeat" name="seats" inputmode="numeric" value="{{ e.seats if e else 8 }}"></div></div>
+<label class="check"><input type="checkbox" name="open_signup" value="1" {{ 'checked' if e and e.open_signup }}> Anyone with the link can register</label>
+<label class="check"><input type="checkbox" name="chat_on" value="1" {{ 'checked' if not e or e.chat_on }}> Chat for the guests</label>

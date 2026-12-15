@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Door · {{ e.title }}{% endblock %}
+{% block accent %}--accent:#db2777{% endblock %}
+{% block content %}
+<div class="wrap door" id="door" data-post="{{ request.path }}">
+  <h1>{{ e.title }}</h1>
+  <p class="muted">Point the camera at a ticket. A guest can be checked in only once.</p>
+  <div class="kpis"><div class="kpi"><small>Arrived</small><b class="counter" id="arrived">{{ stats.arrived }}</b><em>of {{ stats.yes + stats.waiting }} expected</em></div></div>
+  <div class="cam-box" style="margin-top:12px" id="doorStage"><video id="doorVideo" hidden></video><div class="hint" id="doorHint">Press "Start the camera".</div></div>
+  <div class="tool-row"><button class="btn btn-primary" type="button" id="doorStart">📷 Start the camera</button>
+    <label class="lbl" style="margin:0">Checked in by <input id="doorBy" maxlength="40" placeholder="Door 1" style="width:120px"></label></div>
+  <div id="doorResult" aria-live="assertive"></div>
+  <form class="copy-line" id="doorManual" style="margin-top:12px"><label class="sr" for="doorToken">Ticket code</label>
+    <input id="doorToken" placeholder="Ticket link or code (if the camera cannot read it)" translate="no"><button class="btn btn-light">Check in</button></form>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='cvlib.js') }}"></script><script src="{{ url_for('static', filename='checkin.js') }}"></script>{% endblock %}

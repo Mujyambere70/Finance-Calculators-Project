@@ -3,16 +3,18 @@
    page was never opened before. The cache name changes with every version, so old files are removed.
    Version 1.4: the ten calculators that work without internet (static/offline_calc.js) are kept at install, so they
    open and calculate in the bus, on a plane or in a village without network, even if they were never opened.
-   Version 1.5: the seven salary tax calculators and /tax-tables.json too. */
-const CACHE = 'calcwise-1.5';
-const V = '?v=1.5';
+   Version 1.5: the seven salary tax calculators and /tax-tables.json too.
+   Version 1.6: the style of the super app pages (v16.css). The big browser libraries (/vendor/...) are not kept here:
+   the browser keeps them itself for 30 days. */
+const CACHE = 'calcwise-1.6';
+const V = '?v=1.6';
 const CALCS = ['/calculator/investment', '/calculator/bond', '/calculator/loan', '/calculator/savings-goal',
   '/calculator/retirement', '/calculator/inflation', '/calculator/debt-payoff', '/calculator/rent-vs-buy',
   '/calculator/budget', '/calculator/vat',
   // version 1.5: the salary tax calculators and their tables
   '/calculator/tax-rw', '/calculator/tax-ru', '/calculator/tax-ke', '/calculator/tax-ug', '/calculator/tax-in',
   '/calculator/tax-tz', '/calculator/tax-ng', '/tax-tables.json'];
-const SHELL = ['/', '/offline', '/static/style.css' + V, '/static/app.js' + V, '/static/theme.js' + V, '/static/pwa.js' + V,
+const SHELL = ['/', '/offline', '/static/style.css' + V, '/static/v16.css' + V, '/static/app.js' + V, '/static/theme.js' + V, '/static/pwa.js' + V,
   '/static/offline_calc.js' + V, '/static/conv.js' + V, '/static/sci.js' + V, '/static/gen.js' + V, '/static/compare.js' + V,
   '/static/img/logo.png' + V, '/static/img/favicon.png' + V];
 
@@ -31,7 +33,10 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/')
       || url.pathname.startsWith('/admin') || url.pathname.startsWith('/account') || url.pathname.startsWith('/q/')
       || url.pathname.startsWith('/embed/') || url.pathname.startsWith('/auth/') || url.pathname.startsWith('/passkeys/')
-      || url.pathname.startsWith('/verify/') || url.pathname === '/widget.js') return;
+      || url.pathname.startsWith('/verify/') || url.pathname === '/widget.js'
+      // version 1.6: big libraries (the browser keeps them), the door and the organizer pages are never kept here;
+      // tickets (/t/...) are kept, so a guest can show the QR code without internet
+      || url.pathname.startsWith('/vendor/') || url.pathname.startsWith('/checkin/') || url.pathname.startsWith('/events/')) return;
   if (url.pathname.startsWith('/static/')) {
     e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(r => {
       if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }

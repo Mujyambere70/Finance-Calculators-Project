@@ -57,7 +57,16 @@ class Accounts:
         if not cookie_owner or cookie_owner.startswith("u:"):
             return 0
         with self.s.connect() as c:
-            return c.execute("UPDATE saved SET owner = ? WHERE owner = ?", (owner_of(uid), cookie_owner)).rowcount
+            n = c.execute("UPDATE saved SET owner = ? WHERE owner = ?", (owner_of(uid), cookie_owner)).rowcount
+            # version 1.6: the expenses and the watch list of this browser move into the account too
+            c.execute("UPDATE expenses SET owner = ? WHERE owner = ?", (owner_of(uid), cookie_owner))
+            for r in c.execute("SELECT symbol FROM market_watch WHERE owner = ?", (cookie_owner,)).fetchall():
+                if not c.execute("SELECT 1 FROM market_watch WHERE owner = ? AND symbol = ?", (owner_of(uid), r["symbol"])).fetchone():
+                    c.execute("UPDATE market_watch SET owner = ? WHERE owner = ? AND symbol = ?", (owner_of(uid), cookie_owner, r["symbol"]))
+            c.execute("DELETE FROM market_watch WHERE owner = ?", (cookie_owner,))
+            if not c.execute("SELECT 1 FROM money_profile WHERE owner = ?", (owner_of(uid),)).fetchone():
+                c.execute("UPDATE money_profile SET owner = ? WHERE owner = ?", (owner_of(uid), cookie_owner))
+            return n
 
     def login(self, email, password, code=""):
         """(user, needs_code). A wrong e-mail and a wrong password give the same message."""

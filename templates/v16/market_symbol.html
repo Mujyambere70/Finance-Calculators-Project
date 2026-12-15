@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ symbol }}{% endblock %}
+{% block accent %}--accent:#2563eb{% endblock %}
+{% macro p(v) %}{{ ('{:,.2f}'.format(v) if v >= 1 else '%.4g'|format(v)) if v is not none else '–' }}{% endmacro %}
+{% macro pc(v) %}{% if v is none %}–{% else %}<span class="{{ 'up-t' if v >= 0 else 'down-t' }}">{{ '%+.2f'|format(v) }} %</span>{% endif %}{% endmacro %}
+{% block content %}
+<div class="wrap">
+  <div class="calc-head"><span class="ch-icon" aria-hidden="true">📈</span>
+    <div><h1 translate="no">{{ meta.name if meta and meta.name else symbol }}</h1><p class="muted">{% if meta %}{{ meta.source }}{% if meta.currency %} · <span translate="no">{{ meta.currency }}</span>{% endif %}{% endif %} · end-of-day prices</p></div>
+    <a class="pill" href="{{ url_for('markets_page') }}">← MarketPulse</a></div>
+  {% if not stats %}<div class="card"><p class="err-box">{{ (meta.error if meta else '') or 'No prices for this symbol yet.' }}</p></div>
+  {% else %}
+  <div class="kpis" style="margin-bottom:16px">
+    <div class="kpi"><small>Last close ({{ stats.day }})</small><b translate="no">{{ p(stats.last) }}</b></div>
+    <div class="kpi"><small>1 day</small><b>{{ pc(stats.change_1d) }}</b></div><div class="kpi"><small>1 week</small><b>{{ pc(stats.change_1w) }}</b></div>
+    <div class="kpi"><small>1 month</small><b>{{ pc(stats.change_1m) }}</b></div><div class="kpi"><small>1 year</small><b>{{ pc(stats.change_1y) }}</b></div>
+    <div class="kpi"><small>Ups and downs a year (volatility)</small><b>{{ (stats.volatility|string + " %") if stats.volatility is not none else "–" }}</b></div>
+    <div class="kpi"><small>Biggest fall from a top</small><b class="down-t">{{ stats.drawdown }} %</b></div>
+    <div class="kpi"><small>52-week range</small><b translate="no" style="font-size:16px">{{ p(stats.low) }} – {{ p(stats.high) }}</b></div>
+  </div>
+  <section class="card" style="margin-bottom:16px">
+    <div class="card-head"><h2>Last {{ [stats.days, 180]|min }} days</h2>
+      <span class="small muted"><span style="color:#1d4ed8">- - 20-day average</span> · <span style="color:#b45309">· · 50-day average</span>{% if stats.trend %} · the 20-day average is {{ 'above' if stats.trend == 'up' else 'below' }} the 50-day one{% endif %}</span></div>
+    {{ chart|safe }}
+    {% if meta.error %}<p class="note warn">The last update failed ({{ meta.error }}); these are the prices kept before.</p>{% endif %}
+  </section>
+  <div class="v16-grid wide-left">
+    <section class="card"><h2>Learning models: guess tomorrow</h2>
+      <p class="muted small">Each model guessed each of the last {{ models.tested_days }} days using only the days before it. "Average miss" is how far the guess was from the real close.</p>
+      {% if not models.models %}<p class="muted">At least 30 days of prices are needed to test the models.</p>{% else %}
+      <div class="table-wrap" tabindex="0"><table class="table"><thead><tr><th>Model</th><th>Average miss</th><th>Right direction</th><th>Guess for the next day</th></tr></thead><tbody>
+        {% for x in models.models %}<tr class="{{ 'best-row' if x.best }}"><td>{{ x.name }}{% if x.best %} ★{% endif %}</td><td>{{ p(x.mae) }} ({{ '%.2f'|format(x.mae_pct or 0) }} %)</td>
+          <td>{{ (x.direction|string + ' %') if x.direction is not none else '–' }}</td><td translate="no">{{ p(x.next) }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+      <p class="note warn">A right direction near 50 % is the same as tossing a coin. These models are here to learn how forecasting is tested, never to buy or sell.</p>
+    </section>
+    <aside class="card"><h2>Last 30 closes</h2>
+      <div class="table-wrap" tabindex="0"><table class="table" translate="no"><thead><tr><th>Date</th><th>Close</th></tr></thead><tbody>
+        {% for d, c, v in rows %}<tr><td>{{ d }}</td><td>{{ p(c) }}</td></tr>{% endfor %}</tbody></table></div>
+      {% if not watching %}<form method="post" action="{{ url_for('markets_page') }}" style="margin-top:12px"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="action" value="add"><input type="hidden" name="symbol" value="{{ symbol }}"><button class="btn btn-light">☆ Add to my watch list</button></form>{% endif %}
+    </aside>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

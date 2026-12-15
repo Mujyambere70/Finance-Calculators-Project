@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}ScanIt{% endblock %}
+{% block accent %}--accent:#f59e0b{% endblock %}
+{% block content %}
+<div class="wrap" id="scanApp" data-mode="{{ mode }}" data-money="{{ 1 if money_on else 0 }}">
+  <div class="calc-head"><span class="ch-icon" aria-hidden="true">📄</span>
+    <div><h1>ScanIt</h1><p class="muted">Scan pages and receipts with your phone. The page is found and straightened, the text is read and QR codes are decoded, all inside your browser.</p></div></div>
+
+  <div class="vl-tabs" role="tablist" aria-label="What to scan">
+    <button role="tab" data-mode="document" aria-selected="false">📄 Document</button>
+    <button role="tab" data-mode="receipt" aria-selected="false">🧾 Receipt</button>
+    <button role="tab" data-mode="qr" aria-selected="false">🔳 QR code or barcode</button>
+  </div>
+
+  <div class="v16-grid">
+    <section class="card">
+      <div class="tool-row" style="margin-top:0">
+        <label class="btn btn-primary"><input type="file" accept="image/*" capture="environment" id="takePhoto" hidden>📷 Take a photo</label>
+        <label class="btn btn-light"><input type="file" accept="image/*" id="pickPhoto" hidden>🖼 Choose a picture</label>
+        <button class="btn btn-light" type="button" id="liveBtn">🎥 Live camera</button>
+      </div>
+      <div class="cam-box empty" id="stage" data-tr="Take a photo of a page on a darker table, from straight above.">
+        <video id="video" hidden></video><canvas id="view" hidden></canvas>
+        <div id="corners"></div>
+        <div class="hint" id="hint" hidden></div>
+      </div>
+      <div class="tool-row" id="liveTools" hidden><button class="btn btn-primary" type="button" id="snapBtn">⏺ Capture</button><button class="btn btn-light" type="button" id="stopBtn">Stop the camera</button></div>
+      <div class="tool-row" id="editTools" hidden>
+        <button class="btn btn-light" type="button" id="findBtn">🔍 Find the page</button>
+        <button class="btn btn-primary" type="button" id="warpBtn">✂ Straighten</button>
+        <button class="btn btn-light" type="button" id="rotBtn">↻ Turn</button>
+        <label class="lbl" style="margin:0">Look <select id="filter" style="width:auto">
+          <option value="color">Colour</option><option value="bright">Brighter</option><option value="gray">Grey</option><option value="bw">Black and white</option></select></label>
+      </div>
+      <p class="small muted" id="cvState" role="status"></p>
+    </section>
+
+    <section class="stack" style="margin-top:0">
+      <div class="card" id="pagesCard">
+        <div class="card-head"><h2>Pages</h2><span class="muted small" id="pageCount">0</span></div>
+        <div class="tool-row" style="margin-top:0"><button class="btn btn-primary" type="button" id="addPage" disabled>＋ Add this page</button>
+          <label class="lbl" style="margin:0">Quality <input type="range" id="quality" min="40" max="95" value="80" style="width:120px"> <span id="qVal">80</span> %</label></div>
+        <div class="pages" id="pages" aria-live="polite"></div>
+        <details class="more"><summary>PDF options</summary>
+          <div class="stack" style="margin-top:8px">
+            <div><label for="pdfTitle">File name</label><input id="pdfTitle" value="scan" maxlength="40"></div>
+            <div class="row2"><div><label for="pdfSize">Page size</label><select id="pdfSize"><option value="a4">A4</option><option value="fit">Same as the picture</option></select></div>
+              <div><label for="pdfMark">Watermark (optional)</label><input id="pdfMark" maxlength="40" placeholder="COPY"></div></div>
+            <div><label for="pdfPw">Password (optional)</label><input id="pdfPw" type="password" maxlength="64" autocomplete="new-password"></div>
+          </div></details>
+        <div class="tool-row"><button class="btn btn-light" type="button" id="pdfBtn" disabled>⬇ One PDF</button><button class="btn btn-light" type="button" id="jpgBtn" disabled>⬇ This page (JPEG)</button></div>
+        <p class="small muted">The PDF is made on the server in memory and sent back at once; nothing is kept.</p>
+      </div>
+
+      <div class="card" id="ocrCard">
+        <div class="card-head"><h2>Read the text (OCR)</h2>
+          <select id="ocrLang" style="width:auto" aria-label="Language of the text"><option value="eng">English</option><option value="rus">Русский</option><option value="fra">Français</option><option value="eng+rus">English + Русский</option><option value="eng+fra">English + Français</option></select></div>
+        <button class="btn btn-primary" type="button" id="ocrBtn" disabled>🔤 Read the text</button>
+        <div class="progress" style="margin:10px 0" hidden id="ocrProg"><i></i></div>
+        <textarea id="ocrText" class="inp mono ocr-out" rows="8" aria-label="Text read from the page" placeholder="The text appears here."></textarea>
+        <div class="tool-row"><button class="btn btn-light" type="button" id="copyText">Copy</button><button class="btn btn-light" type="button" id="speak">🔊 Read aloud</button><button class="btn btn-light" type="button" id="txtBtn">⬇ .txt</button></div>
+      </div>
+
+      <div class="card" id="receiptCard" hidden>
+        <h2>Receipt</h2>
+        <p class="muted small">Read the text first. The total, date and shop are taken from it; check them, then add them to the money tracker.</p>
+        <div class="stack" style="margin-top:6px">
+          <div class="row2"><div><label for="rTotal">Total</label><input id="rTotal" inputmode="decimal"></div><div><label for="rCur">Currency</label><input id="rCur" maxlength="3" translate="no"></div></div>
+          <div class="row2"><div><label for="rDay">Date</label><input id="rDay" type="date"></div>
+            <div><label for="rCat">Category</label><select id="rCat">{% for code, name, kind, icon in CATS %}<option value="{{ code }}">{{ icon }} {{ name }}</option>{% endfor %}</select></div></div>
+          <div><label for="rShop">Shop</label><input id="rShop" maxlength="120"></div>
+          {% if money_on %}<button class="btn btn-primary" type="button" id="toMoney">👛 Add to my money tracker</button>{% endif %}
+        </div>
+      </div>
+
+      <div class="card" id="qrCard" hidden>
+        <h2>QR code or barcode</h2>
+        <p class="muted small">Use the live camera, or a photo. Links are shown, never opened by themselves: check the address first.</p>
+        <div id="qrOut" class="stack" style="margin-top:6px" aria-live="polite"><p class="muted">Nothing read yet.</p></div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='cvlib.js') }}"></script><script src="{{ url_for('static', filename='scan.js') }}"></script>{% endblock %}

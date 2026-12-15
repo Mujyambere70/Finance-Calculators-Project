@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title }}{% endblock %}
+{% block accent %}--accent:{{ page.color }}{% endblock %}
+{% macro m(v) %}{{ '{:,.2f}'.format(v) if v is not none else '–' }}{% endmacro %}
+{% macro n(v) %}{{ '{:,}'.format(v) if v is not none else '–' }}{% endmacro %}
+{% macro mat(rows, bar=none) %}<div class="matrix" style="grid-template-columns:repeat({{ rows[0]|length }}, auto)" translate="no">{% for r in rows %}{% for x in r %}<span class="{{ 'bar' if bar is not none and loop.index0 == bar }}">{{ x }}</span>{% endfor %}{% endfor %}</div>{% endmacro %}
+{% block content %}
+<div class="wrap">
+  <div class="calc-head"><span class="ch-icon" aria-hidden="true">{{ page.icon }}</span>
+    <div><h1>{{ page.title }}</h1><p class="muted">{{ page.intro }}</p></div>
+    <a class="pill" href="{{ url_for('tools') }}">← All tools</a></div>
+
+  <div class="v16-grid">
+    <form class="card stack" method="get" style="margin-top:0">
+      {% for name, label, typ, default, extra in page.fields %}
+      <div>
+        <label for="f_{{ name }}">{{ label }}</label>
+        {% if typ == 'select' %}<select id="f_{{ name }}" name="{{ name }}">{% for v, lab in extra %}<option value="{{ v }}" {{ 'selected' if v == values[name] }}>{{ lab }}</option>{% endfor %}</select>
+        {% elif typ == 'textarea' %}<textarea id="f_{{ name }}" name="{{ name }}" class="mono" rows="6" maxlength="4000">{{ values[name] }}</textarea>
+        {% else %}<input id="f_{{ name }}" name="{{ name }}" value="{{ values[name] }}" maxlength="200"
+               type="{{ 'date' if typ == 'date' else 'text' }}" {% if typ == 'number' %}inputmode="decimal"{% endif %}>{% endif %}
+        {% if typ != 'select' and extra %}<span class="help">{{ extra }}</span>{% endif %}
+      </div>
+      {% endfor %}
+      <button class="btn btn-primary">Calculate</button>
+    </form>
+
+    <section class="card" aria-live="polite">
+      {% if error %}<div class="err-box" role="alert">{{ error }}</div>
+      {% elif result %}{% set s = result.summary %}
+
+      {% if slug == 'split-bill' %}
+        <small class="muted">Each person pays</small><div class="big-answer">{{ m(s.per_person) }}</div>
+        <div class="mini-kpis"><div><small>Bill</small><b>{{ m(s.bill) }}</b></div><div><small>Tip</small><b>{{ m(s.tip) }}</b></div>
+          <div><small>Total</small><b>{{ m(s.total) }}</b></div><div><small>Collected</small><b>{{ m(s.collected) }}</b></div></div>
+        {% if s.extra > 0 %}<p class="note">Rounding up collects {{ m(s.extra) }} more than the bill: leave it as extra tip or give it back.</p>{% endif %}
+        <div class="table-wrap" tabindex="0"><table class="table"><thead><tr><th>Person</th><th>Shares</th><th>Pays</th></tr></thead>
+          <tbody>{% for r in result.rows %}<tr><td>{{ r.name }}</td><td>{{ r.share|round(2) }}</td><td>{{ m(r.pays) }}</td></tr>{% endfor %}</tbody></table></div>
+
+      {% elif slug == 'gpa' %}
+        <small class="muted">{{ s.scale }}</small><div class="big-answer">{{ '%.2f'|format(s.gpa) }} <span class="muted" style="font-size:18px">/ {{ s.max|round(1) }}</span></div>
+        <div class="mini-kpis"><div><small>Credits</small><b>{{ s.credits }}</b></div><div><small>Courses</small><b>{{ s.courses }}</b></div>
+          <div><small>Share of the top grade</small><b>{{ s.percent }} %</b></div>
+          {% if s.percentage_cbse %}<div><small>Percentage (CGPA × 9.5)</small><b>{{ s.percentage_cbse }} %</b></div>{% endif %}
+          {% if s.standing %}<div><small>Standing</small><b style="font-size:14px">{{ s.standing }}</b></div>{% endif %}</div>
+        <div class="table-wrap" tabindex="0"><table class="table"><thead><tr><th>Course</th><th>Credits</th><th>Grade</th><th>Points</th><th>Credits × points</th></tr></thead>
+          <tbody>{% for r in result.rows %}<tr><td>{{ r.course }}</td><td>{{ r.credits }}</td><td>{{ r.grade }}</td><td>{{ r.points }}</td><td>{{ r.quality }}</td></tr>{% endfor %}</tbody></table></div>
+        <p class="note">GPA = sum of (credits × points) ÷ sum of credits. Universities can round differently; your transcript is the final word.</p>
+
+      {% elif slug == 'bmi' %}
+        <small class="muted">Body mass index</small><div class="big-answer">{{ s.bmi }}</div><p><b>{{ s.group }}</b></p>
+        <div class="mini-kpis"><div><small>Healthy weight for your height</small><b>{{ s.healthy_from }}–{{ s.healthy_to }} kg</b></div>
+          {% if s.to_lose %}<div><small>Above the healthy range by</small><b>{{ s.to_lose }} kg</b></div>{% endif %}
+          {% if s.to_gain %}<div><small>Below the healthy range by</small><b>{{ s.to_gain }} kg</b></div>{% endif %}</div>
+        <p class="note">BMI = weight (kg) ÷ height (m)². {{ result.note }} It is a screening number, not a diagnosis.</p>
+
+      {% elif slug == 'age' %}
+        <small class="muted">Age</small><div class="big-answer">{{ s.years }} years, {{ s.months }} months, {{ s.days }} days</div>
+        <div class="mini-kpis"><div><small>Born on a</small><b>{{ s.born_on }}</b></div><div><small>Days lived</small><b>{{ n(s.total_days) }}</b></div>
+          <div><small>Weeks</small><b>{{ n(s.total_weeks) }}</b></div><div><small>Months</small><b>{{ n(s.total_months) }}</b></div>
+          <div><small>Next birthday</small><b>{{ s.next_birthday }}</b></div><div><small>Days to go (turns {{ s.turns }})</small><b>{{ s.days_to_birthday }}</b></div></div>
+
+      {% elif slug == 'break-even' %}
+        <small class="muted">Units to sell each month to cover all costs</small><div class="big-answer">{{ n(s.units) }}</div>
+        <div class="mini-kpis"><div><small>Sales needed</small><b>{{ m(s.revenue) }}</b></div><div><small>Margin per unit</small><b>{{ m(s.margin) }} ({{ s.margin_pct }} %)</b></div>
+          <div><small>Units for your target profit</small><b>{{ n(s.units_target) }}</b></div><div><small>Sales for the target</small><b>{{ m(s.revenue_target) }}</b></div>
+          {% if s.expected_profit is defined %}<div><small>Profit at your expected sales</small><b class="{{ 'up-t' if s.expected_profit >= 0 else 'down-t' }}">{{ m(s.expected_profit) }}</b></div>
+          <div><small>Safety margin</small><b>{{ s.safety_margin }} %</b></div>{% endif %}</div>
+        <div class="table-wrap" tabindex="0"><table class="table"><thead><tr><th>Units</th><th>Sales</th><th>Costs</th><th>Profit</th></tr></thead>
+          <tbody>{% for r in result.rows %}<tr><td>{{ n(r.units) }}</td><td>{{ m(r.revenue) }}</td><td>{{ m(r.costs) }}</td><td class="{{ 'up-t' if r.profit >= 0 else 'down-t' }}">{{ m(r.profit) }}</td></tr>{% endfor %}</tbody></table></div>
+        <p class="note">Break-even units = fixed costs ÷ (price − cost per unit). The safety margin says how far sales can fall before you lose money.</p>
+
+      {% elif slug == 'subnet' %}
+        <small class="muted">Network</small><div class="big-answer" translate="no">{{ s.network }}/{{ s.prefix }}</div>
+        <div class="mini-kpis" translate="no"><div><small>Mask</small><b>{{ s.mask }}</b></div><div><small>Wildcard</small><b>{{ s.wildcard }}</b></div>
+          <div><small>Broadcast</small><b>{{ s.broadcast }}</b></div><div><small>First host</small><b>{{ s.first }}</b></div><div><small>Last host</small><b>{{ s.last }}</b></div>
+          <div><small>Hosts</small><b>{{ n(s.hosts) }}</b></div></div>
+        <p class="small muted">Class {{ s.class }} · {{ 'private' if s.private else 'public' }} address · mask in bits: <code translate="no">{{ s.binary_mask }}</code></p>
+        {% if result.rows %}<h3>{{ result.rows|length }} equal subnets (/{{ s.new_prefix }})</h3>
+        <div class="table-wrap" tabindex="0"><table class="table" translate="no"><thead><tr><th>Subnet</th><th>First</th><th>Last</th><th>Broadcast</th><th>Hosts</th></tr></thead>
+          <tbody>{% for r in result.rows %}<tr><td>{{ r.subnet }}</td><td>{{ r.first }}</td><td>{{ r.last }}</td><td>{{ r.broadcast }}</td><td>{{ r.hosts }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+
+      {% elif slug == 'home-price' %}
+        <small class="muted">Estimated price</small><div class="big-answer">{{ m(s.estimate) }}</div>
+        <p class="muted">Likely between <b>{{ m(s.low) }}</b> and <b>{{ m(s.high) }}</b> · {{ m(s.per_m2) }} per m²</p>
+        <div class="mini-kpis"><div><small>Sales used</small><b>{{ s.sales }}</b></div><div><small>Median price per m²</small><b>{{ m(s.median_per_m2) }}</b></div>
+          {% if s.per_m2_coef %}<div><small>Each extra m² adds</small><b>{{ m(s.per_m2_coef) }}</b></div><div><small>Each extra room adds</small><b>{{ m(s.per_room_coef) }}</b></div>{% endif %}
+          <div><small>How well the sales fit (R²)</small><b>{{ s.fit }}</b></div></div>
+        <p class="note">Method: {{ s.method }}. The estimate is only as good as the sales you type: use homes of the same kind, in the same area, sold in the last year.</p>
+        <a class="btn btn-light" href="{{ url_for('calculator', kind='rent-vs-buy', price=(s.estimate|round|int)) }}">Use this price in "Rent or buy" →</a>
+
+      {% elif slug == 'words' %}
+        <small class="muted">In words</small><div class="big-answer words" translate="no">{{ result.words }}</div>
+        <p class="muted" translate="no">{{ result.figures }} {{ result.currency }}</p>
+        <div class="tool-row"><button class="btn btn-light" type="button" data-copy="{{ result.words }}">Copy</button></div>
+        <p class="note">On a cheque, write the words from the very left of the line and draw a line after them, so nothing can be added.</p>
+
+      {% elif slug == 'equations' %}
+        <p><b>{{ result.text }}</b></p>
+        {% if result.solution %}<div class="big-answer words" translate="no">{% for l in result.solution %}{{ l }}<br>{% endfor %}</div>{% endif %}
+        {% if result.check %}<p class="small">Check: {% for c in result.check %}<span class="chk {{ '' if c.ok else 'no' }}" translate="no">{{ c.left }} = {{ c.right }} {{ '✓' if c.ok else '✗' }}</span>{{ ' · ' if not loop.last }}{% endfor %}</p>{% endif %}
+        <h3>Start</h3>{{ mat(result.start, result.start[0]|length - 1) }}
+        <h3 style="margin-top:14px">Steps</h3><div class="steps">{% for st in result.steps %}<div class="step"><header><code translate="no">{{ st.op }}</code><small>{{ st.why }}</small></header>{{ mat(st.matrix, st.matrix[0]|length - 1) }}</div>{% endfor %}</div>
+
+      {% elif slug == 'matrix' %}
+        {% if result.inverse is defined %}
+          <p><b>{{ result.text }}</b> Determinant: <code translate="no">{{ result.det }}</code></p>
+          {% if result.invertible %}<h3>A⁻¹</h3>{{ mat(result.inverse) }}<h3 style="margin-top:12px">As decimals</h3>{{ mat(result.decimal) }}
+          <h3 style="margin-top:14px">Steps on [A | I]</h3><div class="steps">{% for st in result.steps %}<div class="step"><header><code translate="no">{{ st.op }}</code><small>{{ st.why }}</small></header>{{ mat(st.matrix, (st.matrix[0]|length // 2)) }}</div>{% endfor %}</div>{% endif %}
+        {% else %}
+          <small class="muted">Determinant</small><div class="big-answer" translate="no">{{ result.det }}</div>
+          <div class="steps">{% for st in result.steps %}<div class="step"><header><code translate="no">{{ st.op }}</code><small>{{ st.why }}</small></header>{{ mat(st.matrix) }}</div>{% endfor %}</div>
+        {% endif %}
+
+      {% elif slug == 'quadratic' %}
+        <p><b>{{ result.text }}</b></p>
+        {% if result.roots %}<div class="big-answer words" translate="no">{% for r in result.roots %}x{{ loop.index if result.roots|length > 1 }} = {{ r }}<br>{% endfor %}</div>{% endif %}
+        <div class="steps">{% for st in result.steps %}<div class="step"><header><code translate="no">{{ st }}</code></header></div>{% endfor %}</div>
+        {% if result.vertex %}<p class="small muted">Vertex of the parabola: <span translate="no">({{ result.vertex[0] }}, {{ result.vertex[1] }})</span></p>{% endif %}
+      {% endif %}
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='v16.js') }}"></script>{% endblock %}

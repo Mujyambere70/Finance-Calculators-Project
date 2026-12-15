@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}All apps{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="apps-hero">
+    <span class="eyebrow">CalcWise 1.6 · one account, one place</span>
+    <h1>The CalcWise super app</h1>
+    <p class="lead muted">Finance calculators, salary tax and currencies, and next to them the tools people use every day: track your spending,
+      follow the markets and the money news, scan documents and receipts with your phone, run an event with QR tickets,
+      and learn computer vision in your browser.</p>
+  </div>
+  <div class="apps-grid">
+    <a class="app-card" href="{{ url_for('index') }}" style="--accent:#0d9488"><span class="ai" aria-hidden="true">💰</span><h3>Finance calculators</h3>
+      <p>Investment, home loan, EMI, savings goal, retirement, inflation, debt payoff, rent or buy, budget, VAT and salary tax.</p><span class="go">Open →</span></a>
+    {% for a in V16_APPS %}<a class="app-card" href="{{ url_for(a.endpoint) }}" style="--accent:{{ a.color }}">
+      <span class="ai" aria-hidden="true">{{ a.icon }}</span><h3>{{ a.title }}</h3><p>{{ a.text }}</p><span class="go">Open →</span></a>{% endfor %}
+    <a class="app-card" href="{{ url_for('converter') }}" style="--accent:#14b8a6"><span class="ai" aria-hidden="true">💱</span><h3>Currency converter</h3>
+      <p>Every currency in the world with near-live rates and rate alerts by e-mail, Telegram, SMS or WhatsApp.</p><span class="go">Open →</span></a>
+  </div>
+  <section class="card" style="margin-bottom:30px">
+    <h2>How the parts work together</h2>
+    <ul class="plain-list">
+      <li>📄 → 👛 A receipt scanned in ScanIt goes into the Money tracker after you check the numbers.</li>
+      <li>👛 → 💰 The tracker compares your month with the 50/30/20 rule of the budget calculator.</li>
+      <li>🏡 → 💰 The home price tool gives the price you need in the rent-or-buy calculator.</li>
+      <li>🎟️ → 📄 The door of an EventPass event uses the same camera scanner as ScanIt.</li>
+      <li>👁️ VisionLab shows, step by step, the computer vision that ScanIt uses to find and straighten a page.</li>
+    </ul>
+    <p class="small muted">Photos stay on your phone: finding the page, reading the text (OCR) and the QR codes all run inside your browser.</p>
+  </section>
+</div>
+{% endblock %}

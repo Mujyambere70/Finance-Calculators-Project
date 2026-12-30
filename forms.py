@@ -287,6 +287,9 @@ CALCS = {
              "options": [("gross", "Gross (before tax)"), ("net", "Net (I want to receive)")]},
             {"name": "period", "label": "Per", "type": "segmented", "default": "month",
              "options": [("month", "Month"), ("year", "Year")]},
+            {"name": "payroll_year", "label": "Payroll year", "type": "select", "default": "current",
+             "options": [("current", "Current year (Rwanda)")] + [(str(y), str(y)) for y in range(2025, 2031)],
+             "help": "Choose the salary year. Annual amounts cover that calendar year. Future pension rates are subject to review."},
         ],
         "explain": [
             ("Progressive bands", "Each rate applies only to the part of the salary inside its band, so a raise never "
@@ -486,6 +489,7 @@ SUMMARY = {
     "loss": ("Value lost", "m"), "loss_percent": ("Value lost", "%"), "total_rise": ("Prices rise by", "%"),
     "doubling_years": ("Prices double in (years)", "n"),
     "gross": ("Gross salary", "m"), "net": ("Net salary", "m"),
+    "payroll_year": ("Payroll year", "n"),
     "employee_contributions": ("Your contributions", "m"), "employer_contributions": ("Employer contributions", "m"),
     "employer_cost": ("Cost to the employer", "m"), "marginal_rate": ("Top rate (marginal)", "%"),
     "net_year": ("Net per year", "m"), "tax_year": ("Tax per year", "m"), "gross_year": ("Gross per year", "m"),

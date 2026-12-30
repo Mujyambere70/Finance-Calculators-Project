@@ -68,7 +68,7 @@ class Base(unittest.TestCase):
 # ------------------------------------------------------------------ maths
 class TestTaxes(unittest.TestCase):
     def test_rwanda_paye_example(self):
-        r = income_tax({"amount": 300000}, RW)["summary"]
+        r = income_tax({"amount": 300000, "payroll_year": "2026"}, RW)["summary"]
         self.assertEqual(r["tax"], 54000)                       # 40,000 x 10 % + 100,000 x 20 % + 100,000 x 30 %
         self.assertEqual(r["employee_contributions"], 18000)    # RSSB 6 %
         self.assertEqual(r["net"], 228000)
@@ -76,7 +76,7 @@ class TestTaxes(unittest.TestCase):
         self.assertEqual(r["marginal_rate"], 30)
 
     def test_rwanda_below_threshold_pays_no_paye(self):
-        self.assertEqual(income_tax({"amount": 60000}, RW)["summary"]["tax"], 0)
+        self.assertEqual(income_tax({"amount": 60000, "payroll_year": "2026"}, RW)["summary"]["tax"], 0)
 
     def test_russia_2025_scale(self):
         r = income_tax({"amount": 6000000, "period": "year"}, RU)["summary"]
@@ -85,11 +85,11 @@ class TestTaxes(unittest.TestCase):
         self.assertEqual(monthly["tax_year"], 882000)
 
     def test_net_to_gross(self):
-        r = income_tax({"amount": 228000, "amount_type": "net"}, RW)["summary"]
+        r = income_tax({"amount": 228000, "amount_type": "net", "payroll_year": "2026"}, RW)["summary"]
         self.assertAlmostEqual(r["gross"], 300000, delta=1)
 
     def test_yearly_salary_with_monthly_table(self):
-        r = income_tax({"amount": 3600000, "period": "year"}, RW)["summary"]
+        r = income_tax({"amount": 3600000, "period": "year", "payroll_year": "2026"}, RW)["summary"]
         self.assertEqual(r["tax"], 648000)
 
     def test_progressive_rows(self):
@@ -182,7 +182,7 @@ class TestPublic(Base):
         self.assertNotIn("cdnjs", self.c.get("/generators").get_data(as_text=True))
 
     def test_tax_api_and_sentence(self):
-        r = self.api("/api/calc/tax-rw", {"amount": "300000"})
+        r = self.api("/api/calc/tax-rw", {"amount": "300000", "payroll_year": "2026"})
         self.assertEqual(r.json["summary"]["net"], 228000)
         self.assertIn("{gross}", r.json["sentence"])
 
@@ -490,7 +490,7 @@ class TestBackOffice(Base):
         r = self.post("/admin/taxes/RW", {"bands": "60000 0\n100000 10\nabove 20", "contributions": "RSSB pension; 6; 6",
                                           "valid_from": "2027-01-01", "source": "https://www.rra.gov.rw"}, ed)
         self.assertEqual(r.status_code, 302)
-        net = self.api("/api/calc/tax-rw", {"amount": 300000}).json["summary"]
+        net = self.api("/api/calc/tax-rw", {"amount": 300000, "payroll_year": "2027"}).json["summary"]
         self.assertEqual(net["tax"], 44000)                        # 4,000 + 200,000 x 20 %
         r = self.post("/admin/taxes/RW", {"bands": "60000 0\n50000 10", "valid_from": "2027-01-01"}, ed)
         self.assertEqual(r.status_code, 400)

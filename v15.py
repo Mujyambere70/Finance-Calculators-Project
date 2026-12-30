@@ -31,6 +31,7 @@ import sms
 import tracking
 from i18n import T
 from store import StoreError, now
+from taxes import rw_pension_schedule
 
 VERIFY_DAYS = 7
 NO_INDEX = ("/admin", "/api/", "/account", "/auth/", "/s/", "/q/", "/embed/", "/saved", "/reset/", "/verify/", "/passkeys/")
@@ -325,6 +326,10 @@ def register(app, store, acc, limited, current_user, login_required, calcs):
         if not store.site("offline_taxes"):
             abort(404)
         tables = store.tax_tables()
+        if "RW" in tables:
+            schedule = rw_pension_schedule(tables["RW"])
+            if schedule:
+                tables["RW"]["pension_schedule"] = schedule
         meta = {k: {"tax": c.get("tax"), "regimes": c.get("regimes") or {}} for k, c in calcs().items()
                 if c.get("tax") and not c["hidden"]}
         body = json.dumps({"tables": tables, "calcs": meta}, sort_keys=True, default=str)

@@ -80,7 +80,7 @@ def register(app, store, calcs, run, fx):
         if kind not in calcs() or calcs()[kind]["hidden"]:
             return cors(jsonify(error=T("Unknown tax table."))), 404
         result, errors = run(kind, {k: request.args[k] for k in ("amount", "amount_type", "period", "allowances", "benefits",
-                                                                  "rent", "own_deductions", "regime") if request.args.get(k)})
+                                                                  "rent", "own_deductions", "regime", "payroll_year") if request.args.get(k)})
         if errors:
             return cors(jsonify(errors=errors)), 400
         store.count_use("api")
@@ -125,6 +125,7 @@ def register(app, store, calcs, run, fx):
                         {"name": "amount", "in": "query", "required": True, "schema": {"type": "number"}},
                         {"name": "amount_type", "in": "query", "schema": {"type": "string", "enum": ["gross", "net"]}},
                         {"name": "period", "in": "query", "schema": {"type": "string", "enum": ["month", "year"]}},
+                        {"name": "payroll_year", "in": "query", "schema": {"type": "string", "enum": ["current", "2025", "2026", "2027", "2028", "2029", "2030"]}, "description": "Rwanda only; default is the current year in Rwanda."},
                         {"name": "allowances", "in": "query", "schema": {"type": "number"}},
                         {"name": "benefits", "in": "query", "schema": {"type": "number"}},
                         {"name": "rent", "in": "query", "schema": {"type": "number"}, "description": "Nigeria: rent paid"},

@@ -155,6 +155,8 @@
   const readForm = () => {
     const data = {};
     for (const [k, v] of new FormData(form)) data[k] = form.elements[k]?.classList?.contains('money-input') ? raw(v) : v;
+    if (kind === 'tax-rw' && data.payroll_year === 'current')
+      data.payroll_year = String(new Date(Date.now() + 2 * 3600000).getUTCFullYear());
     return data;
   };
 
@@ -185,7 +187,7 @@
     } catch (e) { r = null; }
     if (my !== seq) return;                         // an older answer came late - ignore it
     // version 1.4: no internet (or the server is down) - the same maths runs on this device (static/offline_calc.js)
-    if (!r || r.status >= 500) { calcHere(); return; }
+    if (!r || r.status >= 500) { await calcHere(my); return; }
     const data = await r.json();
     if (!r.ok) {
       for (const [field, msg] of Object.entries(data.errors || {})) {
@@ -212,14 +214,16 @@
     }
     return msg;
   };
-  let toldOffline = false;
+  let toldOffline = false, taxTablesReady = Promise.resolve();
   // version 1.5: the tax tables for the tax calculators without internet (the service worker keeps /tax-tables.json)
   if (kind && kind.startsWith('tax-') && window.OfflineCalc && OfflineCalc.setTaxTables) {
-    fetch('/tax-tables.json').then(r => r.ok ? r.json() : Promise.reject(r.status))
+    taxTablesReady = fetch('/tax-tables.json').then(r => r.ok ? r.json() : Promise.reject(r.status))
       .then(d => { OfflineCalc.setTaxTables(d); store.set('cw_tax_tables', JSON.stringify(d)); })
       .catch(() => { try { OfflineCalc.setTaxTables(JSON.parse(store.get('cw_tax_tables') || 'null')); } catch (e) { /* none yet */ } });
   }
-  function calcHere() {
+  async function calcHere(my) {
+    await taxTablesReady;
+    if (my !== seq) return;
     if (!window.OfflineCalc || !OfflineCalc.supports(kind) || form.dataset.api === 'v1') {
       toast(T('No connection to the server.')); return;
     }
@@ -476,7 +480,10 @@
     box.className = 'alert' + (al ? ' ' + al[0] : ' hidden'); box.textContent = al ? al[1] : '';
     if (d.table && $('#taxInfo')) {
       $('#taxInfo').innerHTML = `${esc(T('Tax table'))}: <b>${esc(d.table.name)}</b> · ${esc(T('valid from {0}', d.table.valid_from))}` +
-        (d.table.source ? ` · <a href="${esc(d.table.source)}" target="_blank" rel="noopener">${esc(T('official source'))}</a>` : '');
+        (d.table.source ? ` · <a href="${esc(d.table.source)}" target="_blank" rel="noopener">${esc(T('official source'))}</a>` : '') +
+        (d.table.payroll_year ? ` · ${esc(T('Payroll year'))}: ${esc(d.table.payroll_year)}` : '') +
+        (d.table.pension_rate !== undefined ? ` · RSSB: ${esc(d.table.pension_rate)}% + ${esc(d.table.pension_rate)}% · <a href="${esc(d.table.pension_source)}" target="_blank" rel="noopener">${esc(T('Pension rate source'))}</a>` : '') +
+        (d.table.pension_editor_managed ? ` · ${esc(T('Editor-managed pension rates; verify the selected year.'))}` : '');
     }
 
     const ch = cfg.chart(d);

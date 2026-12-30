@@ -6,8 +6,8 @@
    Version 1.5: the seven salary tax calculators and /tax-tables.json too.
    Version 1.6: the style of the super app pages (v16.css). The big browser libraries (/vendor/...) are not kept here:
    the browser keeps them itself for 30 days. */
-const CACHE = 'calcwise-1.6.1';
-const V = '?v=1.6.1';
+const CACHE = 'calcwise-1.6.2';
+const V = '?v=1.6.2';
 const CALCS = ['/calculator/investment', '/calculator/bond', '/calculator/loan', '/calculator/savings-goal',
   '/calculator/retirement', '/calculator/inflation', '/calculator/debt-payoff', '/calculator/rent-vs-buy',
   '/calculator/budget', '/calculator/vat',

@@ -13,6 +13,7 @@
     <ul class="bul small muted" style="margin:4px 0 8px"><li translate="no"><code>name; employee %; employer %</code></li>
       <li><span translate="no"><code>; max 6480</code></span> <span>the highest amount a {{ t.period }} (optional)</span></li>
       <li><span translate="no"><code>; before tax</code></span> <span>taken off the income before the tax (optional)</span></li></ul>
+    {% if t.country == 'RW' %}<p class="small muted">The original RSSB pension 6% + 6% row is the 2025–26 base. CalcWise applies the gazetted rate by payroll year automatically (7% each for 2027). Editing the pension rates or setting a new table from 2027 overrides that schedule; keep the base row unless the official rules change.</p>{% endif %}
     <textarea id="ct" name="contributions" class="inp mono" rows="4">{{ form.contributions }}</textarea></div>
   <fieldset class="stack" style="margin:0"><legend><b>Other rules</b> (empty = not used)</legend>
     <div class="row2">{% for k, (lab, meaning) in RULES.items() %}<div><label for="r_{{ k }}">{{ lab }}</label><input id="r_{{ k }}" name="rule_{{ k }}" class="inp" inputmode="decimal" value="{{ form['rule_' + k] }}"><span class="small muted">{{ meaning }}</span></div>{% endfor %}</div>

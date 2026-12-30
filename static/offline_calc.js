@@ -639,7 +639,31 @@
     if (extra.own_deductions) { out.own_deductions = r2(extra.own_deductions); out.taxable = r2(extra.taxable); }
     return out;
   }
+  // Same published schedule as taxes.py, also usable with a cached legacy 6/6 table.
+  const RW_RATES = {'2025': 6, '2026': 6, '2027': 7, '2028': 8, '2029': 9, '2030': 10};
+  const RW_SOURCE = 'https://www.minijust.gov.rw/index.php?eID=dumpFile&f=112028&t=f&token=724ff6ab97acd76df79957470a21cd370d1f1632#page=4';
+  function rwCurrentYear() {
+    return String(new Date(Date.now() + 2 * 3600000).getUTCFullYear());
+  }
+  function rwTableForYear(data, table) {
+    let year = String(data.payroll_year || 'current');
+    if (year === 'current') year = rwCurrentYear();
+    if (!Object.prototype.hasOwnProperty.call(RW_RATES, year))
+      throw new CalcError('payroll_year', 'Choose a payroll year from 2025 to 2030.');
+    const isBase = row => row[0] === 'RSSB pension' && row[1] === 6 && row[2] === 6;
+    if ((table.valid_from || '').slice(0, 4) > year)
+      throw new CalcError('payroll_year', 'No verified tax table is available for this payroll year.');
+    if ((table.valid_from || '') >= '2027-01-01' || table.contributions.filter(isBase).length !== 1) {
+      return [table, {payroll_year: year, pension_editor_managed: true}];
+    }
+    const rate = RW_RATES[year];
+    const contributions = table.contributions.map(row => isBase(row) ? [row[0], rate, rate, ...row.slice(3)] : [...row]);
+    return [{...table, contributions}, {payroll_year: year, pension_rate: rate,
+      pension_valid_from: (year === '2026' ? '2025' : year) + '-01-01', pension_source: RW_SOURCE}];
+  }
   function incomeTax(data, table) {
+    let pensionMeta = {};
+    if (table.country === 'RW' || (!table.country && table.currency === 'RWF')) [table, pensionMeta] = rwTableForYear(data, table);
     const amount = number(data, 'amount', 'Salary', 0, MAXT);
     const kind = choice(data, 'amount_type', 'Amount type', ['gross', 'net'], 'gross');
     const period = choice(data, 'period', 'Period', ['month', 'year'], table.period);
@@ -667,12 +691,12 @@
         employer_contributions: r2(sumR), employer_cost: r2(gross + sumR),
         effective_rate: gross ? r2(tax / (gross + extra.allowances + extra.benefits) * 100) : 0,
         marginal_rate: marginalRate(bandIncome, table.bands), net_year: r2(net * yearly), tax_year: r2(tax * yearly),
-        gross_year: r2(gross * yearly), period }, usedRules(table, extra)),
+        gross_year: r2(gross * yearly), period }, pensionMeta.payroll_year ? {payroll_year: Number(pensionMeta.payroll_year)} : {}, usedRules(table, extra)),
       sentence: 'From a gross salary of {gross} you pay {tax} income tax and receive {net}.',
       schedule: rows,
       contributions,
       table: { name: table.name, valid_from: table.valid_from, source: table.source, period: table.period, currency: table.currency,
-        rules: table.rules || {} },
+        rules: table.rules || {}, ...pensionMeta },
     };
   }
   function taxResult(kind, data) {

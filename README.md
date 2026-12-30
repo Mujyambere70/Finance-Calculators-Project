@@ -355,7 +355,7 @@ save, share link, CSV, PDF report, print, compare two plans.
 
 | Country | Bands | Contributions and rules | Example (checked) | Source |
 |---|---|---|---|---|
-| Rwanda (monthly PAYE) | 0 % to 60,000 · 10 % to 100,000 · 20 % to 200,000 · 30 % above | RSSB pension 6 % + 6 % | 500,000 → net 356,000 | Rwanda Revenue Authority |
+| Rwanda (monthly PAYE) | 0 % to 60,000 · 10 % to 100,000 · 20 % to 200,000 · 30 % above | RSSB pension 6 % + 6 % (2025–26); 7 % + 7 % (2027) | 500,000 → net 356,000 (2026) | Rwanda Revenue Authority |
 | Russia (yearly NDFL, 2025) | 13 % to 2.4 M · 15 % to 5 M · 18 % to 20 M · 20 % to 50 M · 22 % above | — | 6 M → 882,000 | Federal Tax Service |
 | Kenya (monthly PAYE) | 10 % to 24,000 · 25 % to 32,333 · 30 % to 500,000 · 32.5 % to 800,000 · 35 % above | NSSF 6 % + 6 % (max 6,480 each, from Feb 2026), SHIF 2.75 %, housing levy 1.5 % + 1.5 % — all before PAYE; personal relief 2,400 | 100,000 → PAYE 19,308.35, net 70,441.65 | KRA; RSM (NSSF) |
 | Uganda (monthly PAYE, 1 July 2026) | 0 to 335,000 · 20 % to 410,000 · 25 % to 485,000 · 30 % above · + 10 % above 10 M | NSSF 5 % + 10 % (not before tax) | 1,000,000 → 188,250 | Income Tax (Amendment) Act 2026 / URA; PwC (NSSF) |
@@ -619,3 +619,6 @@ sign-up, chat and check-in.
   developer account. Passkeys need a browser and device that support them (all current ones do).
 
 *CalcWise gives estimates for planning and learning — it is not financial advice.*
+
+### Rwanda pension rollover
+The Rwanda calculator accepts a payroll year (2025–2030) or defaults to the current year in Kigali. The annual result assumes the selected calendar year; archived calculations can keep their year. The original 6%+6% RSSB row is not overwritten: the calculator applies the [gazetted pension schedule](https://www.minijust.gov.rw/index.php?eID=dumpFile&f=112028&t=f&token=724ff6ab97acd76df79957470a21cd370d1f1632#page=4) at calculation time, including offline. Future rates remain subject to official review. Custom admin rates and other contributions are retained. Devices with an old installed service worker must reconnect once to receive the new version. No PAYE, pension base, or other contribution rules are changed.

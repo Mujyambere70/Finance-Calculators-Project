@@ -19,7 +19,53 @@ Version 1.4 adds:
     surcharge       India: an extra % of the tax above 50 lakh, 1 crore ... with marginal relief
 """
 
-from calculators import choice, number, r2
+from datetime import datetime, timedelta, timezone
+from calculators import CalcError, choice, number, r2
+
+# Presidential Order 086/01 of 12 December 2024, articles 1 and 2.
+# Future steps are subject to review, not a forecast of other payroll rules.
+RW_PENSION_SOURCE = "https://www.minijust.gov.rw/index.php?eID=dumpFile&f=112028&t=f&token=724ff6ab97acd76df79957470a21cd370d1f1632#page=4"
+RW_PENSION_RATES = {"2025": 6, "2026": 6, "2027": 7, "2028": 8, "2029": 9, "2030": 10}
+
+def rw_current_year():
+    return str(datetime.now(timezone(timedelta(hours=2))).year)
+
+def rw_payroll_year(data):
+    year = str(data.get("payroll_year") or "current")
+    if year == "current":
+        year = rw_current_year()
+    if year not in RW_PENSION_RATES:
+        raise CalcError("payroll_year", "Choose a payroll year from 2025 to 2030.")
+    return year
+
+def rw_pension_schedule(table):
+    # Apply the published schedule only to the original 6/6 pension row.
+    # Preserve any editor-managed rate or other contribution and its history.
+    if table.get("currency") != "RWF" or table.get("country", "RW") != "RW":
+        return None
+    if table.get("valid_from", "") >= "2027-01-01":
+        return None
+    if sum(row[:3] == ["RSSB pension", 6, 6] for row in table["contributions"]) != 1:
+        return None
+    return {"rates": RW_PENSION_RATES.copy(), "source": RW_PENSION_SOURCE}
+
+def rw_table_for_year(data, table):
+    year = rw_payroll_year(data)
+    # An updated admin table cannot safely stand in for older years.
+    if table.get("valid_from", "")[:4] > year:
+        raise CalcError("payroll_year", "No verified tax table is available for this payroll year.")
+    schedule = rw_pension_schedule(table)
+    if not schedule:
+        return table, {"payroll_year": year, "pension_editor_managed": True}
+    rate = schedule["rates"][year]
+    rows = [list(row) for row in table["contributions"]]
+    for row in rows:
+        if row[:3] == ["RSSB pension", 6, 6]:
+            row[1:3] = [rate, rate]
+    return dict(table, contributions=rows), {
+        "payroll_year": year, "pension_rate": rate,
+        "pension_valid_from": ("2025" if year == "2026" else year) + "-01-01",
+        "pension_source": schedule["source"]}
 
 MAX = 1e12
 
@@ -140,6 +186,9 @@ def _one(gross, table, per_year, extra_in=None):
 def income_tax(data, table):
     """data: amount, amount_type (gross / net), period (month / year);
     version 1.4 (all optional): allowances, benefits, rent, own_deductions - in the same period as the salary."""
+    pension_meta = {}
+    if table.get("country") == "RW" or (not table.get("country") and table.get("currency") == "RWF"):
+        table, pension_meta = rw_table_for_year(data, table)
     amount = number(data, "amount", "Salary", 0, MAX)
     kind = choice(data, "amount_type", "Amount type", ("gross", "net"), "gross")
     period = choice(data, "period", "Period", ("month", "year"), table["period"])
@@ -175,13 +224,14 @@ def income_tax(data, table):
             "marginal_rate": marginal_rate(band_income, table["bands"]),
             "net_year": r2(net * yearly), "tax_year": r2(tax * yearly), "gross_year": r2(gross * yearly),
             "period": period,
+            **({"payroll_year": int(pension_meta["payroll_year"])} if pension_meta else {}),
             **used_rules(table, extra),
         },
         "sentence": "From a gross salary of {gross} you pay {tax} income tax and receive {net}.",
         "schedule": rows,
         "contributions": contributions,
         "table": {"name": table["name"], "valid_from": table["valid_from"], "source": table["source"],
-                  "period": table["period"], "currency": table["currency"], "rules": table.get("rules") or {}},
+                  "period": table["period"], "currency": table["currency"], "rules": table.get("rules") or {}, **pension_meta},
     }
 
 

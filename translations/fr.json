@@ -3190,5 +3190,12 @@
  "🛒 Groceries": "🛒 Courses",
  "🧾 Receipt": "🧾 Ticket",
  "🪑 Table {0} · seat {1}": "🪑 Table {0} · place {1}",
- "🪧 Table cards (PDF)": "🪧 Cartons de table (PDF)"
+ "🪧 Table cards (PDF)": "🪧 Cartons de table (PDF)",
+ "Payroll year": "Année de paie",
+ "Current year (Rwanda)": "Année en cours (Rwanda)",
+ "Choose the salary year. Annual amounts cover that calendar year. Future pension rates are subject to review.": "Choisissez l'année du salaire. Les montants annuels couvrent cette année civile. Les futurs taux de pension sont susceptibles d'être révisés.",
+ "Choose a payroll year from 2025 to 2030.": "Choisissez une année de paie de 2025 à 2030.",
+ "No verified tax table is available for this payroll year.": "Aucun barème fiscal vérifié n'est disponible pour cette année de paie.",
+ "Pension rate source": "Source du taux de pension",
+ "Editor-managed pension rates; verify the selected year.": "Taux de pension gérés par l'éditeur ; vérifiez l'année sélectionnée."
 }

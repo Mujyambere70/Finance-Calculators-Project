@@ -3190,5 +3190,12 @@
  "🛒 Groceries": "🛒 Продукты",
  "🧾 Receipt": "🧾 Чек",
  "🪑 Table {0} · seat {1}": "🪑 Стол {0} · место {1}",
- "🪧 Table cards (PDF)": "🪧 Карточки для столов (PDF)"
+ "🪧 Table cards (PDF)": "🪧 Карточки для столов (PDF)",
+ "Payroll year": "Год расчёта зарплаты",
+ "Current year (Rwanda)": "Текущий год (Руанда)",
+ "Choose the salary year. Annual amounts cover that calendar year. Future pension rates are subject to review.": "Выберите год зарплаты. Годовая сумма относится к этому календарному году. Будущие пенсионные ставки могут быть пересмотрены.",
+ "Choose a payroll year from 2025 to 2030.": "Выберите год расчёта зарплаты с 2025 по 2030.",
+ "No verified tax table is available for this payroll year.": "Для этого года нет проверенной налоговой таблицы.",
+ "Pension rate source": "Источник пенсионной ставки",
+ "Editor-managed pension rates; verify the selected year.": "Пенсионные ставки настроены редактором; проверьте выбранный год."
 }

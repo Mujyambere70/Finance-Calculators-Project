@@ -60,7 +60,7 @@ import v16
 BASE = os.path.dirname(os.path.abspath(__file__))
 OWNER_COOKIE = "cw_owner"
 VERSION = "1.6"
-ASSET_VERSION = "1.6.1"          # changes when the files change, so browsers do not keep old styles and scripts
+ASSET_VERSION = "1.6.2"          # changes when the files change, so browsers do not keep old styles and scripts
 LIMITS = {"api": (120, 60), "login": (10, 600), "register": (5, 3600), "contact": (5, 3600), "pdf": (20, 60),
           "api_key": (600, 60),
           # version 1.6
@@ -337,7 +337,12 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
                                   (int(request.args["saved"]), g.owner, kind)).fetchone()
             if row:
                 saved_item = dict(row)
-                values.update(json.loads(row["inputs"]))
+                saved_inputs = json.loads(row["inputs"])
+                values.update(saved_inputs)
+                if kind == "tax-rw" and not saved_inputs.get("payroll_year"):
+                    year = str(row["created_at"])[:4]
+                    if year in ("2025", "2026"):
+                        values["payroll_year"] = year
         table = store.tax_tables().get(calc["tax"]) if calc.get("tax") else None
         return render_template("calculator.html", kind=kind, calc=calc, values=values, saved=saved_item, tax_table=table)
 
@@ -1013,6 +1018,8 @@ def create_app(db_path=None, rate_fetch=None, demo=None):
         if errors:
             return jsonify(errors=errors), 400
         summary = {k: v for k, v in result["summary"].items() if not isinstance(v, dict)}
+        if kind == "tax-rw":
+            inputs["payroll_year"] = str(summary["payroll_year"])
         with store.connect() as con:
             n = con.execute("SELECT COUNT(*) FROM saved WHERE owner = ?", (g.owner,)).fetchone()[0]
             if body.get("id") and str(body["id"]).isdigit():         # update my existing calculation

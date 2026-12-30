@@ -524,7 +524,7 @@ DEFAULT_TAXES = {
            "contributions": [["RSSB pension", 6, 6]],
            "valid_from": "2025-01-01",
            "source": "https://www.rra.gov.rw/en/domestic-tax-services/employment-tax-paye/calculate-paye",
-           "notes": "PAYE bands of the Rwanda Revenue Authority. Pension: 12 % from 1 January 2025 (6 % employee, 6 % employer), planned to rise by 2 % a year from 2027."},
+           "notes": "PAYE bands of the Rwanda Revenue Authority. Base pension: 6 % each for 2025-26. The calculator applies the gazetted schedule by payroll year: 7 % each from 2027, then 8 %, 9 %, 10 % in 2028-30, subject to review."},
     "RU": {"name": "Russia - personal income tax (NDFL), residents", "period": "year", "currency": "RUB",
            "bands": [[2400000, 13], [5000000, 15], [20000000, 18], [50000000, 20], [None, 22]],
            "contributions": [],
